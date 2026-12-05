@@ -11,7 +11,8 @@ export type NavModuleId =
   | 'perfil'
   | 'configuracion'
   | 'contador_ocr'
-  | 'archivo';
+  | 'archivo'
+  | 'sat';
 
 export type DocumentCategory =
   | 'Facturas de compra'
@@ -959,4 +960,216 @@ export interface GlobalSearchResponse {
     items: GlobalSearchResultItem[];
   }>;
 }
+
+/* =====================================================================
+   SAT — Mi Guía Fiscal / ADN Fiscal
+   ===================================================================== */
+
+export type SatNavModuleId =
+  | 'sat'
+  | 'adn_fiscal'
+  | 'regimen_fiscal'
+  | 'documentos_sat'
+  | 'obligaciones'
+  | 'guias_tramites'
+  | 'avisos_contador';
+
+export type JuridicalPersonality =
+  | 'persona_fisica'
+  | 'persona_moral'
+  | 'asalariado'
+  | 'varias_actividades'
+  | 'no_seguro';
+
+export type IncomeSource =
+  | 'sueldo'
+  | 'venta_productos'
+  | 'servicios_profesionales'
+  | 'servicios_independientes'
+  | 'renta'
+  | 'plataformas_digitales'
+  | 'agropecuario'
+  | 'intereses_inversiones'
+  | 'dividendos'
+  | 'otros'
+  | 'ninguno';
+
+export type MainActivity =
+  | 'comercio'
+  | 'servicios_profesionales'
+  | 'servicios_tecnicos'
+  | 'industria_manufactura'
+  | 'construccion'
+  | 'transporte'
+  | 'agricultura_ganaderia'
+  | 'arrendamiento'
+  | 'plataformas_digitales'
+  | 'otra';
+
+export type PaymentMethod =
+  | 'directo_cliente'
+  | 'empresa_contratante'
+  | 'plataforma'
+  | 'varias';
+
+export type OnlineSales =
+  | 'plataformas'
+  | 'propia_web_redes'
+  | 'no'
+  | 'no_seguro';
+
+export type IncomeRange =
+  | 'menos_300k'
+  | 'de_300k_a_600k'
+  | 'de_600k_a_1m'
+  | 'de_1m_a_2m'
+  | 'de_2m_a_3_5m'
+  | 'mas_3_5m'
+  | 'no_se';
+
+export type YesNoUnsure = 'si' | 'no' | 'no_seguro';
+
+export type AdnQuestionType = 'single' | 'multiple';
+
+export type AdnAnswerValue = string | string[] | number | boolean;
+
+export interface AdnOption {
+  id: string;
+  label: string;
+  value: AdnAnswerValue;
+  description?: string;
+  example?: string;
+  nextBlock?: string; // bloque a saltar si se elige esta opción
+  skipRest?: boolean; // si es verdadero, termina el cuestionario y va directo a resultado
+}
+
+export interface AdnQuestion {
+  id: string;
+  block: string;
+  blockLabel: string;
+  question: string;
+  type: AdnQuestionType;
+  options: AdnOption[];
+  required?: boolean;
+  showWhen?: (answers: Record<string, unknown>) => boolean; // condición adaptativa
+}
+
+export interface AdnAnswerRecord {
+  questionId: string;
+  value: AdnAnswerValue;
+  answeredAt: string;
+}
+
+export interface AdnAssessment {
+  id: string;
+  companyId: string;
+  userId: string;
+  status: 'en_progreso' | 'completado' | 'cancelado';
+  currentQuestionIndex: number;
+  answers: AdnAnswerRecord[];
+  startedAt: string;
+  completedAt?: string;
+  result?: AdnResult;
+}
+
+export interface AdnResult {
+  id: string;
+  assessmentId: string;
+  companyId: string;
+  activityProfile: string;
+  suggestedRegimes: RegimeSuggestion[];
+  reasons: string[];
+  conditionsToVerify: string[];
+  incompatibilities: string[];
+  legalBasis: string[];
+  certaintyLevel: 'alto' | 'medio' | 'bajo' | 'indeterminado';
+  status:
+    | 'perfil_compatible_preliminar'
+    | 'requiere_informacion_adicional'
+    | 'posible_incompatibilidad'
+    | 'revision_obligatoria_contador'
+    | 'no_es_posible_determinar';
+  generatedAt: string;
+  normativeDate: string;
+  advisoryWarning: string;
+}
+
+export interface RegimeSuggestion {
+  clave: string;
+  descripcion: string;
+  tipo: 'persona_fisica' | 'persona_moral' | 'ambos';
+  motivo: string;
+  condiciones: string[];
+  esRecomendado: boolean;
+}
+
+export interface FiscalRegimeCatalog {
+  clave: string;
+  descripcion: string;
+  tipoContribuyente: 'persona_fisica' | 'persona_moral' | 'ambos';
+  aplicabilidad: string[];
+  limiteIngresosAnuales?: number;
+  actividadesPermitidas?: string[];
+  exclusiones?: string[];
+  fundamentoLegal: string;
+  vigente: boolean;
+}
+
+export interface SatDocument {
+  id: string;
+  companyId: string;
+  tipo: 'constancia_situacion_fiscal' | 'opinion_cumplimiento' | 'acuse' | 'requerimiento' | 'aviso' | 'declaracion' | 'guia_contador' | 'orientacion';
+  origen: 'contador' | 'sat' | 'empresario' | 'sistema';
+  titulo: string;
+  descripcion?: string;
+  archivoNombre: string;
+  mimeType: string;
+  tamanoBytes: number;
+  fechaSubida: string;
+  subidoPor: string;
+  leido: boolean;
+  relacionadaCon?: string; // id de assessment u otro registro
+  metadata?: Record<string, unknown>;
+}
+
+export interface SatKnowledgeArticle {
+  id: string;
+  titulo: string;
+  tema: string;
+  descripcion: string;
+  tipoContribuyente: 'persona_fisica' | 'persona_moral' | 'ambos';
+  regimenRelacionado?: string[];
+  fundamentoLegal: string;
+  fuenteOficial: string;
+  urlOficial?: string;
+  fechaPublicacion: string;
+  fechaRevision: string;
+  vigencia: 'vigente' | 'por_revisar' | 'sustituido' | 'historico';
+  estado: 'vigente' | 'por_revisar' | 'sustituido' | 'historico';
+}
+
+export interface SatModuleState {
+  assessments: AdnAssessment[];
+  regimesCatalog: FiscalRegimeCatalog[];
+  documents: SatDocument[];
+  knowledgeArticles: SatKnowledgeArticle[];
+  notifications: Array<{
+    id: string;
+    titulo: string;
+    mensaje: string;
+    fecha: string;
+    leida: boolean;
+    tipo: 'adn_completado' | 'documento_compartido' | 'aviso_contador' | 'sistema';
+  }>;
+}
+
+export type AdnBlockKey = 'A' | 'B' | 'C' | 'D' | 'E';
+
+export interface AdnBlockDefinition {
+  key: AdnBlockKey;
+  label: string;
+  description: string;
+  questions: string[]; // ids de preguntas
+}
+
 

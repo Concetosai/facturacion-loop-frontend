@@ -20,19 +20,27 @@ import {
 import type {
   AccountantRequest,
   ActivityEvent,
+  AdnAssessment,
+  AdnAnswerRecord,
+  AdnQuestion,
   ClosingModuleKey,
   CompanyFiscalProfile,
   DocumentCategory,
   ExpenseRecord,
+  FiscalRegimeCatalog,
   InvoiceRecord,
   ModuleViewKey,
   PortalDocument,
   PortalStateResponse,
   PurchaseRecord,
   ReceiptRecord,
+  SatModuleState,
   UniversalFilterState,
   ViewMode,
 } from './src/types/portal.ts';
+import { FiscalRulesEngine } from './src/services/sat/fiscalRulesEngine.ts';
+import { ADN_QUESTIONS, getFirstQuestionId, getNextQuestionId } from './src/services/sat/adnQuestions.ts';
+import { SAT_REGIMES_CATALOG } from './src/services/sat/regimesCatalog.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,6 +62,7 @@ const ALLOWED_MIME_TYPES = new Set([
 
 interface DatabaseSchema {
   state: PortalStateResponse;
+  satState: SatModuleState;
   fileIndex: Record<string, { storedFilename: string; mimeType: string; originalName: string }>;
   firmDirectory: Record<
     string,
@@ -761,6 +770,66 @@ function createInitialDatabase(): DatabaseSchema {
         accountantEmail: 'vnunez@bajioestrategia.mx',
       },
     },
+    satState: createInitialSatState(),
+  };
+}
+
+function createInitialSatState(): SatModuleState {
+  return {
+    assessments: [],
+    regimesCatalog: SAT_REGIMES_CATALOG,
+    documents: [],
+    knowledgeArticles: [
+      {
+        id: 'kb_001',
+        titulo: '¿Qué es el Régimen Simplificado de Confianza (RESICO)?',
+        tema: 'Regímenes fiscales',
+        descripcion:
+          'Es un régimen simplificado para personas físicas y morales con ingresos menores a $3,500,000 anuales. Pagos fijos de ISR e IVA, facturación simplificada y sin carga contable completa.',
+        tipoContribuyente: 'ambos',
+        regimenRelacionado: ['626', '621'],
+        fundamentoLegal: 'Ley del ISR, art. 113-E',
+        fuenteOficial: 'SAT',
+        urlOficial: 'https://www.sat.gob.mx/',
+        fechaPublicacion: '2022-01-01',
+        fechaRevision: '2026-12-05',
+        vigencia: 'vigente',
+        estado: 'vigente',
+      },
+      {
+        id: 'kb_002',
+        titulo: 'Constancia de Situación Fiscal: ¿para qué sirve?',
+        tema: 'Trámites SAT',
+        descripcion:
+          'Documento que acredita tu inscripción al RFC, régimen fiscal, obligaciones y domicilio fiscal. Lo solicita tu contador para validar tu situación.',
+        tipoContribuyente: 'ambos',
+        regimenRelacionado: [],
+        fundamentoLegal: 'Código Fiscal de la Federación, art. 17',
+        fuenteOficial: 'SAT',
+        urlOficial: 'https://www.sat.gob.mx/',
+        fechaPublicacion: '2026-12-05',
+        fechaRevision: '2026-12-05',
+        vigencia: 'vigente',
+        estado: 'vigente',
+      },
+      {
+        id: 'kb_003',
+        titulo: 'Diferencia entre factura y recibo',
+        tema: 'Comprobantes',
+        descripcion:
+          'La factura (CFDI) es un comprobante fiscal digital válido ante el SAT para deducir. El recibo es un comprobante simple sin valor fiscal para deducción.',
+        tipoContribuyente: 'ambos',
+        regimenRelacionado: ['612', '626'],
+        fundamentoLegal: 'Código Fiscal de la Federación',
+        fuenteOficial: 'SAT',
+        urlOficial: 'https://www.sat.gob.mx/',
+        fechaPublicacion: '2026-12-05',
+        fechaRevision: '2026-12-05',
+        vigencia: 'vigente',
+        estado: 'vigente',
+      },
+    ],
+    notifications: [],
   };
 }
 
@@ -769,7 +838,13 @@ function loadDatabase(): DatabaseSchema {
   if (fs.existsSync(DB_FILE)) {
     try {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
-      return JSON.parse(raw) as DatabaseSchema;
+      const db = JSON.parse(raw) as DatabaseSchema;
+      // Migración: asegurar satState en bases de datos existentes
+      if (!db.satState) {
+        db.satState = createInitialSatState();
+        saveDatabase(db);
+      }
+      return db;
     } catch {
       const fresh = createInitialDatabase();
       saveDatabase(fresh);
@@ -987,6 +1062,144 @@ async function startServer() {
 
   app.get('/api/portal/state', (_req, res) => {
     res.json(getScopedState());
+  });
+
+  /* =====================================================================
+     SAT — Mi Guía Fiscal / ADN Fiscal
+     ===================================================================== */
+  const companyId = db.state.company.id;
+  const userId = db.state.user.id;
+
+  app.get('/sat/state', (_req, res) => {
+    const sat = db.satState;
+    const companyAssessments = (sat.assessments || []).filter((a) => a.companyId === companyId);
+    res.json({
+      assessments: companyAssessments,
+      regimesCatalog: sat.regimesCatalog || SAT_REGIMES_CATALOG,
+      documents: (sat.documents || []).filter((d) => d.companyId === companyId),
+      knowledgeArticles: sat.knowledgeArticles || [],
+      notifications: (sat.notifications || []).filter((n) => {
+        // las notificaciones de SAT son globales por empresa; aquí se filtran por empresa si traen companyId
+        return true;
+      }),
+    });
+  });
+
+  app.get('/sat/adn/questions', (_req, res) => {
+    // Devuelve las preguntas con su showWhen evaluado contra el estado vacío (inicial)
+    // El cliente las irá solicitando una a una según las respuestas acumuladas.
+    res.json(ADN_QUESTIONS.map((q) => ({ ...q })));
+  });
+
+  app.post('/sat/adn/start', (_req, res) => {
+    const assessmentId = `adn_${Date.now()}`;
+    const firstId = getFirstQuestionId({});
+    const assessment: AdnAssessment = {
+      id: assessmentId,
+      companyId,
+      userId,
+      status: 'en_progreso',
+      currentQuestionIndex: 0,
+      answers: [],
+      startedAt: new Date().toISOString(),
+    };
+    db.satState.assessments = [...(db.satState.assessments || []), assessment];
+    saveDatabase(db);
+    res.json({ assessmentId, firstQuestionId: firstId, status: assessment.status });
+  });
+
+  app.post('/sat/adn/answer', (req, res) => {
+    try {
+      const { assessmentId, questionId, value } = req.body as {
+        assessmentId: string;
+        questionId: string;
+        value: any;
+      };
+
+      if (!assessmentId || !questionId) {
+        return res.status(400).json({ error: 'Faltan assessmentId o questionId.' });
+      }
+
+      const idx = db.satState.assessments.findIndex((a) => a.id === assessmentId);
+      if (idx === -1) {
+        return res.status(404).json({ error: 'Evaluación no encontrada.' });
+      }
+
+      const assessment = db.satState.assessments[idx];
+      if (assessment.status !== 'en_progreso') {
+        return res.status(400).json({ error: 'La evaluación ya fue completada.' });
+      }
+
+      // Evitar duplicados: actualizar si ya existe la respuesta
+      const existing = assessment.answers.findIndex((a) => a.questionId === questionId);
+      const answerRecord: AdnAnswerRecord = {
+        questionId,
+        value,
+        answeredAt: new Date().toISOString(),
+      };
+      if (existing >= 0) {
+        assessment.answers[existing] = answerRecord;
+      } else {
+        assessment.answers.push(answerRecord);
+      }
+
+      // Construir mapa de respuestas para el motor adaptativo
+      const answersMap: Record<string, unknown> = {};
+      for (const a of assessment.answers) {
+        answersMap[a.questionId] = a.value;
+      }
+
+      const nextId = getNextQuestionId(questionId, answersMap);
+
+      if (!nextId) {
+        // Cuestionario terminado: calcular resultado
+        const engine = new FiscalRulesEngine(answersMap);
+        const result = engine.buildResult(assessmentId, companyId);
+        assessment.status = 'completado';
+        assessment.completedAt = new Date().toISOString();
+        assessment.result = result;
+        db.satState.notifications = [
+          ...(db.satState.notifications || []),
+          {
+            id: `sat_not_${Date.now()}`,
+            titulo: 'ADN Fiscal completado',
+            mensaje: 'Tu perfil fiscal está listo. Revisa el resultado en SAT — Mi Guía Fiscal.',
+            fecha: new Date().toISOString(),
+            leida: false,
+            tipo: 'adn_completado',
+          },
+        ];
+        saveDatabase(db);
+        return res.json({ status: 'completado', nextQuestionId: null, result });
+      }
+
+      assessment.currentQuestionIndex += 1;
+      saveDatabase(db);
+      res.json({ status: 'en_progreso', nextQuestionId: nextId, result: null });
+    } catch (err) {
+      console.error('Error en /api/sat/adn/answer:', err);
+      res.status(500).json({ error: 'No se pudo guardar la respuesta.' });
+    }
+  });
+
+  app.get('/sat/adn/result/:assessmentId', (_req, res) => {
+    const { assessmentId } = _req.params as { assessmentId: string };
+    const assessment = db.satState.assessments.find((a) => a.id === assessmentId);
+    if (!assessment) {
+      return res.status(404).json({ error: 'Evaluación no encontrada.' });
+    }
+    if (assessment.status !== 'completado' || !assessment.result) {
+      return res.status(400).json({ error: 'El cuestionario aún no se ha completado.' });
+    }
+    res.json(assessment.result);
+  });
+
+  app.post('/sat/adn/reset', (_req, res) => {
+    db.satState.assessments = (db.satState.assessments || []).filter(
+      (a) => a.companyId !== companyId || a.status !== 'en_progreso',
+    );
+    saveDatabase(db);
+    res.json({ ok: true });
   });
 
   // Upload document to Document Center

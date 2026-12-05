@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { formatCurrencyCompact } from '../lib/formatters';
 
 export interface MonthlyPoint {
@@ -26,6 +26,10 @@ function buildSmoothPath(points: Array<{ x: number; y: number }>): string {
 
 export const FinancialChart: React.FC<FinancialChartProps> = ({ data }) => {
   const [activeIdx, setActiveIdx] = useState<number>(Math.max(0, data.length - 1));
+
+  useEffect(() => {
+    setActiveIdx(Math.max(0, data.length - 1));
+  }, [data.length]);
 
   const width = 620;
   const height = 220;

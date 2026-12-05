@@ -119,6 +119,12 @@ const STATUS_MAP: Record<
     borderClass: 'border-[#D9E8E2] dark:border-[#244B47]',
     Icon: Archive,
   },
+  'Sin documentos': {
+    textClass: 'text-[#172322]/70 dark:text-[#D9E8E2]/65',
+    bgClass: 'bg-[#172322]/5 dark:bg-[#172322]',
+    borderClass: 'border-[#D9E8E2] dark:border-[#244B47]',
+    Icon: Inbox,
+  },
   'Receptor fiscal completo': {
     textClass: 'text-[#0E7A5F] dark:text-[#55D6B0]',
     bgClass: 'bg-[#55D6B0]/12',

@@ -62,7 +62,26 @@ export function isAuthenticated(): boolean {
 type RequestOptions = Omit<RequestInit, 'body'> & {
   body?: unknown;
   auth?: boolean;
+  baseUrl?: string;
 };
+
+function joinApiUrl(baseUrl: string, path: string): string {
+  const base = new URL(baseUrl);
+  let basePath = base.pathname.replace(/(?:\/api){2,}$/i, '/api').replace(/\/+$/, '');
+  let requestUrl = new URL(path, 'http://api-path.invalid');
+  let requestPath = requestUrl.pathname;
+
+  if (basePath.toLowerCase().endsWith('/api')) {
+    requestPath = requestPath.replace(/^(?:\/api)+(?=\/|$)/i, '') || '/';
+  }
+
+  const pathname = `${basePath}${requestPath.startsWith('/') ? requestPath : `/${requestPath}`}`
+    .replace(/\/{2,}/g, '/');
+  const url = new URL(pathname || '/', base.origin);
+  url.search = requestUrl.search;
+  url.hash = requestUrl.hash;
+  return url.toString();
+}
 
 function extractMessage(payload: unknown, fallback: string): string {
   if (typeof payload === 'string' && payload.trim() !== '') return payload;
@@ -84,7 +103,7 @@ function extractMessage(payload: unknown, fallback: string): string {
 }
 
 export async function apiFetch(path: string, options: RequestOptions = {}): Promise<Response> {
-  const { body, auth = true, headers, ...rest } = options;
+  const { body, auth = true, headers, baseUrl = API_BASE_URL, ...rest } = options;
   const finalHeaders = new Headers(headers);
   finalHeaders.set('Accept', 'application/json');
 
@@ -99,7 +118,7 @@ export async function apiFetch(path: string, options: RequestOptions = {}): Prom
     if (empresaId) finalHeaders.set('X-Empresa-Id', empresaId);
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(joinApiUrl(baseUrl, path), {
     ...rest,
     headers: finalHeaders,
     body:
@@ -142,6 +161,14 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   return payload as T;
+}
+
+export function localApiRequest<T>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<T> {
+  const baseUrl = typeof window === 'undefined' ? 'http://localhost:3000' : window.location.origin;
+  return apiRequest<T>(path, { ...options, baseUrl });
 }
 
 export interface GoogleAuthResponse {

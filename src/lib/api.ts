@@ -34,7 +34,14 @@ import type {
   UserProfile,
   ViewMode,
 } from '../types/portal';
-import { apiFetch, apiRequest, fetchCompanies, getEmpresaId, setEmpresaId } from './apiClient';
+import {
+  apiFetch,
+  apiRequest,
+  fetchCompanies,
+  getEmpresaId,
+  localApiRequest,
+  setEmpresaId,
+} from './apiClient';
 import { validateClientFiscalData } from './fiscalValidation';
 import { parseCfdiXmlToExtraction } from './cfdiXmlParser';
 import { DataNormalizer } from '../services/intelligence/DataNormalizer';
@@ -1083,6 +1090,35 @@ export const portalApi = {
       method: 'POST',
       body: params,
     }),
+
+  getSatState: async (): Promise<any> => {
+    return localApiRequest<any>('/sat/state', { method: 'GET' });
+  },
+
+  startAdnAssessment: async (): Promise<any> => {
+    return localApiRequest<any>('/sat/adn/start', { method: 'POST' });
+  },
+
+  answerAdnQuestion: async (params: {
+    assessmentId: string;
+    questionId: string;
+    value: unknown;
+  }): Promise<any> => {
+    return localApiRequest<any>('/sat/adn/answer', {
+      method: 'POST',
+      body: params,
+    });
+  },
+
+  getAdnResult: async (assessmentId: string): Promise<any> => {
+    return localApiRequest<any>(`/sat/adn/result/${encodeURIComponent(assessmentId)}`, {
+      method: 'GET',
+    });
+  },
+
+  resetAdnAssessment: async (): Promise<any> => {
+    return localApiRequest<any>('/sat/adn/reset', { method: 'POST' });
+  },
 
   downloadPeriodSummaryCsv: (closing: PeriodClosingRecord) => {
     const csv = PeriodClosingService.buildPeriodCsvReport(closing);

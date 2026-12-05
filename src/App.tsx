@@ -19,6 +19,7 @@ import {
   Receipt,
   Search,
   Settings,
+  Shield,
   ShoppingCart,
   Sparkles,
   SunMoon,
@@ -56,6 +57,7 @@ import { PortalAuthView } from './components/PortalAuthView';
 import { AccountantExtractedDocsView } from './components/AccountantExtractedDocsView';
 import { GlobalSearch } from './components/GlobalSearch';
 import { ArchivedPeriodsView } from './components/ArchivedPeriodsView';
+import { SATView } from './components/SATView';
 
 interface NavItem {
   id: NavModuleId;
@@ -78,6 +80,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'contador_ocr', label: 'Documentos OCR (Contador)', icon: Sparkles, group: 'comunicacion' },
   { id: 'perfil', label: 'Mi Perfil y Empresa', icon: User, group: 'cuenta' },
   { id: 'configuracion', label: 'Configuración', icon: Settings, group: 'cuenta' },
+  { id: 'sat', label: 'SAT — Mi Guía Fiscal', icon: Shield, group: 'principal' },
 ];
 
 export default function App() {
@@ -1023,6 +1026,15 @@ export default function App() {
 
           {activeModule === 'configuracion' && (
             <SettingsView state={state} onRefresh={loadState} />
+          )}
+
+          {activeModule === 'sat' && (
+            <SATView
+              companyId={state.company.id}
+              userId={state.user.id}
+              firm={state.firm}
+              onRefresh={loadState}
+            />
           )}
         </main>
       </div>

@@ -28,6 +28,34 @@ interface DashboardViewProps {
   onOpenFirmModal: () => void;
 }
 
+const MONTH_LABELS = [
+  'Ene',
+  'Feb',
+  'Mar',
+  'Abr',
+  'May',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dic',
+];
+
+function getCalendarMonthIndex(value: string): number | null {
+  const isoDate = /^(\d{4})-(\d{2})/.exec(value);
+  if (isoDate) {
+    const month = Number(isoDate[2]);
+    return month >= 1 && month <= 12 ? Number(isoDate[1]) * 12 + month - 1 : null;
+  }
+
+  const parsedDate = new Date(value);
+  return Number.isNaN(parsedDate.getTime())
+    ? null
+    : parsedDate.getFullYear() * 12 + parsedDate.getMonth();
+}
+
 export const DashboardView: React.FC<DashboardViewProps> = ({
   state,
   onNavigate,
@@ -87,24 +115,53 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const isFirmLinked = state.firm.status === 'Vinculado' && Boolean(state.firm.firmId);
 
-  // Period-adjusted real + historical series
+  // Show the current month and recent months using records already in the portal.
   const chartData: MonthlyPoint[] = useMemo(() => {
-    const novIncome = metrics.totalIngresosPortal;
-    const novOutflow = metrics.totalCompras + metrics.totalGastos;
+    const currentDate = new Date();
+    const currentMonthIndex = currentDate.getFullYear() * 12 + currentDate.getMonth();
+    const firstMonthIndex = currentMonthIndex - 5;
+    const totalsByMonth = new Map<number, { ingresos: number; egresos: number }>();
+    for (let monthIndex = firstMonthIndex; monthIndex <= currentMonthIndex; monthIndex += 1) {
+      totalsByMonth.set(monthIndex, { ingresos: 0, egresos: 0 });
+    }
 
-    const fullSeries: MonthlyPoint[] = [
-      { label: 'Jun', ingresos: 198400, egresos: 112300 },
-      { label: 'Jul', ingresos: 224900, egresos: 121800 },
-      { label: 'Ago', ingresos: 210500, egresos: 118400 },
-      { label: 'Sep', ingresos: 249800, egresos: 134200 },
-      { label: 'Oct', ingresos: 263100, egresos: 139600 },
-      { label: 'Nov', ingresos: novIncome, egresos: novOutflow },
-    ];
+    const addToMonth = (date: string, key: 'ingresos' | 'egresos', amount: number) => {
+      const monthIndex = getCalendarMonthIndex(date);
+      if (monthIndex === null) return;
+      const totals = totalsByMonth.get(monthIndex);
+      if (totals) totals[key] += amount;
+    };
 
-    if (period === 'mes') return fullSeries.slice(-4);
+    state.invoices.forEach((invoice) => {
+      if (invoice.direction === 'Emitida' && invoice.estadoTimbrado !== 'Cancelado') {
+        addToMonth(invoice.fechaEmision, 'ingresos', invoice.total);
+      }
+    });
+    state.purchases.forEach((purchase) => addToMonth(purchase.fecha, 'egresos', purchase.total));
+    state.expenses.forEach((expense) => addToMonth(expense.fecha, 'egresos', expense.monto));
+
+    const fullSeries: MonthlyPoint[] = Array.from({ length: 6 }, (_, index) => {
+      const monthIndex = firstMonthIndex + index;
+      const month = monthIndex % 12;
+      return {
+        label: MONTH_LABELS[month],
+        ...totalsByMonth.get(monthIndex)!,
+      };
+    });
+
+    if (period === 'mes') return fullSeries.slice(-1);
     if (period === 'trimestre') return fullSeries.slice(-3);
     return fullSeries;
-  }, [metrics.totalIngresosPortal, metrics.totalCompras, metrics.totalGastos, period]);
+  }, [state.invoices, state.purchases, state.expenses, period]);
+
+  const documentStatus =
+    metrics.pendingRequestsCount > 0 ||
+    metrics.pendingDocsCount > 0 ||
+    metrics.validatedDocsCount < metrics.totalDocsCount
+      ? 'Pendiente de revisión'
+      : metrics.totalDocsCount === 0
+      ? 'Sin documentos'
+      : 'Validado';
 
   const firstName = state.user.name.split(' ')[0];
   const todayLabel = new Date().toLocaleDateString('es-MX', {
@@ -294,7 +351,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[#172322]/70 dark:text-[#D9E8E2]/70">
-              Total de gastos del periodo
+              Total de gastos registrados
             </span>
             <Receipt className="w-4 h-4 text-[#C6A66B]" />
           </div>
@@ -302,7 +359,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {formatCurrencyCompact(metrics.totalGastos)}
           </p>
           <p className="text-xs text-[#172322]/65 dark:text-[#D9E8E2]/70 mt-1.5">
-            {metrics.expensesCount} gastos capturados en noviembre
+            {metrics.expensesCount} gastos capturados
           </p>
         </button>
 
@@ -323,7 +380,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <p className="text-xs text-[#172322]/65 dark:text-[#D9E8E2]/70 mt-1.5">
             {metrics.correctionDocsCount > 0
               ? `${metrics.correctionDocsCount} requiere corrección de tu parte`
-              : 'En revisión por tu despacho contable'}
+              : metrics.pendingDocsCount > 0
+              ? isFirmLinked
+                ? 'En revisión por tu despacho contable'
+                : 'Pendiente de revisión'
+              : 'Sin documentos pendientes de revisión'}
           </p>
         </button>
 
@@ -435,9 +496,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <Scale className="w-5 h-5 text-[#0E7A5F] dark:text-[#55D6B0]" />
                 <h2 className="font-display text-lg font-bold">Estado fiscal y documental</h2>
               </div>
-              <SemanticStatus
-                status={metrics.pendingRequestsCount > 0 ? 'Pendiente de revisión' : 'Validado'}
-              />
+              <SemanticStatus status={documentStatus} />
             </div>
 
             <div className="space-y-3 text-sm divide-y divide-[#D9E8E2] dark:divide-[#1E4440]">
@@ -459,7 +518,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="flex items-center justify-between pt-3">
                 <span className="text-[#172322]/75 dark:text-[#D9E8E2]/75">
-                  Solicitudes del despacho
+                  {isFirmLinked ? 'Solicitudes del despacho' : 'Solicitudes'}
                 </span>
                 <button
                   type="button"
@@ -498,7 +557,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="pt-3 border-t border-[#D9E8E2] dark:border-[#1E4440] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-[#172322]/70 dark:text-[#D9E8E2]/70">
               <ShieldCheck className="w-4 h-4 text-[#0E7A5F] dark:text-[#55D6B0] shrink-0" />
-              <span>Información resguardada para tu despacho</span>
+              <span>
+                {isFirmLinked
+                  ? 'Información resguardada para tu despacho'
+                  : 'Información resguardada en tu portal'}
+              </span>
             </div>
             <button
               type="button"
