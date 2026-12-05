@@ -14,6 +14,7 @@ import {
 import { DocumentClassifier } from './intelligence/DocumentClassifier.ts';
 import { DocumentTypeDetector } from './intelligence/DocumentTypeDetector.ts';
 import { GeminiOcrProvider, type OcrProvider } from './intelligence/OCRProcessor.ts';
+import { OllamaOcrProvider } from './intelligence/OllamaOcrProvider.ts';
 import { StructuredOutputBuilder } from './intelligence/StructuredOutputBuilder.ts';
 
 export interface AnalyzeDocumentInput {
@@ -31,7 +32,14 @@ export class DocumentIntelligenceService {
   private readonly dataExtractor: DataExtractor;
 
   constructor(provider?: OcrProvider) {
-    this.ocrProcessor = provider || new GeminiOcrProvider();
+    const geminiKey = typeof process !== 'undefined' && process.env.GEMINI_API_KEY;
+    if (provider) {
+      this.ocrProcessor = provider;
+    } else if (geminiKey) {
+      this.ocrProcessor = new GeminiOcrProvider();
+    } else {
+      this.ocrProcessor = new OllamaOcrProvider();
+    }
     this.dataExtractor = new DataExtractor(this.ocrProcessor);
   }
 

@@ -52,14 +52,24 @@ export class ConfidenceAnalyzer {
         ? present.reduce((acc, f) => acc + (f.confidenceScore || 0), 0) / present.length
         : 0;
 
-    // Penalize slightly if many fields are missing
+    // Completeness reward: fields actually extracted vs total expected
     const completeness = scoredFields.length > 0 ? present.length / scoredFields.length : 0;
-    const weightedScore = Number((avg * 0.8 + completeness * 0.2).toFixed(2));
+
+    // Weighted score: emphasize extraction accuracy (avg) but reward completeness.
+    // Previously completeness had only 20% weight; raise to 35% so documents
+    // with most key fields extracted score higher even if some minor fields are missing.
+    const weightedScore = Number((avg * 0.65 + completeness * 0.35).toFixed(2));
+
+    // Minimum floor: if key fields (total, fecha, emisor) are present, never drop below 'media'
+    const hasKeyFields = present.some((f) =>
+      ['total', 'importe', 'monto', 'fecha', 'fecha_emision', 'emisor_nombre', 'establecimiento'].includes(f.key.toLowerCase())
+    );
+    const finalScore = hasKeyFields && weightedScore < 0.60 ? 0.60 : weightedScore;
 
     return {
       fields: scoredFields,
-      overallConfidence: this.scoreToTier(weightedScore),
-      overallScore: weightedScore,
+      overallConfidence: this.scoreToTier(finalScore),
+      overallScore: finalScore,
     };
   }
 }
