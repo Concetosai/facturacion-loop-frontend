@@ -1,0 +1,6 @@
+{
+  "name": "FacturacionLoop — Portal del Empresario",
+  "description": "Plataforma fiscal, financiera y documental para conectar a propietarios de negocios con su despacho contable. Control. Confianza. Crecimiento.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
