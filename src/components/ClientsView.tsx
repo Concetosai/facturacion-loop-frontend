@@ -163,7 +163,13 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
     setLocalViewMode(mode);
     onViewModeChange?.(mode);
   };
-  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err' | 'warn'; msg: string } | null>(
+    null
+  );
+  const [catalogView, setCatalogView] = useState<'clientes' | 'receptores'>('clientes');
+  const [rfcDuplicate, setRfcDuplicate] = useState<
+    Array<{ id: string; nombreRazonSocial: string }>
+  >([]);
 
   // Modals
   const [formState, setFormState] = useState<ClientFormState | null>(null);
@@ -192,6 +198,28 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
     }
   }, [focusedRecordId, clients]);
 
+  // Aviso de RFC duplicado (no bloquea el guardado). Excluye RFC genéricos.
+  useEffect(() => {
+    const rfc = formState?.rfc?.trim().toUpperCase() || '';
+    const isGeneric = rfc === 'XAXX010101000' || rfc === 'XEXX010101000';
+    if (!formState || !formState.esReceptorFiscal || rfc.length < 12 || isGeneric) {
+      setRfcDuplicate([]);
+      return;
+    }
+    let active = true;
+    portalApi
+      .checkClientRfcDuplicate(rfc, formState.id)
+      .then((res) => {
+        if (active) setRfcDuplicate(res.duplicates || []);
+      })
+      .catch(() => {
+        if (active) setRfcDuplicate([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [formState?.rfc, formState?.id, formState?.esReceptorFiscal]);
+
   const summary = useMemo(() => {
     const total = clients.length;
     const completos = clients.filter(
@@ -210,9 +238,26 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
     return { total, completos, pendientes, recientes };
   }, [clients]);
 
+  const commercialCount = useMemo(
+    () => clients.filter((c) => !c.esReceptorFiscal).length,
+    [clients]
+  );
+  const receptorCount = useMemo(
+    () => clients.filter((c) => c.esReceptorFiscal).length,
+    [clients]
+  );
+
+  const viewClients = useMemo(
+    () =>
+      clients.filter((c) =>
+        catalogView === 'receptores' ? c.esReceptorFiscal : !c.esReceptorFiscal
+      ),
+    [clients, catalogView]
+  );
+
   const filteredClients = useMemo(
-    () => filterClients(clients, activeFilter),
-    [clients, activeFilter]
+    () => filterClients(viewClients, activeFilter),
+    [viewClients, activeFilter]
   );
 
   const clientUsos = useMemo(
@@ -404,6 +449,17 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
     }
     try {
       setSavingForm(true);
+      const rfcClean = formState.rfc.trim().toUpperCase();
+      const isGenericRfc = rfcClean === 'XAXX010101000' || rfcClean === 'XEXX010101000';
+      let duplicates = 0;
+      if (rfcClean && !isGenericRfc && rfcClean.length >= 12) {
+        try {
+          const dup = await portalApi.checkClientRfcDuplicate(rfcClean, formState.id);
+          duplicates = dup.duplicates?.length || 0;
+        } catch {
+          duplicates = 0;
+        }
+      }
       const payload = {
         tipoPersona: formState.tipoPersona,
         nombreRazonSocial: formState.nombreRazonSocial.trim(),
@@ -424,20 +480,23 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
         informacionAdicional: formState.informacionAdicional.trim() || undefined,
         activo: formState.activo,
       };
+      let baseMsg: string;
       if (formState.id) {
         const updated = await portalApi.updateClient(formState.id, payload);
         if (selectedClient?.id === updated.id) setSelectedClient(updated);
-        setFeedback({
-          type: 'ok',
-          msg: `Cliente actualizado (${updated.estadoRegistro}).`,
-        });
+        baseMsg = `Cliente actualizado (${updated.estadoRegistro}).`;
       } else {
         const created = await portalApi.createClient(payload);
-        setFeedback({
-          type: 'ok',
-          msg: `${created.nombreRazonSocial} guardado como ${created.estadoRegistro}.`,
-        });
+        baseMsg = `${created.nombreRazonSocial} guardado como ${created.estadoRegistro}.`;
       }
+      setFeedback(
+        duplicates > 0
+          ? {
+              type: 'warn',
+              msg: `${baseMsg} Aviso: ya existe${duplicates > 1 ? 'n' : ''} ${duplicates} registro(s) con el RFC ${rfcClean}; se guardó de todas formas.`,
+            }
+          : { type: 'ok', msg: baseMsg }
+      );
       setFormState(null);
       await onRefresh();
     } catch (err) {
@@ -523,7 +582,10 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setFormState(createEmptyForm(false))}
+            onClick={() => {
+              setCatalogView('clientes');
+              setFormState(createEmptyForm(false));
+            }}
             className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D9E8E2] dark:border-[#244B47] bg-white dark:bg-[#102B29] text-xs font-semibold hover:border-[#00D9C0] transition-colors"
           >
             <UserPlus className="w-4 h-4 text-[#0E7A5F] dark:text-[#55D6B0]" />
@@ -531,7 +593,10 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setFormState(createEmptyForm(true))}
+            onClick={() => {
+              setCatalogView('receptores');
+              setFormState(createEmptyForm(true));
+            }}
             className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00D9C0] text-[#071A19] text-xs font-semibold hover:bg-[#55D6B0] transition-colors"
           >
             <ShieldCheck className="w-4 h-4" />
@@ -554,6 +619,40 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
             <span>Descargar catálogo</span>
           </button>
         </div>
+      </div>
+
+      {/* Dos vistas: Clientes (comercial) y Receptores fiscales */}
+      <div
+        className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#102B29] border border-[#D9E8E2] dark:border-[#1E4440]"
+        role="tablist"
+        aria-label="Vistas del catálogo"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={catalogView === 'clientes'}
+          onClick={() => setCatalogView('clientes')}
+          className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors ${
+            catalogView === 'clientes'
+              ? 'bg-[#00D9C0] text-[#071A19]'
+              : 'text-[#172322]/70 dark:text-[#D9E8E2]/70 hover:text-[#0E7A5F] dark:hover:text-[#00D9C0]'
+          }`}
+        >
+          Clientes ({commercialCount})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={catalogView === 'receptores'}
+          onClick={() => setCatalogView('receptores')}
+          className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors ${
+            catalogView === 'receptores'
+              ? 'bg-[#00D9C0] text-[#071A19]'
+              : 'text-[#172322]/70 dark:text-[#D9E8E2]/70 hover:text-[#0E7A5F] dark:hover:text-[#00D9C0]'
+          }`}
+        >
+          Receptores fiscales ({receptorCount})
+        </button>
       </div>
 
       {/* Summary KPI Cards */}
@@ -613,12 +712,16 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
           className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-xs font-medium ${
             feedback.type === 'ok'
               ? 'bg-[#55D6B0]/15 border-[#55D6B0]/40 text-[#0E7A5F] dark:text-[#55D6B0]'
-              : 'bg-[#DC2626]/10 border-[#DC2626]/30 text-[#B91C1C] dark:text-[#F87171]'
+              : feedback.type === 'warn'
+                ? 'bg-[#C6A66B]/15 border-[#C6A66B]/40 text-[#8A6D2F] dark:text-[#E7C77E]'
+                : 'bg-[#DC2626]/10 border-[#DC2626]/30 text-[#B91C1C] dark:text-[#F87171]'
           }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'ok' ? (
               <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : feedback.type === 'warn' ? (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
             ) : (
               <AlertCircle className="w-4 h-4 shrink-0" />
             )}
@@ -1053,6 +1156,14 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
                         className="w-full min-h-[40px] px-3 font-mono-tabular uppercase rounded-xl bg-[#F2F7F5] dark:bg-[#102B29] border border-[#D9E8E2] dark:border-[#244B47]"
                       />
                     </div>
+                    {rfcDuplicate.length > 0 && (
+                      <div className="sm:col-span-2 flex items-start gap-2 p-2.5 rounded-xl bg-[#C6A66B]/12 border border-[#C6A66B]/35 text-[11px] text-[#8A6D2F] dark:text-[#E7C77E]">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span>
+                          RFC ya registrado en: {rfcDuplicate.map((d) => d.nombreRazonSocial).join(', ')}. Puedes guardarlo de todas formas.
+                        </span>
+                      </div>
+                    )}
                     <div>
                       <label className="block font-medium mb-1">Código postal fiscal *</label>
                       <input

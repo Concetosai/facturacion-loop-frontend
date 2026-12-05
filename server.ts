@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
+import { randomUUID } from 'crypto';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { DocumentIntelligenceService } from './src/services/documentIntelligence.ts';
@@ -23,6 +24,7 @@ import type {
   AdnAssessment,
   AdnAnswerRecord,
   AdnQuestion,
+  ClientRecord,
   ClosingModuleKey,
   CompanyFiscalProfile,
   DocumentCategory,
@@ -41,6 +43,7 @@ import type {
 import { FiscalRulesEngine } from './src/services/sat/fiscalRulesEngine.ts';
 import { ADN_QUESTIONS, getFirstQuestionId, getNextQuestionId } from './src/services/sat/adnQuestions.ts';
 import { SAT_REGIMES_CATALOG } from './src/services/sat/regimesCatalog.ts';
+import { validateClientFiscalData } from './src/lib/fiscalValidation.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1062,6 +1065,123 @@ async function startServer() {
 
   app.get('/api/portal/state', (_req, res) => {
     res.json(getScopedState());
+  });
+
+  app.get('/api/companies', (_req, res) => {
+    res.json({ companies: [db.state.company] });
+  });
+
+  /* =====================================================================
+     Clientes y Receptores — persistencia local temporal.
+     El servidor asigna companyId y un id único, valida los datos y
+     rechaza editar clientes de otra empresa. Se migrará a Laravel detrás
+     de la capa de servicios del panel.
+     ===================================================================== */
+  const RFC_GENERICOS = new Set(['XAXX010101000', 'XEXX010101000']);
+
+  const normalizeRfc = (value: unknown): string | undefined => {
+    const rfc = String(value ?? '').trim().toUpperCase();
+    return rfc.length > 0 ? rfc : undefined;
+  };
+
+  const buildClientRecord = (
+    payload: Record<string, unknown>,
+    base?: ClientRecord
+  ): ClientRecord => {
+    const text = (key: string, fallback?: string): string | undefined =>
+      payload[key] !== undefined ? String(payload[key]).trim() || undefined : fallback;
+
+    const draft = {
+      tipoPersona: (payload.tipoPersona ?? base?.tipoPersona ?? 'Moral') as 'Física' | 'Moral',
+      nombreRazonSocial: String(payload.nombreRazonSocial ?? base?.nombreRazonSocial ?? '').trim(),
+      nombreComercial: text('nombreComercial', base?.nombreComercial),
+      telefono: text('telefono', base?.telefono),
+      correo: text('correo', base?.correo),
+      direccion: text('direccion', base?.direccion),
+      ciudad: text('ciudad', base?.ciudad),
+      estado: text('estado', base?.estado),
+      codigoPostal: text('codigoPostal', base?.codigoPostal),
+      notasInternas: text('notasInternas', base?.notasInternas),
+      rfc: 'rfc' in payload ? normalizeRfc(payload.rfc) : base?.rfc,
+      regimenFiscal: text('regimenFiscal', base?.regimenFiscal),
+      codigoPostalFiscal: text('codigoPostalFiscal', base?.codigoPostalFiscal),
+      usoCfdiHabitual: text('usoCfdiHabitual', base?.usoCfdiHabitual),
+      correoFacturacion: text('correoFacturacion', base?.correoFacturacion),
+      informacionAdicional: text('informacionAdicional', base?.informacionAdicional),
+      esReceptorFiscal: Boolean(payload.esReceptorFiscal ?? base?.esReceptorFiscal ?? false),
+      activo: Boolean(payload.activo ?? base?.activo ?? true),
+    };
+
+    const validation = validateClientFiscalData(draft);
+
+    return {
+      id: base?.id ?? `cli_${randomUUID()}`,
+      companyId: base?.companyId ?? db.state.company.id,
+      ...draft,
+      estadoRegistro: validation.estadoRegistro,
+      fechaRegistro: base?.fechaRegistro ?? new Date().toISOString(),
+      ultimaVerificacion: base?.ultimaVerificacion,
+      fuenteVerificacion: base?.fuenteVerificacion,
+      verificadoAnteSat: base?.verificadoAnteSat ?? false,
+      archived: base?.archived,
+      archivedAt: base?.archivedAt,
+      archivedBy: base?.archivedBy,
+      archivedReason: base?.archivedReason,
+    };
+  };
+
+  app.post('/api/clientes', (req, res) => {
+    const draft = buildClientRecord((req.body || {}) as Record<string, unknown>);
+    if (!draft.nombreRazonSocial) {
+      return res
+        .status(422)
+        .json({ error: 'Captura el nombre completo o razón social del cliente.' });
+    }
+    const validation = validateClientFiscalData(draft);
+    if (draft.esReceptorFiscal && validation.errors.length > 0) {
+      return res.status(422).json({ error: validation.errors[0], errors: validation.errors });
+    }
+    db.state.clients = [...(db.state.clients || []), draft];
+    saveDatabase(db);
+    res.status(201).json(draft);
+  });
+
+  app.patch('/api/clientes/:id', (req, res) => {
+    const { id } = req.params;
+    const clients = db.state.clients || [];
+    const existing = clients.find((c) => c.id === id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Cliente no encontrado.' });
+    }
+    if (existing.companyId !== db.state.company.id) {
+      return res.status(403).json({ error: 'No puedes editar clientes de otra empresa.' });
+    }
+    const updated = buildClientRecord((req.body || {}) as Record<string, unknown>, existing);
+    const validation = validateClientFiscalData(updated);
+    if (updated.esReceptorFiscal && validation.errors.length > 0) {
+      return res.status(422).json({ error: validation.errors[0], errors: validation.errors });
+    }
+    db.state.clients = clients.map((c) => (c.id === id ? updated : c));
+    saveDatabase(db);
+    res.json(updated);
+  });
+
+  app.get('/api/clientes/check-duplicates', (req, res) => {
+    const rfc = normalizeRfc(req.query.rfc);
+    const excludeId = String(req.query.excludeId ?? '');
+    if (!rfc || RFC_GENERICOS.has(rfc)) {
+      return res.json({ duplicates: [] });
+    }
+    const duplicates = (db.state.clients || [])
+      .filter((c) => c.companyId === db.state.company.id)
+      .filter((c) => c.id !== excludeId)
+      .filter((c) => (c.rfc || '').trim().toUpperCase() === rfc)
+      .map((c) => ({
+        id: c.id,
+        nombreRazonSocial: c.nombreRazonSocial,
+        estadoRegistro: c.estadoRegistro,
+      }));
+    res.json({ duplicates });
   });
 
   /* =====================================================================

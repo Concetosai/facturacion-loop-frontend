@@ -9,6 +9,19 @@ export const API_BASE_URL = (configuredBase && configuredBase.length > 0
   : 'http://localhost:8082/api'
 ).replace(/\/$/, '');
 
+// Modo de datos del panel. `local` usa siempre el servidor del panel (arranque,
+// empresas, estado y clientes); `laravel` usa la API externa. Se elige de forma
+// explícita con VITE_DATA_MODE. Sin la variable, el panel arranca en local.
+const configuredDataMode = (import.meta.env.VITE_DATA_MODE as string | undefined)
+  ?.trim()
+  .toLowerCase();
+export const DATA_MODE: 'local' | 'laravel' =
+  configuredDataMode === 'laravel' ? 'laravel' : 'local';
+
+export function isLocalDataMode(): boolean {
+  return DATA_MODE === 'local';
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly payload: unknown;
@@ -56,6 +69,9 @@ export function setEmpresaId(empresaId: string | null) {
 }
 
 export function isAuthenticated(): boolean {
+  // En modo local el panel no depende de la autenticación de Laravel (esa etapa
+  // se conecta después), por lo que entra directo a los datos del servidor local.
+  if (isLocalDataMode()) return true;
   return Boolean(getToken());
 }
 
@@ -171,6 +187,19 @@ export function localApiRequest<T>(
   return apiRequest<T>(path, { ...options, baseUrl });
 }
 
+/**
+ * Punto único de acceso a datos del portal (arranque, empresas, estado y
+ * clientes). En modo `local` siempre resuelve contra el servidor del panel
+ * (rutas /api/*); en modo `laravel` usa la API externa sin cambios.
+ */
+export function portalRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (isLocalDataMode()) {
+    const localPath = path.startsWith('/api') ? path : `/api${path}`;
+    return localApiRequest<T>(localPath, options);
+  }
+  return apiRequest<T>(path, options);
+}
+
 export interface GoogleAuthResponse {
   token: string;
   user: UserProfile;
@@ -203,6 +232,6 @@ export async function logout(): Promise<void> {
 }
 
 export async function fetchCompanies(): Promise<CompanyFiscalProfile[]> {
-  const result = await apiRequest<{ companies: CompanyFiscalProfile[] }>('/companies');
+  const result = await portalRequest<{ companies: CompanyFiscalProfile[] }>('/companies');
   return result.companies ?? [];
 }

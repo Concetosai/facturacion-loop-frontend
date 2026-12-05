@@ -40,6 +40,7 @@ import {
   fetchCompanies,
   getEmpresaId,
   localApiRequest,
+  portalRequest,
   setEmpresaId,
 } from './apiClient';
 import { validateClientFiscalData } from './fiscalValidation';
@@ -171,7 +172,7 @@ function numericId(value?: string | null): number | null {
 
 export const portalApi = {
   getState: async (): Promise<PortalStateResponse> => {
-    const state = await apiRequest<PortalStateResponse>('/portal/state');
+    const state = await portalRequest<PortalStateResponse>('/portal/state');
     cachedViewPreferences = state.viewPreferences || {};
     return state;
   },
@@ -764,7 +765,7 @@ export const portalApi = {
     >
   ): Promise<ClientRecord> => {
     const validation = validateClientFiscalData(payload);
-    return apiRequest<ClientRecord>('/clientes', {
+    return portalRequest<ClientRecord>('/clientes', {
       method: 'POST',
       body: {
         ...payload,
@@ -778,7 +779,7 @@ export const portalApi = {
     clientId: string,
     payload: Partial<ClientRecord>
   ): Promise<ClientRecord> =>
-    apiRequest<ClientRecord>(`/clientes/${encodeURIComponent(clientId)}`, {
+    portalRequest<ClientRecord>(`/clientes/${encodeURIComponent(clientId)}`, {
       method: 'PATCH',
       body: payload,
     }),
@@ -787,10 +788,19 @@ export const portalApi = {
     const state = await portalApi.getState();
     const client = state.clients.find((c) => c.id === clientId);
     if (!client) throw new Error('Cliente no encontrado.');
-    return apiRequest<ClientRecord>(`/clientes/${encodeURIComponent(clientId)}`, {
+    return portalRequest<ClientRecord>(`/clientes/${encodeURIComponent(clientId)}`, {
       method: 'PATCH',
       body: { activo: !client.activo },
     });
+  },
+
+  checkClientRfcDuplicate: async (
+    rfc: string,
+    excludeId?: string
+  ): Promise<{ duplicates: Array<{ id: string; nombreRazonSocial: string; estadoRegistro: string }> }> => {
+    const params = new URLSearchParams({ rfc });
+    if (excludeId) params.set('excludeId', excludeId);
+    return portalRequest(`/clientes/check-duplicates?${params.toString()}`);
   },
 
   importClientsBulk: async (

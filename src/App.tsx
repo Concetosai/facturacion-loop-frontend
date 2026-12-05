@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Database,
   FileText,
   FolderOpen,
   Headphones,
@@ -41,7 +42,7 @@ import type {
   ViewMode,
 } from './types/portal';
 import { portalApi } from './lib/api';
-import { isAuthenticated, logout } from './lib/apiClient';
+import { DATA_MODE, isAuthenticated, logout } from './lib/apiClient';
 import { DEFAULT_UNIVERSAL_FILTER } from './services/universalFilterService';
 import { BrandLogo } from './components/BrandLogo';
 import { DashboardView } from './components/DashboardView';
@@ -500,6 +501,12 @@ export default function App() {
             <Menu className="w-5 h-5" />
           </button>
           <BrandLogo variant="compact" surface="dark" />
+          {DATA_MODE === 'local' && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#C6A66B]/15 border border-[#C6A66B]/40 text-[9px] font-semibold text-[#E7C77E] whitespace-nowrap">
+              <Database className="w-2.5 h-2.5" />
+              Datos locales
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
@@ -698,6 +705,15 @@ export default function App() {
             <span className="text-[#172322]/70 dark:text-[#D9E8E2]/75 whitespace-nowrap">
               {activeNavLabel}
             </span>
+            {DATA_MODE === 'local' && (
+              <span
+                className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C6A66B]/15 border border-[#C6A66B]/40 text-[10px] font-semibold text-[#8A6D2F] dark:text-[#E7C77E] whitespace-nowrap"
+                title="El panel usa el servidor local del proyecto (modo VITE_DATA_MODE=local)."
+              >
+                <Database className="w-3 h-3" />
+                Datos locales
+              </span>
+            )}
 
             {companyMenuOpen && (
               <div className="absolute top-12 left-0 w-80 rounded-2xl bg-white dark:bg-[#102B29] border border-[#D9E8E2] dark:border-[#1E4440] shadow-2xl p-2 z-40">
