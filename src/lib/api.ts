@@ -991,7 +991,7 @@ export const portalApi = {
   },
 
   updateSettings: async (prefs: Partial<UserPreferences>): Promise<UserPreferences> =>
-    apiRequest<UserPreferences>('/settings', {
+    portalRequest<UserPreferences>('/settings', {
       method: 'PATCH',
       body: prefs,
     }),
