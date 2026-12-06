@@ -718,7 +718,7 @@ export const portalApi = {
     mimeType?: string;
     base64Data?: string;
   }): Promise<ExpenseRecord> =>
-    portalRequest<ExpenseRecord>('/expenses', {
+    portalRequest<ExpenseRecord>('/gastos', {
       method: 'POST',
       body: payload,
     }),
