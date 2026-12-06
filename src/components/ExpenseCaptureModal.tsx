@@ -638,7 +638,9 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-2 border-t border-[#D9E8E2] dark:border-[#1E4440]">
+            </div>
+)}
+<div className="flex items-center justify-between pt-2 border-t border-[#D9E8E2] dark:border-[#1E4440]">
               <button
                 type="button"
                 onClick={handleStartManual}
@@ -996,7 +998,8 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                 </div>
 
                 {/* SECTION 2: IDENTIFICACIÓN Y OPERACIÓN */}
-                <div className="rounded-2xl bg-white dark:bg-[#071A19]/60 border border-[#D9E8E2] dark:border-[#244B47] overflow-hidden">
+                {currentStep === 2 && (
+<div className="rounded-2xl bg-white dark:bg-[#071A19]/60 border border-[#D9E8E2] dark:border-[#244B47] overflow-hidden">
                   <button
                     type="button"
                     onClick={() => toggleSection('identificacion')}
@@ -1377,23 +1380,30 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                   El comprobante original y los datos extraídos quedarán disponibles para tu despacho contable.
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 ml-auto">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="min-h-[42px] px-4 rounded-xl border border-[#D9E8E2] dark:border-[#244B47] text-sm font-medium"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="min-h-[42px] px-5 rounded-xl bg-[#00D9C0] text-[#071A19] font-semibold text-sm hover:bg-[#55D6B0] disabled:opacity-50 inline-flex items-center gap-2"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{saving ? 'Guardando...' : 'Guardar gasto'}</span>
-                </button>
-              </div>
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-8 pt-4 border-t border-gray-200 dark:border-gray-700">
+  <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+    Cancelar
+  </button>
+  {currentStep === 1 ? (
+    <>
+      <button type="button" onClick={() => setCurrentStep(2)} className="px-4 py-2 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800">
+        + Añadir Detalles Fiscales
+      </button>
+      <button type="submit" className="px-6 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:ring-4 focus:ring-teal-300">
+        Guardar Gasto ✓
+      </button>
+    </>
+  ) : (
+    <>
+      <button type="button" onClick={() => setCurrentStep(1)} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+        ← Volver a Datos Básicos
+      </button>
+      <button type="submit" className="px-6 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:ring-4 focus:ring-teal-300">
+        Guardar Gasto ✓
+      </button>
+    </>
+  )}
+</div>
             </div>
           </form>
         )}
