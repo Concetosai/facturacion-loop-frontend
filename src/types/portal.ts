@@ -396,6 +396,22 @@ export interface InvoiceRecord {
   closedPeriodLabel?: string;
 }
 
+export type EvidenceKind = 'ticket_image' | 'invoice_pdf' | 'receipt_pdf' | 'other';
+
+/**
+ * Metadatos de una evidencia almacenada en Cloudinary. Nunca incluye la URL
+ * (firmada y de vida corta) ni credenciales: solo lo necesario para volver a
+ * referenciar el asset y pedir una URL firmada bajo demanda.
+ */
+export interface EvidenceMetadata {
+  publicId: string;
+  resourceType: string;
+  format: string;
+  bytes: number;
+  createdAt: string;
+  deliveryType: string;
+}
+
 export interface PurchaseRecord {
   id: string;
   companyId: string;
@@ -414,6 +430,7 @@ export interface PurchaseRecord {
   estadoComprobante: 'Factura adjunta' | 'Solo ticket' | 'Sin comprobante';
   documentoId?: string;
   archivoNombre?: string;
+  evidence?: EvidenceMetadata | null;
   linkedInvoiceId?: string;
   linkedInvoiceLabel?: string;
   responsable?: string;
@@ -448,6 +465,7 @@ export interface ReceiptRecord {
   linkedEntityLabel?: string;
   documentoId?: string;
   archivoNombre?: string;
+  evidence?: EvidenceMetadata | null;
   responsable?: string;
   archived?: boolean;
   archivedAt?: string;
@@ -514,7 +532,7 @@ export interface ExpenseHistoryEvent {
 
 export interface ExpenseDuplicateMatch {
   id: string;
-  source: 'expense' | 'document';
+  source: 'expense' | 'purchase' | 'document';
   label: string;
   fecha?: string;
   monto?: number;
@@ -594,6 +612,7 @@ export interface ExpenseRecord {
   estadoRevision: 'Validado' | 'Pendiente de revisión' | 'En revisión' | 'Requiere corrección';
   documentoId?: string;
   archivoNombre?: string;
+  evidence?: EvidenceMetadata | null;
   fileHash?: string;
   ocrExtraction?: DocumentExtractionResult;
   fieldConfidences?: Record<string, ExpenseFieldConfidenceMeta>;

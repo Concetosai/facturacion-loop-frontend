@@ -1,0 +1,4076 @@
+QUIERO ACLARAR QUE EST ES UN PANEL PARA UN EMPRESARIO DONDE  GESTIONE SUS  VENTAS COMPRAS GASTOS ETC, POR CULA REQUIER UN ESPACIO DE GESTION DE CLIENTES Y O RECEPTORES  PARA EL SAT YU CO CONTADOR QUE  ES UNA DE LAS SECCIONES QUE HARA QUE EL USARTIO ADMI CONTADOR PUEDA ADQUIERA INFORMACNIO SIN ROCE ENTRE EL EMPRESARIO Y EL CONTADOR, SE REQUIER  EL BOTON Y SU CONTENDIO: peración fiscal
+
+InicioMis FacturasMis ComprasMis RecibosMis GastosMis Documentos
+
+Despacho contable
+
+MensajesSolicitudesDocumentos OCR (Contador)
+
+Empresario
+
+Mi PerfilConfiguración
+
+¿Necesitas ayuda?
+
+Escribe directo a C.P. Valeria Núñez
+
+Cerrar sesión / Vincular código
+
+TecnoBajío S. de R.L.Mi Perfil
+
+HíbridoAlertas(3)JPJuan Pérez
+Mi Perfil y Empresa
+Administra tus datos personales, información fiscal de la empresa y vinculación con tu despacho.
+
+svg
+
+Despacho Contable VinculadoVinculado
+Estrategia Contable Bajío S.C.
+Contador asignado: C.P. Valeria Núñez Ortiz ()
+
+Código de invitación: FL-BAJIO-3310 · Vinculado desde 2026-05-10
+
+Gestionar vinculación
+Datos del empresario
+Nombre completo
+
+Correo electrónico
+
+Teléfono
+Datos fiscales de la empresa
+Razón social
+
+RFC
+
+Nombre comercial
+
+Régimen fiscal
+
+Código postal fiscal
+
+Domicilio fiscal
+
+Guardar cambios
+Identidad gráfica FacturacionLoop
+Versiones oficiales integradas en el portal sobre superficies oscuras y claras.
+
+CONTROL. CONFIANZA. CRECIMIENTO.
+
+Versión horizontal (fondo oscuro)
+
+Versión compacta (fondo claro)
+
+Isotipo independiente
+Ahora queda clara la estructura: FacturacionLoop es el panel de gestión del empresario, no solamente un portal para enviar documentos al contador.
+
+El empresario debe poder administrar su operación comercial y financiera: ventas, clientes, receptores fiscales, compras, gastos, pagos y documentos. El despacho contable es un área de colaboración que recibe información organizada, solicita documentación y mantiene comunicación con el empresario.
+
+Por eso, recomiendo agregar una sección propia llamada Clientes y Receptores, dentro de Operación fiscal. Es fundamental porque el empresario necesita administrar a las personas y empresas a las que vende, conservar sus datos fiscales y reutilizarlos al emitir CFDI.
+
+También conviene distinguir tres conceptos:
+- Clientes: personas o empresas con las que el empresario mantiene relaciones comerciales.
+- Receptores fiscales: registros con los datos necesarios para emitir CFDI; pueden ser clientes, pero no necesariamente equivalen a todos los contactos comerciales.
+- Despacho contable: el contador que recibe, revisa y utiliza la información autorizada por el empresario.
+Con esta aclaración, el menú y el contenido funcional quedarían así.
+Estructura funcional recomendada
+FACTURACIONLOOP
+OPERACIÓN FISCAL
+ Inicio
+ Mis Facturas
+ Mis Compras
+ Mis Recibos
+ Mis Gastos
+ Clientes y Receptores Nuevo
+
+ Mis Documentos
+DESPACHO CONTABLE
+ Mensajes
+ Solicitudes
+ Documentos OCR (Contador)
+EMPRESARIO
+ Mi Perfil y Empresa
+ Configuración
+ ¿Necesitas ayuda?
+Escribe directamente a C.P. Valeria Núñez
+ Vincular código
+ Cerrar sesión
+Además, recomiendo contemplar Mis Ventas como módulo operativo independiente en una siguiente fase, para que el empresario pueda controlar ventas, cobros y estados comerciales sin confundirlos con la emisión de CFDI.
+Prompt de implementación para tu agente
+PROMPT MAESTRO — EVOLUCIÓN DEL PORTAL DEL EMPRESARIO FACTURACIONLOOP
+1. VISIÓN Y PROPÓSITO DEL PRODUCTO
+FacturacionLoop es una plataforma de gestión empresarial y fiscal para empresarios y negocios que trabajan vinculados a un despacho contable.
+
+El portal del empresario debe permitirle administrar su actividad diaria, mantener organizada su información comercial y fiscal, y compartir información con su contador sin depender de mensajes dispersos, correos electrónicos, WhatsApp o entrega manual de documentos.
+
+El empresario es el propietario de su información y el usuario principal de este panel.
+
+El contador es un colaborador autorizado que recibe información, revisa documentos, solicita datos y realiza la gestión contable y fiscal correspondiente.
+
+La experiencia debe reducir la fricción entre ambas partes.
+
+Principio fundamental:
+
+El empresario administra su negocio. FacturacionLoop organiza su información. El contador accede a los datos autorizados y realiza su trabajo.
+
+No convertir el panel en un sistema exclusivo de comunicación con el contador. Debe funcionar como una herramienta de gestión empresarial independiente, incluso cuando el empresario todavía no haya vinculado un despacho.
+2. ESTRUCTURA PRINCIPAL DEL MENÚ
+Organizar el menú lateral en tres secciones.
+OPERACIÓN FISCAL
+1. Inicio.
+2. Mis Facturas.
+3. Mis Compras.
+4. Mis Recibos.
+5. Mis Gastos.
+6. Clientes y Receptores.
+7. Mis Documentos.
+DESPACHO CONTABLE
+8. Mensajes.
+9. Solicitudes.
+10. Documentos OCR (Contador).
+EMPRESARIO
+11. Mi Perfil y Empresa.
+12. Configuración.
+Mantener también:
+- ¿Necesitas ayuda?
+- Contacto directo con el contador asignado.
+- Vincular código.
+- Cerrar sesión.
+Los módulos deben conservar el diseño, navegación y comportamiento visual del dashboard actual.
+3. NUEVO MÓDULO: CLIENTES Y RECEPTORES
+Este módulo es prioritario.
+
+Crear un botón de navegación denominado:
+
+Clientes y Receptores
+
+Su propósito es permitir al empresario administrar las personas físicas y morales con las que realiza operaciones comerciales y conservar los datos necesarios para emitir CFDI.
+
+No confundir una agenda comercial con el catálogo de receptores fiscales del SAT.
+
+Un contacto puede existir como cliente sin tener todavía todos sus datos fiscales. Un receptor fiscal debe tener la información necesaria para utilizarse en una emisión de CFDI, conforme a las validaciones aplicables.
+3.1 Pantalla principal
+Encabezado:
+
+Clientes y Receptores
+
+Descripción:
+
+"Administra tus clientes, proveedores de información comercial y datos fiscales de tus receptores. Mantén tu catálogo organizado y disponible para tus operaciones."
+
+Mostrar tarjetas de resumen:
+- Total de clientes.
+- Receptores fiscales completos.
+- Registros pendientes de información.
+- Clientes recientes.
+Agregar acciones principales:
+- Nuevo cliente.
+- Registrar receptor fiscal.
+- Importar clientes.
+- Descargar catálogo.
+Incluir buscador por:
+- Nombre.
+- Razón social.
+- RFC.
+- Correo electrónico.
+- Teléfono.
+Filtros:
+- Todos.
+- Personas físicas.
+- Personas morales.
+- Receptores completos.
+- Información pendiente.
+- Activos.
+- Inactivos.
+3.2 Registro de nuevo cliente
+Al presionar "Nuevo cliente", abrir formulario con:
+Información general
+- Tipo de cliente: persona física o moral.
+- Nombre o razón social.
+- Nombre comercial.
+- Teléfono.
+- Correo electrónico.
+- Dirección.
+- Ciudad.
+- Estado.
+- Código postal.
+- Notas internas.
+Información fiscal
+- RFC.
+- Régimen fiscal.
+- Código postal del domicilio fiscal.
+- Uso de CFDI habitual, si el empresario desea guardarlo como preferencia.
+- Correo para envío de facturas.
+- Información adicional.
+Los campos obligatorios deben depender de si el registro se utilizará como receptor para emitir CFDI.
+
+Incluir un indicador:
+- Contacto comercial.
+- Receptor fiscal incompleto.
+- Receptor fiscal completo.
+3.3 Validación de datos fiscales
+Implementar validaciones para:
+- Formato del RFC.
+- Tipo de persona.
+- Régimen fiscal.
+- Código postal.
+- Compatibilidad de datos conforme a las reglas vigentes del CFDI.
+Cuando sea posible, permitir consultar o contrastar información mediante fuentes y mecanismos autorizados del SAT.
+
+No afirmar que un RFC está activo o que un receptor fue validado ante el SAT si no se realizó realmente la consulta correspondiente.
+
+Mostrar claramente:
+- Datos capturados.
+- Datos pendientes.
+- Datos verificados.
+- Fecha de última verificación.
+- Fuente de verificación, cuando exista.
+3.4 Ficha individual del cliente
+Al seleccionar un cliente, mostrar una ficha con:
+- Datos generales.
+- Datos fiscales.
+- Historial de facturas emitidas.
+- Historial de ventas relacionadas.
+- Pagos recibidos, cuando estén registrados.
+- Documentos relacionados.
+- Notas internas.
+- Fecha de registro.
+- Estado del cliente.
+Acciones:
+- Editar cliente.
+- Crear factura para este receptor.
+- Registrar venta.
+- Registrar pago.
+- Consultar historial.
+- Descargar información.
+- Desactivar registro.
+3.5 Integración con facturación
+El catálogo de receptores debe integrarse con el módulo existente de emisión de CFDI.
+
+Al crear una factura:
+1. Permitir buscar un receptor existente.
+2. Seleccionar su registro.
+3. Recuperar automáticamente sus datos fiscales.
+4. Permitir revisar los datos antes de emitir.
+5. Evitar volver a capturar la información manualmente.
+6. Conservar la relación entre receptor y CFDI emitido.
+Si el receptor no existe, ofrecer registrarlo sin perder los datos capturados durante la creación de la factura.
+
+No duplicar el catálogo de receptores si ya existe un modelo equivalente en el backend.
+
+Revisar primero los modelos actuales de emisores, receptores y CFDI.
+3.6 Importación y exportación
+Permitir importar clientes mediante CSV o Excel.
+
+Ofrecer una plantilla descargable con los campos admitidos.
+
+Antes de guardar una importación:
+- Mostrar vista previa.
+- Detectar posibles duplicados por RFC.
+- Detectar campos faltantes.
+- Permitir corregir errores.
+- Confirmar la importación.
+Permitir exportar el catálogo en CSV o Excel.
+4. MIS FACTURAS
+Debe permitir al empresario consultar sus CFDI y distinguir:
+- Facturas emitidas.
+- Facturas recibidas, cuando estén disponibles.
+- Facturas canceladas.
+- Facturas vigentes.
+- CFDI pendientes de pago.
+- Complementos de pago relacionados.
+Mostrar:
+- UUID.
+- Serie y folio.
+- Fecha.
+- Receptor o emisor.
+- RFC.
+- Subtotal.
+- Impuestos.
+- Total.
+- Estado.
+- Forma y método de pago.
+Acciones:
+- Ver detalle.
+- Descargar XML.
+- Descargar PDF.
+- Compartir.
+- Consultar historial.
+- Crear factura relacionada, cuando corresponda.
+Reutilizar los servicios actuales de CFDI y timbrado. No desarrollar un segundo motor de facturación.
+5. MIS COMPRAS
+Permitir registrar y consultar adquisiciones del negocio.
+
+Campos:
+- Proveedor.
+- RFC.
+- Fecha.
+- Descripción.
+- Categoría.
+- Productos o servicios.
+- Importe.
+- Impuestos.
+- Total.
+- Forma de pago.
+- Documento asociado.
+- Estado de revisión.
+Distinguir compras capturadas manualmente de CFDI recibidos.
+
+Permitir relacionar un CFDI o ticket con una compra existente para evitar duplicidades.
+6. MIS RECIBOS
+Administrar pagos y comprobantes relacionados con el negocio.
+
+Separar claramente:
+- Recibos de pagos.
+- Comprobantes bancarios.
+- Complementos de pago CFDI.
+- Otros documentos de pago.
+Permitir relacionar cada pago con una venta, compra, factura o gasto.
+
+No considerar un comprobante bancario como complemento fiscal de pago.
+7. MIS GASTOS
+Permitir registrar gastos empresariales.
+
+Categorías configurables:
+- Renta.
+- Servicios.
+- Transporte.
+- Combustible.
+- Alimentación.
+- Papelería.
+- Nómina.
+- Mantenimiento.
+- Publicidad.
+- Otros.
+Mostrar:
+- Fecha.
+- Descripción.
+- Categoría.
+- Proveedor.
+- Importe.
+- Impuestos identificados.
+- Documento relacionado.
+- Método de pago.
+- Estado de revisión.
+Agregar resumen por periodos y gráficas.
+
+Las categorías son administrativas y no determinan automáticamente la deducibilidad fiscal.
+8. MIS DOCUMENTOS
+Crear un expediente documental empresarial.
+
+Organizar:
+- Facturas.
+- Tickets.
+- Recibos.
+- Comprobantes bancarios.
+- Estados de cuenta.
+- Nómina.
+- Contratos.
+- Documentos fiscales.
+- Otros.
+Permitir:
+- Subir documentos.
+- Tomar fotografías.
+- Consultar archivos.
+- Buscar.
+- Descargar.
+- Filtrar.
+- Relacionar con compras, ventas, gastos o pagos.
+- Consultar el estado de procesamiento OCR.
+- Consultar si el contador ya lo revisó.
+9. DESPACHO CONTABLE
+Esta sección representa la colaboración entre empresario y contador.
+
+No debe sustituir los módulos de gestión empresarial.
+9.1 Mensajes
+Permitir comunicación centralizada con el despacho.
+
+Características:
+- Conversaciones.
+- Mensajes.
+- Archivos adjuntos.
+- Notificaciones.
+- Estado leído/no leído.
+- Historial.
+- Relación con documentos o solicitudes.
+Mostrar al contador asignado.
+9.2 Solicitudes
+El contador podrá solicitar:
+- Facturas.
+- Tickets.
+- Estados de cuenta.
+- Comprobantes de pago.
+- Información de ventas.
+- Aclaraciones.
+- Documentación adicional.
+Cada solicitud debe tener:
+- Título.
+- Descripción.
+- Fecha de creación.
+- Fecha límite, cuando corresponda.
+- Prioridad.
+- Documentos solicitados.
+- Estado.
+- Respuesta del empresario.
+- Historial.
+Estados:
+- Pendiente.
+- En proceso.
+- Atendida.
+- Requiere corrección.
+- Cerrada.
+El empresario debe poder responder y adjuntar documentos directamente.
+9.3 Documentos OCR (Contador)
+Este apartado será la bandeja de recepción y revisión del contador.
+
+Debe recibir documentos originales y resultados de inteligencia documental.
+
+Mostrar:
+- Documento original.
+- Tipo identificado.
+- Texto extraído.
+- Datos estructurados.
+- Confianza por campo.
+- Campos pendientes.
+- Observaciones.
+- Historial de correcciones.
+- Empresa que lo envió.
+- Fecha de recepción.
+Acciones del contador:
+- Revisar.
+- Corregir.
+- Solicitar información.
+- Marcar como validado para revisión contable.
+- Relacionar con compras, gastos, facturas o pagos.
+- Descargar.
+- Consultar historial.
+El OCR debe ser una herramienta de captura y preparación de datos, no una autorización automática de operaciones contables.
+10. MI PERFIL Y EMPRESA
+Mantener el módulo actual, ampliando su funcionalidad.
+
+Encabezado:
+
+Mi Perfil y Empresa
+
+Descripción:
+
+"Administra tus datos personales, información fiscal de la empresa y vinculación con tu despacho."
+10.1 Despacho contable vinculado
+Mostrar una tarjeta de vinculación:
+
+Estado: Vinculado.
+
+Datos:
+- Nombre del despacho.
+- Contador asignado.
+- Correo del contador.
+- Código de invitación.
+- Fecha de vinculación.
+Acción:
+
+Gestionar vinculación
+
+Permitir:
+- Consultar información del despacho.
+- Consultar permisos concedidos.
+- Solicitar cambio de despacho.
+- Vincular código de invitación.
+- Consultar historial de vinculación.
+No permitir que la desvinculación elimine documentos o información empresarial.
+10.2 Datos del empresario
+- Nombre completo.
+- Correo electrónico.
+- Teléfono.
+- Cargo o función, opcional.
+10.3 Datos fiscales de la empresa
+- Razón social.
+- RFC.
+- Nombre comercial.
+- Tipo de persona.
+- Régimen fiscal.
+- Código postal fiscal.
+- Domicilio fiscal.
+- Correo fiscal.
+- Teléfono.
+Permitir guardar cambios con validaciones.
+10.4 Identidad gráfica
+Mantener la sección actual de identidad gráfica FacturacionLoop:
+- Versión horizontal.
+- Versión compacta.
+- Isotipo independiente.
+- Aplicaciones en fondos claros y oscuros.
+Conservar el lema:
+
+CONTROL. CONFIANZA. CRECIMIENTO.
+11. CONFIGURACIÓN
+Permitir configurar:
+- Datos de acceso.
+- Contraseña.
+- Seguridad.
+- Sesiones activas.
+- Notificaciones.
+- Preferencias de correo.
+- Preferencias de visualización.
+- Privacidad.
+- Permisos de usuarios colaboradores.
+- Preferencias de documentos.
+12. RELACIÓN ENTRE EMPRESARIO Y CONTADOR
+La plataforma debe manejar permisos y responsabilidades claramente.
+
+El empresario es propietario de los datos de su negocio.
+
+El despacho solo debe consultar o modificar información conforme a los permisos y funciones que tenga autorizados.
+
+Definir permisos por empresa, usuario y despacho.
+
+Ejemplos:
+- El empresario puede administrar clientes y receptores.
+- El empresario puede registrar compras y gastos.
+- El empresario puede subir documentos.
+- El contador puede consultar documentos autorizados.
+- El contador puede realizar observaciones.
+- El contador puede solicitar correcciones.
+- El contador puede revisar datos extraídos.
+- Las modificaciones sensibles deben quedar registradas.
+No permitir acceso cruzado entre empresas o despachos.
+
+Toda acción importante debe contar con trazabilidad.
+13. INTEGRACIÓN CON LA ARQUITECTURA EXISTENTE
+Antes de implementar:
+1. Revisar el frontend actual.
+2. Revisar backend Laravel.
+3. Revisar modelos y tablas.
+4. Revisar autenticación.
+5. Revisar roles y permisos.
+6. Revisar servicios de facturación.
+7. Revisar la relación existente entre empresarios y despachos.
+No crear entidades duplicadas.
+
+Reutilizar los modelos de clientes, receptores, emisores, CFDI, documentos y usuarios cuando existan.
+
+Si se requieren nuevos modelos, justificar su necesidad antes de crearlos.
+
+Mantener separación entre datos comerciales, fiscales y contables.
+14. EXPERIENCIA DE USUARIO
+La plataforma debe sentirse como un producto empresarial profesional.
+
+Conservar el diseño actual de FacturacionLoop:
+- Superficies oscuras y claras.
+- Verde aqua.
+- Verde petróleo.
+- Tarjetas limpias.
+- Iconografía consistente.
+- Tipografía legible.
+- Jerarquía visual clara.
+Diseño responsive:
+- Escritorio: menú lateral y panel principal.
+- Móvil: navegación simplificada, tarjetas apiladas y acciones accesibles.
+- Formularios adaptados a pantallas pequeñas.
+- Captura de documentos desde cámara.
+No introducir interfaces genéricas que rompan la identidad existente.
+15. ORDEN DE IMPLEMENTACIÓN
+Prioridad 1:
+Auditar y consolidar la estructura actual.
+
+Prioridad 2:
+Implementar Clientes y Receptores e integrarlos con facturación.
+
+Prioridad 3:
+Consolidar Mis Compras, Mis Recibos y Mis Gastos.
+
+Prioridad 4:
+Integrar Mis Documentos y el asistente OCR.
+
+Prioridad 5:
+Desarrollar Mensajes y Solicitudes.
+
+Prioridad 6:
+Consolidar Mi Perfil, permisos y vinculación con despacho.
+
+Prioridad 7:
+Pruebas integrales de seguridad, datos y experiencia móvil.
+16. CRITERIO DE ÉXITO
+El empresario debe poder entrar a FacturacionLoop y administrar la información cotidiana de su negocio.
+
+Debe poder:
+- Administrar clientes y receptores fiscales.
+- Emitir facturas utilizando los datos guardados.
+- Consultar sus facturas.
+- Registrar compras.
+- Administrar gastos.
+- Organizar pagos y recibos.
+- Subir documentos.
+- Consultar el estado de sus documentos.
+- Atender solicitudes del contador.
+- Comunicarse con su despacho.
+- Mantener actualizada su información empresarial.
+El contador debe poder recibir información organizada, revisar documentos, solicitar aclaraciones y utilizar los datos autorizados para su gestión.
+
+RESULTADO ESPERADO:
+
+FacturacionLoop no debe ser solamente un puente para compartir archivos entre empresario y contador.
+
+Debe convertirse en el centro de operación administrativa y fiscal del empresario, con un espacio de colaboración inteligente que simplifique el trabajo del despacho contable.
+
+El empresario controla su negocio. El contador gestiona la información que necesita. Ambos trabajan sobre una misma plataforma, con permisos, orden y trazabilidad.
+Una decisión importante sobre el módulo de clientes
+Mi recomendación es que Clientes y Receptores sea una sola sección con dos vistas internas, no dos botones separados:
+Vista	Función
+Clientes	Agenda comercial, contactos, historial y relaciones
+Receptores fiscales	Datos fiscales completos y utilizables al emitir CFDI
+Así no duplicas personas ni RFC, y el empresario puede convertir un contacto comercial en receptor fiscal cuando lo necesite.
+
+También hay una mejora futura importante: agregar Mis Ventas, con registro de ventas, clientes, productos, cobros y estado de facturación. De esta manera FacturacionLoop podrá conectar el ciclo comercial completo: venta → factura → cobro → registro y seguimiento contable.
+
+REQUIERO QUE EL OCR TRASCRIBA Y RELLENE LE PEQUENO FORMULARIO DE LOS TICKETS Y O RECIBOS DE PAGOS O GASTOS  Y QUE LO ENLISTE CON DATOS DESCRION FOLIO VINCULADOR DEL TICKET  LOCACION O  EMREPSA FECHA ETC, TODOS LO DATOS QWUE SRE REQUIEN TENER EN LA TYRASCRIPCION ASI COMO PODER  AGREGAR NOTAS SI FERAN NECESRIO: 
+Mis Gastos
+Captura gastos operativos con fotografía del ticket o comprobante y consulta tus totales.
+
+Cerrar
+
+Total del periodo (Todas las categorías)
+
+$57,410.00
+
+Todas las categoríasTransporte y gasolinaViáticos y alimentosPapelería y oficinaServicios y telefoníaRenta y mantenimientoOtros
+Registrar nuevo gasto
+Concepto del gasto *
+
+Monto (MXN) *
+
+CategoríaTransporte y gasolinaViáticos y alimentosPapelería y oficinaServicios y telefoníaRenta y mantenimientoOtros
+
+Fecha
+
+Forma de pagoTarjeta corporativaTransferencia SPEITarjeta de débitoEfectivo caja chica
+
+Comprobante o fotografía del ticket
+
+Elegir archivoTomar foto al ticket
+
+CancelarGuardar gasto
+Exactamente. Lo que necesitas es que el OCR funcione como un capturista automático de gastos: el empresario toma una fotografía del ticket o recibo, FacturacionLoop lee el comprobante, extrae los datos y rellena automáticamente el formulario de Mis Gastos. El empresario solamente revisa, agrega notas si hace falta y guarda.
+
+Además, cada comprobante debe conservar su información individual para que el contador pueda identificarlo, localizarlo y relacionarlo con la operación correspondiente.
+
+Te propongo implementar lo siguiente.
+1. Así debe funcionar Mis Gastos
+Registrar nuevo gasto
+OCR inteligente
+Fotografía o carga del comprobante
+
+Ticket, recibo, factura o comprobante bancario
+FacturacionLoop analiza el documento
+Datos extraídos
+Ejemplo ilustrativo
+Campo	Resultado
+Concepto	Compra de combustible
+Empresa / ubicación	Gasolinera del Centro
+RFC	ABC010203XX1
+Folio del ticket	T-008542
+Fecha	04/12/2026
+Hora	10:35
+Categoría sugerida	Transporte y gasolina
+Subtotal	$500.00
+IVA	$80.00
+Total	$580.00
+Forma de pago	Tarjeta
+Notas adicionales
+
+Campo editable para agregar observaciones del empresario.
+Ejemplo: Combustible para vehículo de reparto.
+Listo para revisar y guardar
+Los datos son ficticios y muestran el comportamiento esperado.
+2. Todos los datos que debe transcribir el OCR
+Grupo	Información
+Identificación	Tipo de documento, concepto y descripción
+Empresa	Nombre comercial, razón social, RFC
+Ubicación	Sucursal, dirección, ciudad y estado
+Identificador	Folio, número de ticket, operación o referencia
+Fecha	Fecha y hora de emisión
+Detalle	Productos, servicios, cantidades y precios
+Importes	Subtotal, descuentos, impuestos, IVA y total
+Pago	Efectivo, tarjeta, transferencia u otro
+Referencias	Autorización, terminal, rastreo u operación
+Fiscal	UUID, RFC emisor y receptor, si existen
+Observaciones	Notas del empresario y del contador
+Importante: no todos los comprobantes contienen todos estos datos. El OCR debe registrar lo que realmente encuentra y dejar los demás campos como pendientes, nunca inventarlos.
+3. Prompt para tu agente de desarrollo
+IMPLEMENTACIÓN — OCR INTELIGENTE CON AUTOCAPTURA EN MIS GASTOS
+OBJETIVO
+Modificar el módulo existente "Mis Gastos" de FacturacionLoop para implementar un sistema de lectura inteligente de tickets, recibos y comprobantes.
+
+El objetivo es que el empresario no tenga que capturar manualmente la información de cada gasto.
+
+El usuario debe poder tomar una fotografía, subir un archivo y permitir que el OCR extraiga los datos para rellenar automáticamente el formulario existente.
+
+El OCR debe funcionar como un asistente de captura contable.
+
+NO quiero únicamente que se genere una transcripción de texto. Quiero que los datos identificados se conviertan en campos organizados, editables y reutilizables.
+1. FLUJO PRINCIPAL
+Implementar este flujo:
+1. El empresario abre Mis Gastos.
+2. Presiona Registrar nuevo gasto.
+3. Puede seleccionar un archivo o tomar una fotografía.
+4. El sistema recibe el documento.
+5. Identifica el tipo de comprobante.
+6. Ejecuta OCR o extracción de texto según el formato.
+7. Extrae los datos relevantes.
+8. Identifica importes, fecha, empresa, folio, ubicación y conceptos.
+9. Sugiere una categoría de gasto.
+10. Rellena automáticamente el formulario.
+11. El empresario revisa y puede modificar los campos.
+12. Puede agregar notas adicionales.
+13. Guarda el gasto.
+14. Se conserva el comprobante original y la información extraída.
+El usuario debe poder guardar incluso cuando algunos campos no hayan podido ser reconocidos, siempre que se completen los campos obligatorios.
+2. DATOS QUE DEBE EXTRAER EL OCR
+A. Identificación del comprobante
+- Tipo de documento.
+- Concepto principal.
+- Descripción del gasto.
+- Tipo de operación.
+- Folio del ticket.
+- Número de operación.
+- Número de autorización.
+- Referencia de pago.
+- Identificador de terminal, si aparece.
+B. Datos del establecimiento
+- Nombre comercial.
+- Razón social.
+- RFC.
+- Sucursal.
+- Dirección.
+- Calle.
+- Colonia.
+- Ciudad.
+- Municipio.
+- Estado.
+- Código postal.
+- Teléfono, si aparece.
+C. Datos de la operación
+- Fecha de emisión.
+- Hora.
+- Fecha de pago, si aparece.
+- Fecha de vencimiento, cuando corresponda.
+- Moneda.
+- Forma de pago.
+- Método de pago.
+- Banco o institución, si aparece.
+- Últimos dígitos de tarjeta, únicamente si son visibles y necesarios.
+D. Desglose económico
+- Descripción de cada producto o servicio.
+- Cantidad.
+- Unidad.
+- Precio unitario.
+- Descuento.
+- Importe por concepto.
+- Subtotal.
+- IVA.
+- IEPS.
+- Otros impuestos.
+- Retenciones, si aparecen.
+- Propina, si aparece.
+- Total.
+- Importe pagado.
+- Cambio, cuando aplique.
+E. Información fiscal
+Cuando se trate de CFDI o comprobantes que incluyan información fiscal:
+- UUID.
+- RFC emisor.
+- Razón social del emisor.
+- RFC receptor.
+- Razón social del receptor.
+- Régimen fiscal.
+- Uso de CFDI.
+- Serie.
+- Folio.
+- Fecha de emisión.
+- Método de pago.
+- Forma de pago.
+- Impuestos desglosados.
+Si existe XML, utilizar el XML como fuente estructurada prioritaria.
+F. Información adicional
+- Nombre de sucursal.
+- Número de empleado o caja, si aparece.
+- Número de mesa, si aplica.
+- Referencias comerciales.
+- Observaciones impresas.
+- Cualquier identificador que permita localizar posteriormente el comprobante.
+3. AUTORELLENADO DEL FORMULARIO ACTUAL
+Conservar el formulario actual de Mis Gastos, pero ampliarlo.
+Campos principales
+- Concepto del gasto.
+- Monto (MXN).
+- Categoría.
+- Fecha.
+- Forma de pago.
+- Comprobante o fotografía del ticket.
+Nuevos campos de identificación
+- Nombre del establecimiento.
+- RFC del establecimiento.
+- Ubicación o sucursal.
+- Folio del ticket.
+- Número de operación.
+- Hora de operación.
+- Subtotal.
+- IVA.
+- Otros impuestos.
+- Descuento.
+- Total.
+- Descripción detallada.
+- Notas adicionales.
+El sistema debe asignar automáticamente:
+- Concepto sugerido.
+- Monto total.
+- Categoría sugerida.
+- Fecha.
+- Forma de pago.
+- Datos del establecimiento.
+- Folio o referencia.
+El empresario puede modificar cualquier dato antes de guardar.
+4. CATEGORIZACIÓN INTELIGENTE
+El sistema debe sugerir una categoría tomando en cuenta el establecimiento y la descripción del comprobante.
+
+Categorías actuales:
+- Transporte y gasolina.
+- Viáticos y alimentos.
+- Papelería y oficina.
+- Servicios y telefonía.
+- Renta y mantenimiento.
+- Otros.
+Ejemplos:
+
+Gasolinera → Transporte y gasolina.
+
+Restaurante → Viáticos y alimentos.
+
+Papelería → Papelería y oficina.
+
+Compañía telefónica → Servicios y telefonía.
+
+Ferretería → Renta y mantenimiento u Otros, dependiendo del contexto.
+
+La categoría debe ser una sugerencia editable, no una clasificación fiscal definitiva.
+5. NOTAS DEL EMPRESARIO
+Agregar un apartado denominado:
+
+"Notas y observaciones"
+
+Permitir al empresario explicar:
+- Para qué se realizó el gasto.
+- A qué proyecto corresponde.
+- Qué vehículo o área lo utilizó.
+- Quién autorizó el gasto.
+- Si requiere alguna aclaración para el contador.
+- Cualquier información adicional.
+También permitir que el contador agregue observaciones independientes.
+
+Las notas del empresario y del contador deben conservar su autor y fecha.
+
+No sobrescribir las observaciones de otra persona.
+6. DISEÑO DEL PROCESAMIENTO
+Al subir una imagen, mostrar una interfaz de análisis.
+
+Ejemplo de mensajes:
+- Analizando comprobante...
+- Identificando establecimiento...
+- Leyendo folio y fecha...
+- Extrayendo conceptos...
+- Calculando importes...
+- Identificando forma de pago...
+- Clasificando gasto...
+- Preparando formulario...
+Al finalizar, mostrar:
+
+"Encontramos la información de tu comprobante. Revisa los datos antes de guardar."
+7. CONFIANZA Y CORRECCIÓN
+Cada campo extraído debe contar con un indicador de confianza.
+- Alta confianza: información legible y consistente.
+- Confianza media: requiere revisión.
+- Baja confianza: requiere captura manual.
+Los campos no identificados deben quedar vacíos.
+
+Nunca completar información mediante suposiciones.
+
+Cuando sea posible, permitir visualizar el fragmento de la imagen del que se extrajo cada dato.
+8. LISTADO DE GASTOS
+Una vez guardado el gasto, incorporarlo al listado principal.
+
+Cada registro debe mostrar:
+- Concepto.
+- Establecimiento.
+- RFC, si existe.
+- Folio del ticket.
+- Ubicación.
+- Fecha.
+- Categoría.
+- Forma de pago.
+- Total.
+- Estado del documento.
+- Estado de revisión contable.
+Permitir buscar por:
+- Concepto.
+- Establecimiento.
+- RFC.
+- Folio.
+- Fecha.
+- Importe.
+- Categoría.
+Permitir filtrar por periodos y categorías.
+9. FICHA DETALLADA DEL GASTO
+Al abrir un gasto, mostrar:
+Identificación
+- Concepto.
+- Establecimiento.
+- RFC.
+- Sucursal.
+- Ubicación.
+- Folio.
+- Fecha.
+- Hora.
+Detalle económico
+- Productos o servicios.
+- Cantidades.
+- Precios.
+- Subtotal.
+- Impuestos.
+- Total.
+Pago
+- Forma de pago.
+- Referencia.
+- Banco, si aplica.
+Documentación
+- Fotografía original.
+- PDF o XML adjunto.
+- Texto OCR.
+- Información estructurada.
+Notas
+- Notas del empresario.
+- Observaciones del contador.
+- Historial de comentarios.
+Acciones
+- Editar.
+- Descargar comprobante.
+- Agregar nota.
+- Relacionar con otro documento.
+- Consultar historial.
+10. INTEGRACIÓN CON EL CONTADOR
+Cuando el gasto sea guardado, debe estar disponible para el despacho contable autorizado.
+
+El contador debe poder consultar:
+- Datos del gasto.
+- Comprobante original.
+- Transcripción OCR.
+- Folio y establecimiento.
+- Importes e impuestos.
+- Categoría.
+- Notas del empresario.
+El contador puede:
+- Revisar información.
+- Corregir datos mediante permisos.
+- Agregar observaciones.
+- Solicitar aclaraciones.
+- Relacionar el gasto con una factura o documento.
+- Marcarlo como revisado.
+Registrar las modificaciones en una bitácora.
+11. DETECCIÓN DE DUPLICADOS
+Antes de guardar, verificar si existe otro gasto con coincidencias relevantes:
+- Mismo folio.
+- Mismo establecimiento.
+- Misma fecha.
+- Mismo importe.
+- Mismo UUID, cuando exista.
+- Misma huella digital del archivo.
+Si existe una coincidencia, mostrar:
+
+"Este comprobante podría estar registrado anteriormente. ¿Deseas revisar el registro existente?"
+
+No bloquear automáticamente registros legítimos que puedan compartir importe o fecha.
+12. ESTRUCTURA TÉCNICA
+Auditar primero la base de datos y el backend existentes.
+
+Reutilizar los modelos y servicios actuales de gastos y documentos.
+
+Si es necesario, ampliar el modelo existente para conservar:
+- Datos extraídos.
+- Datos corregidos.
+- Texto OCR.
+- Tipo de documento.
+- Folio.
+- Establecimiento.
+- RFC.
+- Ubicación.
+- Fecha y hora.
+- Desglose de importes.
+- Confianza por campo.
+- Notas.
+- Estado del procesamiento.
+- Estado de revisión.
+Mantener el archivo original en almacenamiento privado.
+
+No duplicar información si ya existe en las tablas actuales.
+
+El proceso OCR debe estar desacoplado del formulario y permitir cambiar el proveedor de lectura sin reconstruir el módulo.
+13. REGLAS IMPORTANTES
+- Un ticket no es automáticamente un CFDI.
+- Un gasto registrado no significa que sea fiscalmente deducible.
+- Un total leído no significa que los impuestos hayan sido verificados.
+- No inventar RFC, folios, fechas ni importes.
+- Conservar el comprobante original.
+- Permitir corrección manual.
+- Registrar quién modificó cada dato.
+- No alterar los procesos actuales de facturación y timbrado.
+- Respetar la separación de datos entre empresas y despachos.
+14. CRITERIOS DE ACEPTACIÓN
+La implementación estará completa cuando:
+1. El empresario pueda fotografiar un ticket.
+2. El sistema pueda leerlo.
+3. Se extraigan establecimiento, folio, fecha, ubicación y datos económicos.
+4. El formulario se rellene automáticamente.
+5. Se sugiera una categoría.
+6. Se pueda agregar una nota.
+7. Se pueda editar cualquier campo.
+8. Se conserve la imagen original.
+9. El gasto aparezca en el listado con los datos de identificación.
+10. El contador pueda consultar la información y el documento.
+11. Se detecten posibles duplicados.
+12. Se mantenga el historial de cambios.
+INSTRUCCIÓN FINAL:
+
+No construyas una pantalla demostrativa. Implementa el proceso real de OCR, extracción, autocaptura, corrección, almacenamiento y consulta dentro de Mis Gastos.
+
+Primero audita el código existente y después realiza los cambios necesarios sin reconstruir módulos que ya funcionan.
+
+El resultado debe permitir que el empresario pase de fotografiar un ticket a tener un gasto organizado y listo para revisión en cuestión de segundos.
+4. Una mejora que considero especialmente importante
+No guardaría únicamente el total del ticket. Guardaría también el detalle de cada concepto y los datos de identificación del comprobante.
+
+Por ejemplo, el listado puede presentar:
+Fecha	Establecimiento	Folio	Concepto	Total
+04/12/26	Gasolinera Centro	T-8542	Combustible	$580
+03/12/26	Office Depot	00831	Papelería	$1,250
+02/12/26	Restaurante Norte	0158	Alimentos	$420
+Esto permite al contador localizar rápidamente un gasto sin tener que abrir todos los archivos.
+
+Mi recomendación adicional: aplica el mismo motor de autocaptura a Mis Compras y Mis Recibos, pero con formularios y campos específicos para cada tipo de operación. Así tendrás un solo motor de inteligencia documental alimentando los distintos módulos de FacturacionLoop.
+
+ES IMPORTANTE QUE EL PANEL NO VISUALMENTE SE  SOBRE LLENE ASIQ UE LO IDEAL ES QUE MUESTRE LA VISTA EN LISTA O TABLA TAMBIEN  Y AFDMAS DEL DISENO QUE YA TIENE PERO TAMBIEN TEMNGA PARAMETROS DE BUSQUEDA POR FECHAS Y QUE TENGA EL BOTON DE : CIERRE DE MES Y O ALGUN PUNTO DE  CIERRE PARA QUE EL SUARIO EMRPESAIO PUEDA OCULTAR RECIBOS Y O  L;ISTADOS DE PAGOS COMPREAS ETC ASI COMO CATAGORIAS  Y O TIPO DE  GESTION Y ADEMAS QUE  TANGO BUSQUEDA GLOBAL INTELIEGNTE MISTRANDOLE OPCIONES AL MOMENTO DE ESRCINIR CARACTERES TIPO SEARCH ENGINE
+Esta mejora es muy importante para que FacturacionLoop se sienta como un sistema empresarial profesional y no como una colección interminable de formularios.
+
+Mi recomendación es incorporar cuatro herramientas transversales: vista de lista/tabla, filtros inteligentes, cierre de periodo y buscador global predictivo.
+
+Además, el cierre de mes debe funcionar como un archivo histórico: permite retirar de la vista principal los registros de periodos cerrados sin eliminarlos ni perder su acceso.
+1. Diseño funcional de los módulos
+Mis Gastos
+Vista de lista
+$57,410.00
+Total del periodo seleccionado
+Movimientos
+Lista
+Tabla
+Buscar gastos, folios, empresas...
+Desde
+
+01/12/2026
+Hasta
+
+31/12/2026
+Categoría: Todas
+
+Estado: Todos
+Gasolina Pemex
+
+Folio T-008542 · 04 dic · Pánuco
+
+Transporte y gasolina
+$580.00
+Office Depot
+
+Folio 00831 · 03 dic · Tampico
+
+Papelería y oficina
+$1,250.00
+Restaurante Norte
+
+Folio 0158 · 02 dic · Pánuco
+
+Viáticos y alimentos
+$420.00
+3 movimientos visibles
+
+Ejemplo ilustrativo
+Cierre de mes
+Organiza y archiva los movimientos de diciembre.
+Esquema conceptual de la experiencia, no una captura de tu aplicación.
+2. Las funcionalidades nuevas
+A. Vista de lista y tabla
+Cada módulo debe permitir cambiar entre dos presentaciones:
+- Lista: cómoda, compacta y legible, especialmente en móviles.
+- Tabla: permite comparar fechas, folios, categorías, importes y estados rápidamente.
+La aplicación debe recordar la última vista seleccionada por el usuario.
+
+No mostrar demasiados datos en cada fila. Los detalles completos se consultan al abrir el registro.
+B. Búsqueda por fechas y filtros
+Incorporar filtros consistentes en Mis Facturas, Mis Compras, Mis Recibos y Mis Gastos.
+- Fecha inicial y final.
+- Hoy.
+- Esta semana.
+- Este mes.
+- Mes anterior.
+- Año actual.
+- Periodo personalizado.
+- Categoría.
+- Tipo de operación.
+- Forma de pago.
+- Estado.
+- Empresa o establecimiento.
+Los filtros deben combinarse entre sí y actualizar los resultados sin recargar innecesariamente la aplicación.
+C. Cierre de mes y archivo histórico
+Funcionalidad prioritaria
+Crear un botón Cierre de periodo o Cierre de mes.
+
+No debe eliminar información. Debe permitir al empresario finalizar un periodo y retirar sus movimientos de la vista operativa cotidiana.
+
+Flujo recomendado:
+1. Seleccionar mes y año.
+2. Consultar el resumen de facturas, compras, gastos y pagos.
+3. Mostrar registros pendientes de completar.
+4. Mostrar posibles duplicados y documentos sin revisar.
+5. Generar un resumen del periodo.
+6. Confirmar el cierre.
+7. Archivar los movimientos del periodo.
+8. Mantener acceso al histórico.
+El cierre debe permitir seleccionar qué módulos y categorías se incluyen. No debe obligar a cerrar todo el negocio si el empresario solo desea cerrar gastos.
+
+Estados sugeridos:
+- Periodo abierto.
+- En revisión.
+- Cerrado.
+- Reabierto.
+Un periodo cerrado no debe aceptar modificaciones silenciosas. Si se necesita corregir algo, debe existir un procedimiento de reapertura o ajuste con registro de auditoría.
+
+Los documentos y movimientos archivados deben seguir disponibles para el contador.
+D. Buscador global inteligente
+Este es otro elemento importante.
+
+Incorporar una barra de búsqueda global en el encabezado, accesible desde todos los módulos.
+
+Al escribir, debe desplegar sugerencias en tiempo real, como un buscador moderno.
+Buscar en FacturacionLoop
+gasolinera
+⌕
+GASTOS
+Gasolina Pemex
+
+Folio T-008542 · 04 dic 2026
+$580.00
+Gasolinera del Centro
+
+Folio T-008311 · 29 nov 2026
+$920.00
+DOCUMENTOS
+Ticket gasolina diciembre
+
+Documento OCR · Revisado
+CLIENTES Y PROVEEDORES
+Gasolinera del Centro S.A.
+
+Proveedor · RFC registrado
+Ver todos los resultados →
+Debe reconocer coincidencias por:
+- Nombre de empresa.
+- Concepto.
+- RFC.
+- Folio.
+- UUID.
+- Importe.
+- Fecha.
+- Número de operación.
+- Categoría.
+- Descripción OCR.
+- Notas.
+- Referencias bancarias.
+La búsqueda debe presentar sugerencias mientras se escribe, agrupadas por módulo, con acceso directo al registro correspondiente.
+3. Prompt maestro para implementar estas mejoras
+FACTURACIONLOOP — SISTEMA DE NAVEGACIÓN, BÚSQUEDA GLOBAL, FILTROS Y CIERRE DE PERIODOS
+OBJETIVO
+Mejorar la experiencia de gestión del portal del empresario para evitar la saturación visual y facilitar la consulta, organización y archivo de la información.
+
+Implementar cuatro funcionalidades transversales:
+1. Vistas de lista y tabla.
+2. Búsqueda y filtros por fechas, categorías y estados.
+3. Cierre de periodos y archivo histórico.
+4. Buscador global inteligente con sugerencias predictivas.
+Estas funcionalidades deben integrarse con el diseño actual de FacturacionLoop, sin reconstruir el dashboard.
+1. PRINCIPIO DE DISEÑO: INTERFAZ LIMPIA Y COMPACTA
+El panel no debe mostrar demasiadas tarjetas, formularios, estadísticas y datos simultáneamente.
+
+Priorizar:
+- Información resumida.
+- Listas compactas.
+- Tablas ordenadas.
+- Filtros plegables.
+- Acciones contextuales.
+- Detalles bajo demanda.
+- Navegación consistente.
+Mantener el diseño visual actual de FacturacionLoop.
+
+No convertir cada módulo en una pantalla saturada de indicadores.
+
+Los formularios extensos deben abrirse mediante panel lateral, modal o pantalla dedicada, según el patrón existente.
+
+En móviles, utilizar listas compactas y filtros desplegables.
+2. SISTEMA UNIVERSAL DE VISUALIZACIÓN
+Implementar un componente reutilizable:
+
+ViewModeSwitcher
+
+Permitir:
+- Vista de lista.
+- Vista de tabla.
+Aplicarlo a:
+- Mis Facturas.
+- Mis Compras.
+- Mis Recibos.
+- Mis Gastos.
+- Clientes y Receptores.
+- Mis Documentos.
+- Solicitudes.
+- Documentos OCR.
+Vista de lista
+Mostrar información esencial:
+- Concepto o nombre.
+- Empresa relacionada.
+- Fecha.
+- Folio o referencia.
+- Categoría.
+- Importe, cuando aplique.
+- Estado.
+La lista debe ser compacta, con posibilidad de abrir el detalle.
+Vista de tabla
+Permitir visualizar columnas configurables.
+
+Incluir:
+- Ordenamiento.
+- Paginación.
+- Selección de columnas.
+- Acciones por registro.
+- Acceso al detalle.
+En dispositivos móviles, convertir las tablas en listas o tarjetas adaptables.
+
+Recordar la preferencia de visualización por usuario y módulo.
+3. FILTROS UNIVERSALES
+Crear un componente reutilizable:
+
+UniversalFilterBar
+
+Debe soportar:
+Filtros temporales
+- Hoy.
+- Últimos 7 días.
+- Últimos 30 días.
+- Esta semana.
+- Este mes.
+- Mes anterior.
+- Año actual.
+- Periodo personalizado.
+Incluir campos:
+- Fecha inicial.
+- Fecha final.
+Filtros adicionales
+- Categoría.
+- Tipo de operación.
+- Forma de pago.
+- Estado.
+- Empresa o establecimiento.
+- Usuario responsable.
+- Estado de revisión contable.
+Los filtros deben ser configurables por módulo.
+
+Permitir combinar varios filtros.
+
+Agregar acción "Limpiar filtros".
+
+Mostrar la cantidad de resultados encontrados.
+
+Mantener los filtros activos mientras el usuario navega dentro del módulo cuando sea razonable.
+
+Los filtros deben ejecutarse sobre datos reales del backend, no solamente sobre registros cargados en pantalla.
+4. CIERRE DE MES Y CIERRE DE PERIODOS
+Crear una funcionalidad reutilizable:
+
+PeriodClosingService
+
+Agregar un botón visible denominado:
+
+"Cierre de periodo"
+
+En módulos financieros puede mostrarse como:
+
+"Cierre de mes"
+4.1 Selección de periodo
+Permitir seleccionar:
+- Mes.
+- Año.
+- Fecha inicial.
+- Fecha final.
+- Módulos incluidos.
+- Categorías incluidas.
+Permitir cierres por módulo:
+- Gastos.
+- Compras.
+- Recibos y pagos.
+- Facturas.
+- Otras gestiones disponibles.
+No obligar a cerrar todos los módulos simultáneamente.
+4.2 Resumen previo
+Antes de confirmar, mostrar:
+- Número de movimientos.
+- Total de operaciones.
+- Total de gastos.
+- Total de compras.
+- Total de pagos.
+- Documentos adjuntos.
+- Documentos sin procesar.
+- Registros pendientes.
+- Posibles duplicados.
+- Registros con observaciones.
+Mostrar una advertencia cuando existan elementos pendientes.
+
+El empresario podrá decidir si continúa, siempre que no se incumplan las reglas de integridad y los permisos aplicables.
+4.3 Confirmación del cierre
+Mostrar una confirmación:
+
+"Vas a cerrar el periodo seleccionado. Los registros dejarán de aparecer en la vista operativa habitual y permanecerán disponibles en el archivo histórico."
+
+Al confirmar:
+- Crear registro de cierre.
+- Guardar usuario responsable.
+- Guardar fecha y hora.
+- Guardar periodo.
+- Guardar módulos incluidos.
+- Guardar totales y cantidad de movimientos.
+- Conservar relación con los documentos originales.
+- Registrar los identificadores de los movimientos incluidos.
+- Mantener trazabilidad.
+4.4 Archivo histórico
+Implementar una vista:
+
+"Periodos archivados"
+
+Permitir consultar:
+- Periodo.
+- Fecha de cierre.
+- Usuario que cerró.
+- Módulos incluidos.
+- Total de movimientos.
+- Resumen financiero.
+- Estado.
+Al abrir un periodo, mostrar los registros que lo integran.
+
+Permitir descargar un resumen o exportación cuando corresponda.
+4.5 Reapertura
+Permitir reabrir un periodo mediante autorización.
+
+Registrar:
+- Quién lo reabrió.
+- Fecha.
+- Motivo.
+- Registros afectados.
+No eliminar el cierre original.
+
+Conservar historial de cierres y reaperturas.
+4.6 Reglas de integridad
+Un cierre no debe eliminar registros ni documentos.
+
+No modificar silenciosamente información de periodos cerrados.
+
+Las correcciones deben registrarse mediante reapertura o mecanismo controlado de ajustes.
+
+Los registros archivados deben continuar disponibles para el contador autorizado.
+
+No bloquear la recepción de documentos de un periodo cerrado: permitir incorporarlos como documentación posterior, con su fecha real de recepción y trazabilidad, sin alterar el cierre anterior silenciosamente.
+
+No confundir cierre administrativo de un módulo con cierre contable o fiscal oficial.
+5. ARCHIVO POR CATEGORÍAS Y TIPOS DE GESTIÓN
+Permitir archivar y ocultar registros mediante diferentes criterios:
+- Periodo.
+- Categoría.
+- Tipo de operación.
+- Módulo.
+- Estado.
+- Empresa o establecimiento.
+Ejemplos:
+- Archivar todos los gastos de noviembre.
+- Consultar únicamente compras de diciembre.
+- Ocultar recibos de un periodo cerrado.
+- Consultar pagos anteriores.
+- Consultar facturas pendientes.
+IMPORTANTE:
+
+Diferenciar tres conceptos:
+1. Ocultar de la vista principal.
+2. Archivar administrativamente.
+3. Eliminar un registro.
+Ocultar o archivar no significa borrar.
+
+No eliminar información fiscal o contable por una simple acción de ocultar.
+
+Permitir restaurar registros archivados cuando los permisos y el estado del periodo lo permitan.
+6. BUSCADOR GLOBAL INTELIGENTE
+Crear un componente:
+
+GlobalSearch
+
+Debe estar disponible en el encabezado general del dashboard.
+
+Debe permitir buscar en todos los módulos autorizados al usuario.
+6.1 Comportamiento predictivo
+Al comenzar a escribir:
+- Mostrar sugerencias inmediatamente.
+- Consultar coincidencias relevantes.
+- Agrupar resultados por módulo.
+- Resaltar coincidencias.
+- Mostrar información breve.
+- Permitir abrir el registro directamente.
+No esperar a que el usuario presione Enter para mostrar sugerencias.
+
+Implementar debounce para evitar solicitudes excesivas al backend.
+
+Mostrar estados:
+- Buscando.
+- Resultados encontrados.
+- Sin resultados.
+- Error de búsqueda.
+6.2 Campos indexados
+Buscar por:
+
+Facturas:
+- UUID.
+- Serie.
+- Folio.
+- RFC.
+- Receptor.
+- Emisor.
+- Importe.
+- Fecha.
+Compras:
+- Proveedor.
+- RFC.
+- Concepto.
+- Folio.
+- Importe.
+- Fecha.
+Gastos:
+- Concepto.
+- Establecimiento.
+- RFC.
+- Folio de ticket.
+- Ubicación.
+- Categoría.
+- Importe.
+- Fecha.
+- Notas.
+Recibos y pagos:
+- Referencia.
+- Beneficiario.
+- Ordenante.
+- Importe.
+- Fecha.
+- Número de operación.
+Clientes y receptores:
+- Nombre.
+- Razón social.
+- RFC.
+- Correo.
+- Teléfono.
+Documentos:
+- Nombre.
+- Tipo.
+- Texto OCR.
+- Folio.
+- UUID.
+- Empresa.
+- Fecha.
+- Referencias.
+6.3 Presentación de resultados
+Agrupar sugerencias por:
+- Facturas.
+- Compras.
+- Gastos.
+- Recibos y pagos.
+- Clientes.
+- Proveedores.
+- Documentos.
+- Solicitudes.
+Cada resultado debe mostrar:
+- Nombre o concepto.
+- Fecha.
+- Folio o referencia.
+- Importe cuando corresponda.
+- Estado.
+- Módulo de origen.
+Permitir navegar al detalle del registro.
+6.4 Inteligencia de búsqueda
+Reconocer búsquedas parciales y coincidencias por:
+- Palabras.
+- RFC.
+- Folios.
+- UUID.
+- Importes.
+- Fechas.
+- Nombres comerciales.
+- Descripciones OCR.
+Permitir búsquedas como:
+
+"gasolina noviembre"
+
+"ticket 8542"
+
+"facturas de Juan Pérez"
+
+"compras mayores a 5000"
+
+"pagos de diciembre"
+
+"recibo de teléfono"
+
+Cuando sea viable, interpretar criterios simples y convertirlos en filtros estructurados.
+
+No utilizar IA generativa para cada pulsación. Priorizar búsqueda indexada y consultas eficientes; reservar la interpretación semántica para consultas que realmente lo requieran.
+7. SEGURIDAD DEL BUSCADOR
+Los resultados deben respetar los permisos del usuario.
+
+El empresario solo debe encontrar registros de sus empresas autorizadas.
+
+El contador solo debe encontrar información de las empresas a las que tiene acceso.
+
+Nunca mostrar datos de otras empresas, despachos o usuarios.
+
+No confiar únicamente en filtros del frontend: validar permisos en backend.
+8. INTEGRACIÓN VISUAL
+Incorporar:
+- Buscador global en encabezado.
+- Botones de lista y tabla.
+- Barra de filtros compacta.
+- Filtros avanzados plegables.
+- Botón de cierre de periodo.
+- Acceso al archivo histórico.
+- Indicadores discretos de estado.
+Evitar agregar tarjetas innecesarias.
+
+Mantener jerarquía visual y consistencia con la interfaz actual.
+9. ARQUITECTURA Y AUDITORÍA
+Antes de implementar:
+1. Inspeccionar tablas existentes.
+2. Revisar módulos y controladores.
+3. Identificar filtros ya disponibles.
+4. Identificar mecanismos de archivo existentes.
+5. Revisar permisos.
+6. Revisar índices de base de datos.
+7. Revisar las relaciones entre documentos y movimientos.
+Reutilizar servicios existentes.
+
+Crear tablas nuevas únicamente si no existe una estructura equivalente.
+
+Considerar índices para campos de búsqueda frecuentes y relaciones por empresa, periodo, categoría y estado.
+
+El cierre debe ser transaccional y seguro ante solicitudes repetidas.
+
+No duplicar registros si una operación de cierre se ejecuta nuevamente.
+10. CRITERIOS DE ACEPTACIÓN
+La implementación se considerará completa cuando:
+- El usuario pueda alternar lista y tabla.
+- Los módulos tengan filtros por fechas.
+- Pueda combinar categorías y estados.
+- Pueda cerrar un periodo.
+- Los registros cerrados se oculten de la vista operativa habitual.
+- Los archivos históricos sigan disponibles.
+- Pueda consultar y exportar periodos anteriores.
+- Exista un mecanismo de reapertura controlada.
+- El buscador global sugiera resultados al escribir.
+- Los resultados estén agrupados por módulo.
+- El buscador encuentre datos OCR y folios.
+- Se respeten los permisos por empresa y despacho.
+- La interfaz siga siendo limpia y responsive.
+INSTRUCCIÓN FINAL
+Implementa estas funcionalidades como componentes y servicios reutilizables, no como soluciones independientes en cada pantalla.
+
+No rediseñes el dashboard aprobado.
+
+No sobrecargues visualmente los módulos.
+
+Prioriza una experiencia empresarial sencilla: consultar, filtrar, encontrar, registrar y cerrar periodos.
+
+FacturacionLoop debe permitir al empresario mantener el presente organizado y consultar su historial sin perder información.
+4. Mi recomendación sobre cómo organizar los cierres
+Una distinción que vale la pena mantener desde el principio:
+Acción	Qué sucede
+Ocultar	El registro deja de aparecer en la vista habitual
+Archivar	Se conserva en un expediente histórico
+Cerrar mes	Se consolida administrativamente un periodo
+Reabrir	Se permite volver a trabajar sobre ese periodo con trazabilidad
+Eliminar	Acción independiente, restringida y controlada
+No recomiendo que el cierre de mes borre o bloquee definitivamente los registros. El empresario puede recibir después un ticket atrasado o una factura de un periodo anterior. Debe poder incorporarla como documentación posterior sin alterar silenciosamente el cierre que ya realizó.
+
+Con esto, FacturacionLoop tendrá algo muy valioso: una operación diaria limpia y sencilla, y un historial documental y financiero organizado que el empresario y su contador podrán consultar cuando lo necesiten.
+
+LA APP ESTA QE8DNAOD GENIAL  PERO   ME GUSTARIA AYUDAR AL USARIO A UN PASO CONFUZO Y SOBRE TODO PROBKLENAS POR EL DESCONOICIMIENTO DEL TEMA DEL SAT Y AUNQUE SON VARIOS QUISRA ARREGLAR AL MENOS UNOPS CUANTOS EMPRECESMO CON ESTE: PODRASMO AGREGAR UNA HERRAMINETA DENTRO DEL BOTON: SAT EN EL CUAL SE MUESTREN LO RELACIONADO DEL SATRT YA SEA DOCMUENTOS QUE EL CONTADRO LE ENVIE Y O TODO LO RELACIONDAO A EL SAT PERO  COMO PRIMER PASO Y COMO SIEMPRE EL PUBLICO EN GENERAL NO SABEMOS  BAJO QUE REGIMEN EL USARIO PODRIA ESTAR Y LO IDEAL ES UN ADN TEST Y O UN REGIMEN QUIZ DONDE LA HERRAMIENTA TENGA DATOS Y O BASES REALES DE LOS CODIGOS DE LA BASE DE DATOS QU POR MEDIO DE UN GRUPO DE PREGUNTAS Y SEGUN SU RESPUESTA AL FINAL LE DIGA AL USARIO BAJO QUE REGIMENT ESTARA YA QUE LAS RESPUEATS DEBEN SER  OCION MULTIPLE PERO CON DATOS Y CONOCIEMNTO RELA DE LAS LEYES DE SATR:
+Sí. Y creo que esta puede convertirse en una de las herramientas más valiosas de FacturacionLoop: un asistente que ayude al empresario a entender sus obligaciones fiscales sin tener que conocer previamente el lenguaje del SAT.
+
+La idea sería crear un espacio llamado SAT — Mi guía fiscal, accesible desde el menú o desde un botón principal. No sería solamente una biblioteca de documentos: sería un acompañante que explique, oriente y organice los temas fiscales del usuario.
+
+Empezaría por el problema que mencionas: muchas personas no saben en qué régimen fiscal están, qué régimen les corresponde o qué obligaciones implica.
+
+Pero hay una precaución importante: el cuestionario no debe afirmar que determina legalmente el régimen de una persona. Debe identificar el perfil que parece corresponder, explicar por qué y solicitar la validación de sus datos fiscales y, cuando sea necesario, la confirmación del contador. Así evitamos que una orientación automatizada termine provocando una inscripción o declaración incorrecta.
+1. Cómo funcionaría: “Descubre tu ADN Fiscal”
+Una experiencia guiada, no un formulario complicado.
+
+El usuario responde preguntas sencillas sobre cómo trabaja, cómo obtiene dinero y qué tipo de negocio tiene. No necesita conocer palabras como RESICO, actividad empresarial o persona moral.
+Al terminar, recibe un resultado comprensible:
+- Perfil fiscal que posiblemente corresponde a su actividad.
+- Régimen o regímenes que conviene revisar.
+- Explicación de por qué aparece esa orientación.
+- Requisitos, restricciones y obligaciones que debe conocer.
+- Documentos que debe proporcionar o revisar.
+- Botón para compartir el resultado con su contador.
+2. La base fiscal debe ser real
+No debemos crear un cuestionario basado en opiniones ni en reglas inventadas. La lógica debe partir de la legislación y de los catálogos oficiales.
+
+Algunos fundamentos importantes:
+- El SAT distingue entre personas físicas y personas morales, y clasifica los regímenes según la actividad y el origen de los ingresos. 
+  SAT+1
+- El RESICO para personas físicas contempla actividades empresariales, servicios profesionales y arrendamiento, sujeto a requisitos y al límite de ingresos previsto en el artículo 113-E de la Ley del ISR: $3.5 millones anuales. También existen exclusiones que deben revisarse. 
+  SAT+1
+- Los servicios profesionales y las actividades empresariales tienen su fundamento, entre otros, en el artículo 100 de la Ley del ISR. 
+  SAT
+- El catálogo oficial de regímenes incluye claves como 605, 606, 612, 625 y 626. La aplicación debe conservar las claves oficiales y sus descripciones, sin inventar códigos. 
+  SAT Cloud
+- La Constancia de Situación Fiscal contiene el régimen registrado del contribuyente. Por eso, cuando el usuario la tenga, será la fuente principal para conocer su situación registrada, no el resultado de un cuestionario. 
+  SAT
+Una distinción fundamental: el cuestionario identifica un perfil probable; la Constancia de Situación Fiscal muestra el régimen que actualmente tiene registrado el contribuyente. No son lo mismo.
+
+También debemos evitar presentar el RIF como una opción ordinaria para nuevos registros: el SAT explica que su continuidad quedó limitada a quienes habían optado por permanecer en él bajo las condiciones y plazos correspondientes. SAT
+
+3. Ejemplo de preguntas del ADN Fiscal
+Estas serían las primeras preguntas. El sistema debe mostrar una por pantalla, con respuestas grandes y ejemplos cotidianos.
+ADN FISCAL
+Ejemplo de experiencia
+Conozcamos tu actividad
+Pregunta 1 de 10 · No necesitas saber de impuestos.
+
+1. ¿Cómo realizas principalmente tus actividades?
+Trabajo por mi cuenta o tengo un negocio a mi nombre
+Por ejemplo: vendo productos, tengo una tienda o presto servicios.
+Tengo una empresa constituida
+Por ejemplo: una S.A. de C.V., S. de R.L. o una persona moral.
+Trabajo para una empresa y recibo nómina
+No estoy seguro / tengo varias actividades
+En la aplicación real, cada opción avanzará a la siguiente pregunta y adaptará el recorrido según las respuestas.
+Preguntas que debe contemplar el recorrido
+Pregunta	Qué queremos identificar
+1. ¿Eres persona física o tu negocio es una empresa constituida?	Separar los escenarios jurídicos desde el principio.
+2. ¿Cómo obtienes tus ingresos?	Nómina, ventas, servicios, rentas, plataformas, actividades agrícolas, etc.
+3. ¿Qué actividad realizas principalmente?	Comercio, profesión independiente, servicios, industria, arrendamiento u otras.
+4. ¿Tienes más de una fuente de ingresos?	Detectar posibles combinaciones de actividades y obligaciones.
+5. ¿Vendes por internet o mediante aplicaciones?	Identificar ingresos por plataformas tecnológicas.
+6. ¿Rentas una casa, local, terreno u otro inmueble?	Detectar arrendamiento.
+7. ¿Cuánto calculas que ingresas al año por tus actividades?	Evaluar límites de ingresos y requisitos aplicables.
+8. ¿Eres socio o accionista de alguna empresa?	Detectar posibles restricciones, especialmente para RESICO.
+9. ¿Ya estás registrado ante el SAT?	Diferenciar orientación para nuevos contribuyentes y revisión de una situación existente.
+10. ¿Tienes tu Constancia de Situación Fiscal?	Contrastar el resultado con los datos oficiales registrados.
+No todas las personas deben responder las diez. Por ejemplo, si alguien indica que recibe exclusivamente nómina, no tiene sentido mostrarle todas las preguntas sobre ventas por plataformas. El cuestionario debe ser adaptativo.
+4. Qué debe mostrar el resultado
+No quiero que termine con un simple mensaje como «Eres RESICO». Debe entregar una ficha educativa:
+Resultado ilustrativo
+Perfil empresarial y profesional
+Orientación preliminar · No constituye determinación fiscal
+
+¿Por qué aparece este perfil?
+
+Indicaste que trabajas por cuenta propia, prestas servicios y recibes ingresos directamente de tus clientes.
+
+Régimen que conviene revisar
+
+Régimen Simplificado de Confianza (RESICO) o Régimen de Actividades Empresariales y Profesionales, según tus ingresos, actividades y requisitos legales.
+Antes de tomar una decisión
+- Revisar el límite de ingresos y las exclusiones aplicables.
+- Confirmar si tienes otras fuentes de ingresos.
+- Consultar tu Constancia de Situación Fiscal.
+- Validar tu situación con tu contador.
+Ejemplo visual · Sin determinar un régimen real
+La ficha real también debe mostrar el fundamento legal y la fecha de vigencia de las reglas utilizadas. Si las respuestas son contradictorias o falta información, debe decir «Necesitamos revisar tu situación», no forzar un resultado.
+5. Prompt maestro para implementar en FacturacionLoop
+Este prompt está pensado para que tu agente de programación trabaje sobre la aplicación existente, conserve el diseño que ya tienes y conecte el nuevo espacio con el backend real.
+IMPLEMENTACIÓN: SAT — MI GUÍA FISCAL + ADN FISCAL INTELIGENTE
+FacturacionLoop | Orientación fiscal, documentación y acompañamiento al empresario
+OBJETIVO GENERAL
+Incorporar dentro de FacturacionLoop un nuevo espacio funcional llamado SAT — Mi Guía Fiscal, diseñado para ayudar a los empresarios y personas físicas a comprender su situación fiscal, identificar qué información necesitan, consultar documentos enviados por su despacho contable y recibir orientación basada en disposiciones fiscales mexicanas vigentes.
+
+La primera herramienta prioritaria será:
+
+ADN FISCAL — Descubre tu perfil fiscal.
+
+El usuario podrá contestar preguntas sencillas de opción múltiple y obtener una orientación preliminar sobre los regímenes fiscales que debería revisar, con explicación, fundamentos legales, advertencias y posibilidad de enviar el resultado a su contador.
+
+IMPORTANTE: Esta herramienta NO debe afirmar que inscribe, cambia o determina legalmente el régimen fiscal del usuario. Su función es educativa y orientativa. La situación registrada debe verificarse con la Constancia de Situación Fiscal y el contador.
+FASE 1. AUDITORÍA DE LA APLICACIÓN EXISTENTE
+Antes de programar:
+1. Inspeccionar el menú, rutas, componentes y sistema actual de navegación.
+2. Identificar la estructura real de usuarios, empresas, despachos y permisos.
+3. Revisar los modelos existentes de:
+   - Empresas y contribuyentes.
+   - RFC y datos fiscales.
+   - Régimen fiscal.
+   - Documentos.
+   - Solicitudes.
+   - Mensajes.
+   - Archivos enviados por el contador.
+   - Usuarios y relaciones con despachos.
+4. Identificar los catálogos fiscales que ya existen.
+5. Reutilizar los modelos y servicios actuales.
+6. No crear una segunda base de datos.
+7. No duplicar el catálogo de regímenes si ya existe.
+8. No alterar el sistema de facturación, timbrado CFDI, compras, gastos ni recibos.
+9. Mantener la identidad visual aprobada de FacturacionLoop.
+La nueva herramienta debe integrarse como un módulo nativo.
+FASE 2. NUEVO ESPACIO SAT
+Incorporar una sección denominada:
+
+SAT — Mi Guía Fiscal
+
+Ubicación propuesta: menú principal de Operación Fiscal.
+
+El espacio tendrá una interfaz sencilla, con navegación por pestañas o secciones internas:
+1. Mi ADN Fiscal.
+2. Mi Régimen Fiscal.
+3. Documentos del SAT.
+4. Mis Obligaciones.
+5. Guías y Trámites.
+6. Avisos de mi contador.
+No saturar la pantalla con tarjetas. Usar listas compactas, buscador, filtros y paneles desplegables.
+Pantalla inicial
+Encabezado:
+SAT — Mi Guía Fiscal
+
+Subtítulo:
+"Entiende tu situación fiscal, conoce tus obligaciones y mantén organizada tu información."
+
+Mostrar un acceso destacado:
+
+DESCUBRE TU ADN FISCAL
+
+Descripción:
+"Contesta algunas preguntas sobre tu actividad y descubre qué perfiles fiscales podrían corresponder a tu situación."
+
+Otros accesos:
+- Consultar mi régimen registrado.
+- Revisar documentos enviados por mi contador.
+- Consultar mis obligaciones.
+- Buscar un trámite o tema del SAT.
+FASE 3. ADN FISCAL: CUESTIONARIO ADAPTATIVO
+Desarrollar un cuestionario interactivo de opción múltiple.
+Experiencia de usuario
+- Una pregunta por pantalla.
+- Respuestas mediante opciones visuales.
+- Lenguaje cotidiano.
+- Ejemplos sencillos.
+- Indicador de progreso.
+- Botón Atrás.
+- Botón Continuar.
+- Guardado automático del avance.
+- Posibilidad de salir y continuar después.
+- Mostrar explicaciones cuando una respuesta pueda resultar confusa.
+- No obligar a contestar preguntas que no aplican.
+- Adaptar las preguntas según respuestas anteriores.
+Evitar un cuestionario extenso e intimidante.
+BLOQUE A. PERSONALIDAD JURÍDICA
+Pregunta 1:
+
+¿Cómo realizas tus actividades económicas?
+
+Opciones:
+- Soy una persona y trabajo por mi cuenta.
+- Tengo un negocio a mi nombre.
+- Tengo una empresa constituida legalmente.
+- Trabajo para una empresa y recibo nómina.
+- Tengo varias actividades o no estoy seguro.
+Si selecciona empresa constituida, identificar persona moral y continuar por una ruta independiente.
+
+No confundir persona física con actividad empresarial.
+BLOQUE B. FUENTES DE INGRESOS
+Pregunta 2:
+
+¿De dónde recibes dinero actualmente?
+
+Opciones múltiples:
+- Sueldo o nómina.
+- Venta de productos.
+- Prestación de servicios profesionales.
+- Servicios independientes.
+- Renta de casas, departamentos, terrenos o locales.
+- Ventas mediante plataformas digitales.
+- Actividades agrícolas, ganaderas, pesqueras o silvícolas.
+- Intereses bancarios o inversiones.
+- Dividendos.
+- Otros ingresos.
+- No recibo ingresos actualmente.
+Permitir selección múltiple.
+
+Pregunta 3:
+
+¿Cuál es tu actividad principal?
+
+Presentar categorías y ejemplos:
+- Comercio.
+- Servicios profesionales.
+- Servicios técnicos y oficios.
+- Industria y manufactura.
+- Construcción.
+- Transporte.
+- Agricultura y ganadería.
+- Arrendamiento.
+- Plataformas digitales.
+- Otra actividad.
+BLOQUE C. SITUACIÓN DEL NEGOCIO
+Pregunta 4:
+
+¿Tus clientes te pagan directamente?
+- Sí, normalmente.
+- No, recibo pagos de una empresa que me contrata.
+- Recibo pagos mediante una plataforma.
+- Tengo varias formas de recibir ingresos.
+Pregunta 5:
+
+¿Vendes productos o servicios por internet o aplicaciones?
+- Sí, mediante plataformas digitales.
+- Sí, mediante mi propia página o redes sociales.
+- No.
+- No estoy seguro de cómo se considera fiscalmente.
+BLOQUE D. INGRESOS
+Pregunta 6:
+
+¿Cuánto estimas recibir de ingresos al año por tus actividades económicas?
+
+Mostrar rangos seleccionables:
+- Menos de $300,000.
+- De $300,000 a $600,000.
+- De $600,001 a $1,000,000.
+- De $1,000,001 a $2,000,000.
+- De $2,000,001 a $3,500,000.
+- Más de $3,500,000.
+- No lo sé.
+Permitir que el usuario indique un monto aproximado si desea.
+
+Distinguir ingresos brutos, ingresos propios de actividades e ingresos de otras fuentes. No utilizar automáticamente el ingreso total declarado como si fuera la base legal para todos los regímenes.
+BLOQUE E. CONDICIONES ESPECIALES
+Pregunta 7:
+
+¿Eres socio o accionista de alguna empresa?
+- Sí.
+- No.
+- No estoy seguro.
+Pregunta 8:
+
+¿Además de tu actividad principal recibes sueldo, rentas, intereses o dividendos?
+- Sí.
+- No.
+- No estoy seguro.
+Pregunta 9:
+
+¿Actualmente estás inscrito en el SAT?
+- Sí.
+- No.
+- No lo sé.
+Pregunta 10:
+
+¿Tienes tu Constancia de Situación Fiscal?
+- Sí, puedo subirla.
+- Sí, pero no la tengo disponible.
+- No sé qué es.
+- No cuento con ella.
+Estas preguntas son una base inicial. El motor debe poder incorporar preguntas adicionales cuando la legislación lo requiera.
+FASE 4. MOTOR DE REGLAS FISCALES
+Esta es la parte más importante del proyecto.
+
+NO resolver el cuestionario mediante una respuesta generativa de IA sin reglas verificables.
+
+Crear un motor de reglas determinístico, basado en:
+- Actividad económica.
+- Tipo de contribuyente.
+- Fuentes de ingresos.
+- Ingresos anuales.
+- Condiciones de elegibilidad.
+- Exclusiones.
+- Combinación de actividades.
+- Legislación vigente.
+- Catálogos oficiales del SAT.
+La IA podrá explicar los resultados en lenguaje sencillo, pero nunca inventar reglas ni modificar el resultado del motor jurídico.
+Regímenes y perfiles que debe contemplar inicialmente
+PERSONAS FÍSICAS:
+- Sueldos y salarios e ingresos asimilados.
+- Régimen Simplificado de Confianza.
+- Actividades Empresariales y Profesionales.
+- Arrendamiento.
+- Actividades Empresariales con ingresos a través de Plataformas Tecnológicas.
+- Enajenación o adquisición de bienes.
+- Intereses.
+- Dividendos.
+- Premios.
+- Demás ingresos.
+- Actividades agrícolas, ganaderas, silvícolas y pesqueras, según las disposiciones aplicables.
+PERSONAS MORALES:
+- Régimen General de Ley de Personas Morales.
+- Régimen Simplificado de Confianza de Personas Morales, cuando cumplan sus condiciones.
+- Personas Morales con Fines No Lucrativos.
+- Otros regímenes aplicables según su naturaleza jurídica.
+No presentar todos los regímenes como opciones libremente elegibles.
+Reglas particulares del RESICO
+Implementar una revisión específica de los requisitos del artículo 113-E de la Ley del ISR.
+
+Entre otros:
+- Tipo de persona contribuyente.
+- Actividades permitidas.
+- Límite de ingresos aplicable.
+- Ingresos del ejercicio anterior o estimación al iniciar actividades.
+- Supuestos de exclusión.
+- Participación en sociedades y demás restricciones previstas legalmente.
+- Compatibilidad con otras fuentes de ingresos.
+El límite de $3.5 millones para personas físicas debe estar configurado como dato normativo actualizable, no escrito de forma dispersa en múltiples componentes.
+
+No asumir que cualquier persona con ingresos inferiores al límite puede tributar en RESICO.
+Reglas para RIF
+No recomendar el Régimen de Incorporación Fiscal como una alternativa general para nuevos contribuyentes. Contemplar únicamente situaciones históricas o de continuidad que legalmente correspondan.
+Catálogo SAT
+Utilizar las claves oficiales del catálogo de regímenes fiscales del SAT.
+
+Ejemplos de claves que deben reconocerse en los catálogos correspondientes:
+- 605: Sueldos y Salarios e Ingresos Asimilados a Salarios.
+- 606: Arrendamiento.
+- 612: Personas Físicas con Actividades Empresariales y Profesionales.
+- 625: Actividades Empresariales con Ingresos a través de Plataformas Tecnológicas.
+- 626: Régimen Simplificado de Confianza.
+No hardcodear una lista incompleta. Consultar el catálogo completo y mantener la correspondencia exacta entre clave y descripción.
+
+IMPORTANTE:
+El catálogo de claves CFDI no sustituye el análisis de elegibilidad establecido en la ley.
+FASE 5. RESULTADO DEL ADN FISCAL
+Al concluir, presentar una ficha clara.
+
+Encabezado:
+"Tu perfil fiscal"
+
+Mostrar:
+1. Perfil de actividad identificado.
+2. Régimen o regímenes que conviene revisar.
+3. Motivos por los que el sistema llegó a esa orientación.
+4. Condiciones que se deben comprobar.
+5. Posibles incompatibilidades.
+6. Fundamento legal.
+7. Fecha de vigencia de la información normativa.
+8. Nivel de certeza de la orientación.
+No utilizar porcentajes de probabilidad ficticios.
+
+Utilizar estados:
+- Perfil compatible preliminarmente.
+- Requiere información adicional.
+- Posible incompatibilidad.
+- Revisión obligatoria del contador.
+- No es posible determinar con las respuestas actuales.
+Ejemplo:
+
+"Por las respuestas que proporcionaste, tu actividad parece corresponder a un perfil de actividades empresariales y profesionales. También conviene revisar si cumples los requisitos para RESICO."
+
+Explicar en términos sencillos por qué.
+
+Incluir advertencia:
+
+"Este resultado es una orientación educativa. No modifica tu inscripción ante el SAT, no sustituye tu Constancia de Situación Fiscal y no representa una resolución de autoridad. Antes de realizar cambios, valida tu situación con tu contador."
+Acciones disponibles
+- Descargar resultado en PDF.
+- Enviar resultado a mi contador.
+- Subir mi Constancia de Situación Fiscal.
+- Consultar explicación del régimen.
+- Solicitar ayuda.
+FASE 6. LECTOR DE CONSTANCIA DE SITUACIÓN FISCAL
+Agregar carga de documento PDF o fotografía.
+
+El sistema debe:
+1. Identificar que el documento sea una Constancia de Situación Fiscal.
+2. Extraer RFC.
+3. Extraer nombre o razón social.
+4. Extraer régimen o regímenes fiscales registrados.
+5. Extraer actividades económicas cuando estén disponibles.
+6. Extraer domicilio fiscal y código postal.
+7. Identificar obligaciones cuando aparezcan en el documento.
+8. Mostrar los datos extraídos para revisión.
+9. Comparar el régimen registrado con el resultado del ADN Fiscal.
+10. Detectar diferencias y explicarlas.
+Nunca modificar automáticamente el régimen registrado en el perfil.
+
+Si existe discrepancia, mostrar:
+
+"Tu cuestionario identifica un perfil distinto al que aparece en tu Constancia de Situación Fiscal. Esto puede deberse a actividades adicionales, datos desactualizados o condiciones particulares. Solicita una revisión de tu contador."
+
+Conservar el documento original y registrar quién lo subió y cuándo.
+FASE 7. DOCUMENTOS Y COMUNICACIÓN CON EL CONTADOR
+Dentro de SAT — Mi Guía Fiscal crear una bandeja documental.
+
+El contador debe poder compartir:
+- Constancias de Situación Fiscal.
+- Opiniones de cumplimiento.
+- Acuses.
+- Comunicados.
+- Requerimientos.
+- Avisos.
+- Declaraciones.
+- Guías personalizadas.
+- Documentos relacionados con obligaciones fiscales.
+El empresario debe poder:
+- Consultar.
+- Descargar.
+- Buscar.
+- Filtrar por fecha y tipo.
+- Marcar como leído.
+- Preguntar al contador.
+- Adjuntar documentos solicitados.
+Distinguir claramente:
+- Documento enviado por el contador.
+- Documento generado por el SAT.
+- Documento cargado por el empresario.
+- Documento de orientación creado por FacturacionLoop.
+No presentar documentos informativos como documentos oficiales.
+FASE 8. BASE DE CONOCIMIENTO SAT
+Crear una base de conocimiento administrable.
+
+Cada contenido debe incluir:
+- Título.
+- Tema.
+- Descripción sencilla.
+- Tipo de contribuyente al que aplica.
+- Régimen relacionado.
+- Fundamento legal.
+- Fuente oficial.
+- URL oficial.
+- Fecha de publicación o actualización.
+- Fecha de revisión.
+- Vigencia.
+- Estado: vigente, por revisar, sustituido o histórico.
+Fuentes prioritarias:
+- Portal oficial del SAT.
+- Ley del Impuesto sobre la Renta.
+- Ley del Impuesto al Valor Agregado.
+- Código Fiscal de la Federación.
+- Resolución Miscelánea Fiscal vigente.
+- Anexos y catálogos oficiales.
+No utilizar blogs o páginas comerciales como fundamento normativo principal.
+
+La base debe permitir actualizar reglas y contenidos sin modificar el código de la aplicación.
+FASE 9. ASISTENTE EXPLICATIVO
+Incorporar un asistente conversacional dentro del módulo.
+
+Ejemplos de preguntas:
+- ¿Qué significa estar en RESICO?
+- ¿Qué es una persona física?
+- ¿Qué es una persona moral?
+- ¿Para qué sirve mi Constancia de Situación Fiscal?
+- ¿Qué significa el código 626?
+- ¿Por qué mi contador me solicita mi opinión de cumplimiento?
+- ¿Qué diferencia hay entre una factura y un recibo?
+- ¿Qué significa una declaración provisional?
+El asistente debe:
+- Responder en español sencillo.
+- Explicar términos fiscales con ejemplos.
+- Utilizar la base de conocimiento validada.
+- Mostrar fuentes oficiales.
+- Identificar cuando una respuesta depende de la situación individual.
+- Recomendar consultar al contador cuando corresponda.
+No debe:
+- Inventar obligaciones.
+- Asegurar deducibilidad.
+- Prometer beneficios fiscales.
+- Dar por hecho que un régimen es elegible.
+- Simular trámites oficiales.
+- Solicitar contraseñas del SAT, e.firma o archivos privados de autenticación.
+FASE 10. MODELO DE DATOS Y SEGURIDAD
+Auditar los modelos existentes antes de crear nuevas tablas.
+
+Si realmente faltan estructuras, considerar entidades equivalentes a:
+- fiscal_assessments
+- fiscal_assessment_answers
+- fiscal_regimes_catalog
+- fiscal_rules
+- fiscal_knowledge_articles
+- fiscal_documents
+- fiscal_document_events
+Estos nombres son propuestas conceptuales. Adaptarlos a las convenciones reales del proyecto y evitar duplicados.
+
+Cada registro debe respetar:
+- Empresa.
+- Usuario propietario.
+- Despacho relacionado.
+- Permisos.
+- Fecha de creación.
+- Historial de modificaciones.
+- Estado de revisión.
+Aislamiento estricto entre despachos y empresas.
+
+Un contador solamente puede consultar la información de empresas vinculadas y autorizadas.
+
+No exponer documentos fiscales a otros clientes.
+
+Registrar auditoría de:
+- Cuestionarios completados.
+- Resultados generados.
+- Documentos cargados.
+- Documentos consultados.
+- Cambios y validaciones del contador.
+FASE 11. DISEÑO Y EXPERIENCIA
+Conservar el diseño actual de FacturacionLoop.
+
+Paleta y estilo ya aprobados:
+- Verde profundo.
+- Turquesa.
+- Fondos claros.
+- Componentes limpios.
+- Bordes discretos.
+- Iconografía Lucide.
+- Tipografía legible.
+No convertir SAT en un dashboard lleno de tarjetas.
+
+Priorizar:
+- Navegación sencilla.
+- Listas.
+- Buscador.
+- Filtros.
+- Preguntas de una en una.
+- Fichas de resultados.
+- Información expandible.
+- Diseño responsive.
+En móvil, el cuestionario debe ser especialmente fácil de responder.
+FASE 12. CRITERIOS DE ACEPTACIÓN
+La implementación se considerará completa cuando:
+1. El módulo SAT aparezca correctamente en el menú.
+2. El ADN Fiscal funcione de principio a fin.
+3. Las preguntas sean adaptativas.
+4. Las reglas fiscales sean independientes de la interfaz.
+5. Las claves de régimen coincidan con el catálogo oficial.
+6. El motor contemple requisitos y exclusiones.
+7. Los resultados expliquen su fundamento.
+8. El sistema no afirme determinar legalmente el régimen.
+9. Se pueda subir y analizar una Constancia de Situación Fiscal.
+10. Se pueda comparar la orientación con el régimen registrado.
+11. El contador pueda compartir documentos con sus clientes.
+12. Los permisos y el aislamiento de datos funcionen correctamente.
+13. La información normativa tenga fecha de actualización.
+14. No se afecte el funcionamiento de facturación y timbrado.
+15. No se creen modelos, servicios o tablas duplicadas.
+ORDEN DE IMPLEMENTACIÓN
+Trabajar por entregas funcionales:
+
+ENTREGA 1:
+- Menú SAT.
+- Pantalla principal.
+- ADN Fiscal.
+- Cuestionario adaptativo.
+- Motor de reglas inicial.
+- Resultados y fundamentos.
+ENTREGA 2:
+- Carga y lectura de Constancia de Situación Fiscal.
+- Comparación con el ADN Fiscal.
+- Integración con Mi Perfil y Empresa.
+ENTREGA 3:
+- Bandeja de documentos SAT del contador.
+- Historial y notificaciones.
+ENTREGA 4:
+- Base de conocimiento.
+- Asistente explicativo.
+- Administración de contenidos y actualización normativa.
+Al terminar cada entrega, probar los flujos completos, revisar permisos, validar persistencia y entregar un resumen de archivos, servicios y modelos reutilizados o creados.
+
+INSTRUCCIÓN FINAL: No entregar una maqueta ni una interfaz estática. Implementar funcionalidades reales, conectadas a la arquitectura existente de FacturacionLoop. Si alguna regla fiscal no puede verificarse con una fuente oficial vigente, marcarla como pendiente de validación y no utilizarla para emitir una recomendación automática.
+6. Mi recomendación: que el ADN Fiscal no sea una herramienta aislada
+Hay una oportunidad adicional: conectar el resultado con el perfil que ya existe en Clientes y Receptores.
+
+Por ejemplo:
+1. El usuario completa el ADN Fiscal.
+2. El sistema identifica un perfil preliminar.
+3. Si ya tiene Constancia, se comparan los datos.
+4. Si no la tiene, se le explica cómo obtenerla desde el SAT.
+5. Se solicita al contador validar el resultado.
+6. Una vez confirmado, se actualiza el perfil fiscal de la empresa o persona, con registro de quién autorizó el cambio.
+Así FacturacionLoop empieza a resolver un problema real: no solo almacena el RFC y el régimen, sino que ayuda al empresario a comprender qué significan.
+
+Fuentes oficiales para alimentar el módulo:
+- SAT: Conoce los regímenes fiscales de las personas físicas
+- SAT: Régimen Simplificado de Confianza
+- SAT: Catálogo de regímenes fiscales
+- SAT: Constancia de Situación Fiscal
+Mi sugerencia es lanzar primero ADN Fiscal + lectura de Constancia, porque juntos resuelven dos necesidades distintas: orientar a quien no sabe qué régimen le corresponde y ayudar a quien ya está registrado pero no entiende su situación fiscal.
+
+SOBRE ESTE TEMA LO IDEAL ES QUE EN SETTINGS TENGA AL MENOS RESUMENES DE SUS REGIMEN QUISA NO TODA LA LEY PERO SI ALMENOS LOS ARTICULOS Y LEYES Y TODO LO QUE AL USARIO DEPENDIEDNO  SU RESPEUSTAS  Y EL REGIMEN QUE TENGA SE HAGA UN RESUMNE CON LO QUE A EL LE INTERARIA TNER Y O CONOCER, Y UN PASO MAS ADELKANTE QUISA UN BOTON DENTRO TIPO CAPACITACION Y O ALMENOS  PRGUNTAS FRECUENTS Y O HAST AYUB  ASISTENTE  EWSPEICLIZADO EN SAT
+Exactamente. Creo que aquí debemos dar un paso más: FacturacionLoop no debería limitarse a decirle al usuario cuál es su posible régimen fiscal; debería convertirse
+
+Fuentes oficiales para alimentar el módulo:
+- SAT: Conoce los regímenes fiscales de las personas físicas
+- SAT: Régimen Simplificado de Confianza
+- SAT: Catálogo de regímenes fiscales
+- SAT: Constancia de Situación Fiscal: SOBRE ESTE TEMA LO IDEAL ES QUE EN SETTINGS TENGA AL MENOS RESUMENES DE SUS REGIMEN QUISA NO TODA LA LEY PERO SI ALMENOS LOS ARTICULOS Y LEYES Y TODO LO QUE AL USARIO DEPENDIEDNO  SU RESPEUSTAS  Y EL REGIMEN QUE TENGA SE HAGA UN RESUMNE CON LO QUE A EL LE INTERARIA TNER Y O CONOCER, Y UN PASO MAS ADELKANTE QUISA UN BOTON DENTRO TIPO CAPACITACION Y O ALMENOS  PRGUNTAS FRECUENTS Y O HAST AYUB  ASISTENTE  EWSPEICLIZADO EN SAT
+Sí. Yo lo organizaría como una biblioteca fiscal personalizada, no como una sección donde el usuario tenga que leer leyes completas para entender qué debe hacer.
+
+La idea es que FacturacionLoop conozca el perfil fiscal del usuario y, a partir de su régimen, actividades e ingresos, prepare una guía de aprendizaje con lo que realmente necesita conocer.
+
+Y hay algo importante: no todos los usuarios necesitan estudiar los mismos artículos. Una persona que trabaja por nómina no debería recibir la misma capacitación que alguien que tiene un negocio, presta servicios profesionales o tributa en RESICO.
+Cómo lo integraría
+SAT · Mi espacio fiscal
+Propuesta
+Aprende lo que necesitas saber de tus impuestos.
+Contenido seleccionado según tu régimen fiscal, actividades y situación registrada.
+Mi guía fiscal
+Resumen de tu régimen, leyes aplicables, artículos importantes, derechos y obligaciones.
+Capacitación fiscal
+Lecciones breves, ejemplos cotidianos y evaluaciones para aprender paso a paso.
+Preguntas frecuentes
+Respuestas a dudas habituales relacionadas con su régimen y actividad.
+Asistente SAT
+Un asistente especializado que explica conceptos, obligaciones y trámites con referencias oficiales.
+1. Qué información debería recibir cada usuario
+La biblioteca debe construirse a partir de tres datos:
+1. Su régimen registrado: preferentemente obtenido de su Constancia de Situación Fiscal.
+2. Sus actividades económicas: por ejemplo, comercio, servicios profesionales, arrendamiento o plataformas digitales.
+3. Sus respuestas del ADN Fiscal: para identificar qué temas le interesan, qué desconoce y qué situaciones requieren revisión.
+Así podemos ofrecer una guía con cuatro niveles:
+- Lo que debes conocer: conceptos básicos de tu régimen.
+- Lo que debes cumplir: obligaciones y periodicidad.
+- Lo que debes conservar: CFDI, comprobantes y documentación.
+- Lo que debes vigilar: límites, restricciones, cambios y situaciones que pueden afectar tu régimen.
+Por ejemplo, para RESICO persona física, los artículos 113-E, 113-F, 113-G, 113-H, 113-I y 113-J son referencias importantes, pero no todos tienen la misma aplicación para cada contribuyente. El artículo 113-E aborda quiénes pueden tributar y sus condiciones; el 113-G establece obligaciones; y el 113-I contempla supuestos de salida. SAT+3
+
+
+Además, el contenido debe actualizarse con las reglas misceláneas y disposiciones vigentes, no quedarse congelado en el texto de una ley. El SAT publica información operativa y preguntas frecuentes que también pueden alimentar las explicaciones. SAT+2
+
+2. Prompt para agregar la biblioteca y capacitación fiscal
+EXPANSIÓN FACTURACIONLOOP
+SETTINGS: MI GUÍA FISCAL + CENTRO DE APRENDIZAJE SAT
+OBJETIVO
+Ampliar el módulo SAT de FacturacionLoop incorporando una experiencia educativa personalizada.
+
+El usuario no debe tener que estudiar toda la legislación fiscal mexicana. La plataforma debe seleccionar, resumir y explicar las disposiciones que realmente se relacionan con su régimen fiscal, actividades económicas y situación particular.
+
+La finalidad es que un empresario pueda entrar a FacturacionLoop y comprender:
+- En qué régimen está registrado.
+- Qué significa ese régimen.
+- Qué obligaciones tiene.
+- Qué leyes y artículos debe conocer.
+- Qué documentos debe conservar.
+- Qué errores debe evitar.
+- Qué preguntas debe hacerle a su contador.
+- Cómo puede aprender más sobre sus responsabilidades fiscales.
+No convertir la plataforma en una escuela de derecho fiscal. Explicar la legislación con lenguaje cotidiano, ejemplos y referencias oficiales.
+1. INTEGRACIÓN EN SETTINGS
+Dentro de Configuración (Settings), incorporar una nueva sección:
+
+MI PERFIL FISCAL Y APRENDIZAJE
+
+Esta sección debe contener:
+A. Mi situación fiscal
+Mostrar:
+- Tipo de contribuyente.
+- Régimen fiscal registrado.
+- Clave oficial del régimen.
+- Actividades económicas registradas, si están disponibles.
+- Fecha de última revisión.
+- Fuente de los datos: Constancia de Situación Fiscal, información proporcionada o validación del contador.
+Permitir:
+- Consultar mi información.
+- Actualizar documentos.
+- Realizar nuevamente el ADN Fiscal.
+- Solicitar revisión al contador.
+No permitir que el resultado de un cuestionario sustituya automáticamente el régimen registrado.
+B. Mi guía fiscal personalizada
+Mostrar una guía construida específicamente para el usuario.
+
+Secciones:
+1. Conoce tu régimen.
+2. Tus obligaciones principales.
+3. Declaraciones y periodicidad.
+4. Facturación y CFDI.
+5. Gastos y comprobantes.
+6. Impuestos relacionados con tu actividad.
+7. Derechos y beneficios aplicables.
+8. Restricciones y situaciones especiales.
+9. Errores frecuentes.
+10. Documentación que debes conservar.
+Cada sección debe incluir una explicación breve y la opción "Leer más".
+C. Leyes y artículos que me interesan
+Crear un apartado que presente únicamente las disposiciones relevantes para el perfil fiscal del usuario.
+
+Cada referencia legal debe incluir:
+- Nombre de la ley.
+- Número de artículo.
+- Nombre o tema del artículo.
+- Resumen en lenguaje sencillo.
+- Qué significa para el usuario.
+- Cuándo puede afectarle.
+- Ejemplo práctico.
+- Fuente oficial.
+- Enlace para consultar el texto legal completo.
+- Fecha de última verificación.
+- Vigencia del contenido.
+No copiar grandes bloques de legislación. El objetivo es explicar, no reproducir indiscriminadamente las leyes.
+
+IMPORTANTE: distinguir entre el texto de la ley, el resumen elaborado por FacturacionLoop y la interpretación educativa. No presentar un resumen como si fuera texto legal oficial.
+2. MOTOR DE PERSONALIZACIÓN DEL CONTENIDO
+La biblioteca no debe mostrar el mismo contenido a todos.
+
+Crear un sistema que determine qué información mostrar utilizando:
+1. Régimen fiscal registrado.
+2. Tipo de persona: física o moral.
+3. Actividades económicas.
+4. Fuentes de ingresos.
+5. Respuestas del ADN Fiscal.
+6. Documentación disponible.
+7. Temas que el usuario consulta.
+8. Información validada por el contador.
+Ejemplo:
+
+USUARIO A:
+- Persona física.
+- RESICO.
+- Actividad empresarial.
+- Venta de productos.
+Priorizar:
+- Requisitos del RESICO.
+- Artículos 113-E y 113-G.
+- Facturación de ingresos.
+- CFDI de compras y gastos.
+- Pagos mensuales.
+- Declaración anual cuando corresponda.
+- Límites y restricciones.
+- Conservación de comprobantes.
+USUARIO B:
+- Persona física.
+- Sueldos y salarios.
+Priorizar:
+- Régimen de sueldos y salarios.
+- Retenciones de ISR.
+- CFDI de nómina.
+- Constancia de percepciones y retenciones.
+- Declaración anual y supuestos en que corresponde.
+- Deducciones personales cuando sean aplicables.
+USUARIO C:
+- Persona física.
+- Arrendamiento.
+Priorizar:
+- Ingresos por arrendamiento.
+- Obligaciones relacionadas.
+- CFDI por rentas.
+- IVA cuando corresponda.
+- Declaraciones.
+- Deducciones y opciones legalmente aplicables.
+USUARIO D:
+- Persona moral.
+- Régimen General.
+Priorizar:
+- Obligaciones de personas morales.
+- Pagos provisionales.
+- Declaración anual.
+- CFDI.
+- Contabilidad.
+- Retenciones.
+- Distribución de utilidades y otros temas que correspondan.
+Estos son ejemplos de segmentación, no reglas automáticas para determinar obligaciones. Cada contenido debe pasar por validación normativa.
+
+El sistema debe permitir que un usuario tenga varias actividades o regímenes y combinar los contenidos pertinentes sin asumir que todas las obligaciones son idénticas.
+3. CENTRO DE APRENDIZAJE FISCAL
+Incorporar dentro de SAT un acceso:
+
+CAPACITACIÓN FISCAL
+
+Su propósito es enseñar al empresario los conceptos que necesita para administrar correctamente su negocio.
+
+Diseñar una experiencia de aprendizaje breve y progresiva.
+Estructura de las lecciones
+Cada lección tendrá:
+1. Título.
+2. ¿Qué significa?
+3. ¿Por qué te interesa conocerlo?
+4. Explicación sencilla.
+5. Ejemplo de la vida real.
+6. Qué debes hacer.
+7. Qué debes evitar.
+8. Artículo o fundamento legal.
+9. Pregunta de comprobación.
+10. Siguiente lección.
+Ejemplo de lección:
+
+"¿Qué es el CFDI y por qué debes solicitarlo?"
+
+Explicar:
+- Qué es.
+- Para qué sirve.
+- Diferencia entre factura, ticket y comprobante de pago.
+- Qué datos revisar.
+- Qué ocurre cuando una factura contiene errores.
+- Qué documentos debes conservar.
+No asumir que el usuario conoce los términos fiscales.
+Progreso del aprendizaje
+Mostrar:
+- Lecciones disponibles.
+- Lecciones completadas.
+- Temas pendientes.
+- Historial de aprendizaje.
+- Evaluaciones.
+- Recomendaciones del siguiente tema.
+No utilizar un sistema infantil de puntos o caricaturas. Mantener una presentación profesional, clara y adulta.
+4. PREGUNTAS FRECUENTES PERSONALIZADAS
+Crear un apartado:
+
+PREGUNTAS FRECUENTES
+
+Las preguntas deben filtrarse según el régimen y actividad del usuario.
+
+Ejemplos:
+- ¿Qué pasa si no emito una factura?
+- ¿Siempre debo pedir factura de mis compras?
+- ¿Qué diferencia hay entre un ticket y un CFDI?
+- ¿Cómo sé si estoy obligado a presentar una declaración?
+- ¿Qué es el Buzón Tributario?
+- ¿Qué pasa si mis ingresos aumentan?
+- ¿Cómo puedo consultar mi régimen fiscal?
+- ¿Qué significa una opinión de cumplimiento?
+- ¿Qué debo hacer si mi RFC tiene información incorrecta?
+Cada respuesta debe incluir:
+- Explicación sencilla.
+- Ejemplo.
+- Recomendación práctica.
+- Fuente oficial.
+- Fecha de revisión.
+- Aviso cuando la respuesta dependa de circunstancias individuales.
+Permitir búsquedas por palabras y temas.
+5. ASISTENTE ESPECIALIZADO SAT
+Incorporar un acceso:
+
+PREGÚNTALE A TU ASISTENTE FISCAL
+
+Debe ser un asistente especializado en educación y orientación fiscal mexicana.
+
+Su contexto debe considerar:
+- Régimen fiscal registrado.
+- Actividades económicas.
+- Tipo de contribuyente.
+- Resultados del ADN Fiscal.
+- Guía fiscal personalizada.
+- Artículos y leyes relevantes.
+- Documentos que el usuario haya autorizado consultar.
+- Preguntas frecuentes.
+- Contenido oficial vigente.
+Ejemplos de preguntas
+"Estoy en RESICO, ¿qué obligaciones debo conocer?"
+
+"¿Por qué mi contador me pide una factura?"
+
+"¿Qué diferencia hay entre un gasto y una deducción?"
+
+"¿Qué significa el artículo 113-G?"
+
+"¿Qué pasa si mis ingresos superan el límite del RESICO?"
+
+"¿Cómo puedo saber si tengo declaraciones pendientes?"
+
+"¿Qué documentos debo enviarle a mi contador?"
+Comportamiento del asistente
+Debe:
+- Responder en español sencillo.
+- Explicar los términos técnicos.
+- Dar ejemplos relacionados con la actividad del usuario.
+- Mostrar la fuente y fundamento legal.
+- Identificar cuándo una regla depende de circunstancias adicionales.
+- Recomendar contactar al contador cuando corresponda.
+- Reconocer cuando no tiene información suficiente.
+- Diferenciar obligaciones confirmadas de temas que necesitan validación.
+No debe:
+- Inventar artículos o reglas.
+- Asegurar que una persona puede tributar en determinado régimen sin comprobar requisitos.
+- Sustituir al contador.
+- Simular ser el SAT.
+- Afirmar que realizó trámites oficiales.
+- Solicitar contraseñas, archivos de e.firma o credenciales de acceso al SAT.
+- Dar instrucciones definitivas para cambiar de régimen sin revisión.
+6. BASE DE CONOCIMIENTO Y ACTUALIZACIÓN NORMATIVA
+Crear una base administrable de contenido fiscal.
+
+Cada artículo o contenido debe contar con:
+- Identificador.
+- Ley o disposición.
+- Artículo o regla.
+- Título.
+- Texto o extracto de referencia.
+- Resumen sencillo.
+- Ejemplos.
+- Regímenes relacionados.
+- Actividades relacionadas.
+- Fuente oficial.
+- URL.
+- Fecha de publicación.
+- Fecha de última revisión.
+- Fecha de vigencia.
+- Estado normativo.
+- Responsable de validación.
+Fuentes prioritarias
+- SAT.
+- Cámara de Diputados.
+- Diario Oficial de la Federación.
+- Ley del Impuesto sobre la Renta.
+- Ley del Impuesto al Valor Agregado.
+- Código Fiscal de la Federación.
+- Reglamento de la Ley del ISR.
+- Reglamento de la Ley del IVA.
+- Resolución Miscelánea Fiscal vigente.
+- Anexos y catálogos oficiales.
+No utilizar artículos de blogs comerciales como fundamento legal.
+Control de versiones
+Cuando una disposición cambie:
+1. Conservar la versión anterior.
+2. Registrar la nueva versión.
+3. Identificar qué contenidos deben actualizarse.
+4. Marcar artículos y resúmenes pendientes de revisión.
+5. No mostrar una regla desactualizada como vigente.
+6. Notificar al administrador cuando una modificación afecte una guía de usuario.
+El sistema debe permitir actualizar la base sin modificar el frontend.
+
+No asumir que una página del SAT o un documento PDF sigue vigente solo porque continúa disponible en internet.
+7. PANEL ADMINISTRATIVO PARA CONTENIDOS
+Crear una herramienta para que el administrador autorizado de FacturacionLoop pueda:
+- Crear artículos educativos.
+- Editar resúmenes.
+- Asociar artículos con regímenes.
+- Asociar contenido con actividades económicas.
+- Administrar preguntas frecuentes.
+- Crear lecciones.
+- Revisar fundamentos legales.
+- Actualizar fuentes.
+- Publicar o retirar contenido.
+- Programar revisiones.
+- Consultar contenido desactualizado.
+El despacho contable podrá compartir material propio con sus clientes, claramente identificado como contenido del despacho y separado de la normativa oficial.
+8. INTEGRACIÓN CON LA EXPERIENCIA DEL EMPRESARIO
+La información debe aparecer también en los momentos adecuados de uso.
+
+Ejemplos:
+- Cuando el usuario registre un gasto, ofrecer una explicación sobre el comprobante y su tratamiento fiscal, sin asegurar deducibilidad.
+- Cuando registre un cliente, explicar por qué se solicita el régimen fiscal del receptor para CFDI.
+- Cuando suba una Constancia, ofrecer revisar su guía fiscal.
+- Cuando el contador envíe una solicitud, mostrar una explicación de qué documento está solicitando y para qué sirve.
+- Cuando se acerque una obligación registrada y validada, ofrecer información educativa sobre ella.
+No convertir cada pantalla en un tutorial. Las ayudas deben ser discretas, contextuales y opcionales.
+9. DISEÑO DE LA INTERFAZ
+Mantener la identidad visual actual de FacturacionLoop.
+
+Evitar saturar Settings con demasiados elementos.
+
+Organizar la sección en pestañas:
+- Mi situación fiscal.
+- Mi guía fiscal.
+- Leyes y artículos.
+- Capacitación.
+- Preguntas frecuentes.
+- Asistente SAT.
+En escritorio:
+- Navegación compacta.
+- Contenido principal amplio.
+- Resúmenes desplegables.
+- Buscador.
+- Filtros por tema y régimen.
+En móvil:
+- Secciones apiladas.
+- Lectura cómoda.
+- Acceso rápido al asistente.
+- Lecciones de una en una.
+10. SEGURIDAD Y PRIVACIDAD
+- Respetar permisos por empresa y despacho.
+- El usuario solo consulta su información.
+- El contador consulta únicamente empresas vinculadas y autorizadas.
+- No utilizar información privada para entrenar o alimentar respuestas generales.
+- No enviar documentos fiscales a proveedores externos de IA sin evaluación de privacidad y autorización.
+- Registrar accesos a documentos sensibles.
+- Permitir al usuario controlar qué documentos puede consultar el asistente.
+11. ORDEN DE IMPLEMENTACIÓN
+ENTREGA 1 — Mi guía fiscal:
+- Integración en Settings.
+- Perfil fiscal.
+- Resumen personalizado.
+- Leyes y artículos relevantes.
+- Enlaces oficiales.
+ENTREGA 2 — Preguntas frecuentes:
+- Biblioteca de preguntas.
+- Filtros por régimen.
+- Buscador.
+- Respuestas con fuentes.
+ENTREGA 3 — Capacitación:
+- Lecciones.
+- Evaluaciones.
+- Progreso.
+- Recomendaciones de aprendizaje.
+ENTREGA 4 — Asistente SAT:
+- Integración con la base de conocimiento.
+- Contexto fiscal autorizado.
+- Respuestas con referencias.
+- Historial y controles de privacidad.
+ENTREGA 5 — Administración:
+- Panel de contenido.
+- Versionado normativo.
+- Actualización.
+- Validación y publicación.
+CRITERIOS DE ACEPTACIÓN
+La implementación debe demostrar que:
+1. Dos usuarios con regímenes distintos reciben guías diferentes.
+2. El contenido se adapta también a sus actividades.
+3. Cada artículo tiene fundamento y fuente oficial.
+4. Se identifica la vigencia de la información.
+5. El usuario puede entender las explicaciones sin conocimientos fiscales.
+6. Las preguntas frecuentes están contextualizadas.
+7. La capacitación registra progreso.
+8. El asistente responde usando información autorizada y verificable.
+9. Las respuestas muestran fuentes y reconocen sus límites.
+10. El contador puede compartir materiales con sus clientes.
+11. No se filtra información entre empresas.
+12. No se duplica la arquitectura existente.
+13. No se afecta facturación, timbrado, gastos ni documentos.
+INSTRUCCIÓN FINAL: Construir un verdadero centro de educación fiscal personalizado dentro de FacturacionLoop. No entregar únicamente pantallas de demostración. Auditar primero la arquitectura existente, reutilizar los servicios disponibles y conectar todas las funciones a datos persistentes.
+3. Cómo se vería el crecimiento del producto
+1. Primero: Mi guía fiscal
+   
+   El usuario entiende su régimen y encuentra las leyes y obligaciones que le interesan.
+   Prioridad inicial
+2. Después: Preguntas frecuentes
+   
+   Resuelve dudas cotidianas sin tener que contactar al contador por cada concepto.
+3. Luego: Capacitación
+   
+   Aprende mediante lecciones breves y ejemplos relacionados con su actividad.
+4. Finalmente: Asistente SAT
+   
+   Puede conversar con un asistente que conoce su contexto fiscal autorizado y responde utilizando fuentes verificadas.
+Mi recomendación más importante: que el asistente no sea simplemente un chatbot que sepa de impuestos. Debe ser un tutor fiscal que conozca la guía asignada al usuario, consulte las fuentes oficiales y sepa cuándo debe decir: «Esto necesita revisión de tu contador».
+
+Así FacturacionLoop puede ayudar a reducir el desconocimiento fiscal sin intentar sustituir el trabajo profesional del despacho.
+
+OTRA HERRAMIENTA CLAVE QUE CREO NOS AYUDA MUCHO APERSONAS QUE DESCONOCEMOS DEL TEMA Y ADEMAS DE IMPORTANTE ES: SABER QUE GASTOS SON DEDUCIBLES Y CUALES NO SEGUN LSO RECIBOS Y TICKETS DE VENTA Y O PAGOS ASI COMO UN ESTIMADO DE DEDUCCION Y O UN SEPARADOR DE TICKETS Y O GASTOS PARA QUE AL MOMENTO DEL USARIO SUBIR EL TICKET Y DESPES DE DE LA TRASCRIPCIO Y ANTES DE RELLENO DEL FORMUALRIO DE LA SECCION MIS GASTO LE LANSE UNA ALERTA CON DATOS Y POR QUE SI O NO ESE RECIBIO APLICO Y O NO A SU REGIMEN EVITANDO LENAR DE BASURA Y O GASTOS Y ODATROS INVESARIOS Y O INFORMACNIO P[ERNITNE [PARA AYUDARLAE AL USARIO A DECIDIR SI DESA RELLENAR EL FORMAURLIO Y O GUARDARLO COMO DATO
+Procesó durante 14s
+Esta herramienta puede ser incluso más importante que el propio registro de gastos. La diferencia es que FacturacionLoop dejaría de ser un sistema que simplemente recibe tickets y comienza a ayudar al empresario a decidir qué vale la pena registrar, qué documento necesita y qué utilidad fiscal podría tener.
+
+Estoy de acuerdo con el flujo que propones: el análisis debe ocurrir después de leer el ticket y antes de llenar el formulario de Mis Gastos. Así el usuario no termina almacenando decenas de comprobantes que no le sirven para el propósito que busca.
+
+La llamaría FILTRO FISCAL INTELIGENTE y la integraría al proceso de OCR que ya estamos planteando.
+
+Hay una distinción que debemos cuidar: que un gasto sea real y necesario para el negocio no significa automáticamente que sea deducible para ISR o que permita acreditar IVA. Depende del régimen, la actividad, el tipo de comprobante y los requisitos legales. Por ejemplo, RESICO de persona física tiene un tratamiento de ISR distinto al régimen de actividades empresariales y profesionales. 
+1. La clasificación debe tener tres resultados diferentes
+No usaría simplemente las etiquetas «deducible» y «no deducible». Propongo separar:
+Clasificación	Qué significa
+Deducible para ISR	Podría disminuir la base gravable, si cumple los requisitos de su régimen.
+IVA potencialmente acreditable	Podría permitir acreditar el IVA, si la operación y el comprobante cumplen los requisitos.
+Registro administrativo	Sirve para conocer el gasto del negocio, aunque no tenga efecto fiscal demostrado.
+También debe existir una cuarta condición: No relacionado con el negocio o sin justificación suficiente, para evitar llenar el expediente de información innecesaria.
+
+Esto es especialmente importante por las diferencias entre regímenes:
+- En actividades empresariales y profesionales, los artículos 103 y 105 de la LISR contemplan deducciones autorizadas y sus requisitos. 
+  SAT+1
+- Para personas morales, el artículo 27 establece requisitos como la indispensabilidad, comprobación y registro contable. 
+  SAT
+- En RESICO para personas físicas, el cálculo de ISR no funciona como el de actividades empresariales tradicional: no se deben prometer deducciones de gastos para disminuir ese impuesto. 
+  SAT+1
+- El IVA tiene sus propios requisitos de acreditamiento, establecidos en el artículo 5 de la LIVA. 
+  SAT
+Ejemplo: un ticket de gasolina puede ser útil para registrar un gasto, pero no necesariamente sirve para deducirlo fiscalmente. El sistema debe comprobar el régimen, la relación con la actividad, el CFDI, el método de pago y los demás requisitos aplicables.
+2. El flujo que propongo
+Filtro Fiscal Inteligente
+1. Subir ticket, recibo o factura
+   
+   Foto, PDF o XML.
+2. OCR y extracción de datos
+   
+   Comercio, fecha, RFC, conceptos, productos, subtotal, impuestos y total.
+3. Análisis fiscal personalizado
+   
+   Compara el documento con régimen, actividad y reglas aplicables.
+4. Alerta antes de registrar
+   
+   Explica si tiene posible utilidad fiscal, si falta CFDI o si solamente conviene conservarlo como registro administrativo.
+5. Decisión del usuario
+   
+   Registrar gasto, solicitar factura, guardar como referencia o descartar.
+6. Formulario Mis Gastos
+   
+   Solo se abre con los datos relevantes ya extraídos y clasificados.
+La alerta debe explicar el motivo, no limitarse a poner un semáforo verde o rojo.
+3. Así sería la alerta antes de llenar Mis Gastos
+Análisis de comprobante
+Requiere CFDI
+Ticket de gasolina
+
+Ejemplo ilustrativo · Estación de servicio
+$850.00
+¿Qué encontramos?
+- Concepto: Combustible.
+- Fecha: 04/12/2026.
+- Total: $850.00.
+- Documento: Ticket de venta.
+- RFC del emisor: No identificado.
+- CFDI: No adjunto.
+  Análisis para tu régimen
+  
+  El gasto podría estar relacionado con tu actividad empresarial, pero este ticket por sí solo no acredita que cumpla los requisitos para una deducción de ISR ni para acreditar IVA.
+  
+  ¿Qué te recomendamos?
+  
+  Solicitar el CFDI al establecimiento y verificar los requisitos de pago y relación con tu actividad.
+  
+  Clasificación preliminar
+  ISR
+  Pendiente de comprobación
+  
+  IVA
+  Pendiente de CFDI
+  
+  Control del negocio
+  Registrable
+  
+  
+  ¿Qué deseas hacer?
+  Solicitar o adjuntar CFDI
+  
+  Completar el soporte fiscal del gasto.
+  
+  Guardar como gasto administrativo
+  
+  Conservarlo para control interno, sin declararlo como deducible.
+  
+  Guardar como referencia
+  
+  Conservar el documento sin agregarlo a Mis Gastos.
+  
+  No se ha determinado una deducción ni un ahorro fiscal. El ejemplo no representa una resolución del SAT.
+4. Prompt para implementar el Filtro Fiscal Inteligente
+Este sería el siguiente módulo que agregaría al sistema OCR que ya estamos construyendo.
+FACTURACIONLOOP — FILTRO FISCAL INTELIGENTE
+Analizador de deducibilidad, acreditamiento de IVA y clasificación de comprobantes
+OBJETIVO
+Desarrollar una herramienta que analice automáticamente los tickets, recibos, facturas y comprobantes de pago que el empresario carga en FacturacionLoop.
+
+El análisis debe ejecutarse DESPUÉS del OCR y ANTES de mostrar el formulario de registro de Mis Gastos.
+
+La finalidad es ayudar al usuario a decidir:
+- Si el documento puede respaldar un gasto relacionado con su actividad.
+- Si podría cumplir los requisitos para una deducción de ISR.
+- Si podría permitir acreditar IVA.
+- Si necesita solicitar una factura CFDI.
+- Si conviene conservarlo únicamente como registro administrativo.
+- Si es un gasto personal o no relacionado con su negocio.
+- Si necesita consultar a su contador.
+La plataforma debe reducir registros innecesarios, mejorar la calidad documental y enseñar al empresario qué documentos le sirven y cuáles necesitan atención.
+
+NO presentar el resultado como una autorización del SAT ni como una determinación definitiva de deducibilidad.
+FASE 1. INTEGRACIÓN CON OCR EXISTENTE
+Auditar primero el módulo OCR y el flujo de Mis Gastos desarrollado anteriormente.
+
+No crear otro OCR ni duplicar DocumentIntelligenceService.
+
+Reutilizar los servicios existentes:
+- DocumentTypeDetector.
+- OCRProcessor.
+- PDFTextExtractor.
+- XMLParser.
+- DataExtractor.
+- DataNormalizer.
+- DataValidator.
+- ConfidenceAnalyzer.
+- StructuredOutputBuilder.
+Agregar el nuevo servicio de análisis fiscal después de la extracción y normalización de datos.
+
+Flujo:
+1. Usuario selecciona archivo o toma fotografía.
+2. Sistema identifica tipo de documento.
+3. Ejecuta OCR o extracción XML/PDF.
+4. Extrae información estructurada.
+5. Detecta comercio y conceptos.
+6. Identifica RFC, fecha, folio, subtotal, impuestos y total.
+7. Consulta perfil fiscal del usuario.
+8. Consulta reglas de clasificación aplicables.
+9. Ejecuta análisis preliminar.
+10. Presenta una alerta antes del formulario Mis Gastos.
+11. El usuario decide qué hacer.
+12. Si desea registrar, se abre el formulario con los campos previamente completados.
+IMPORTANTE: no abrir automáticamente el formulario antes de que el usuario vea el análisis.
+FASE 2. PERFIL FISCAL NECESARIO PARA EL ANÁLISIS
+Utilizar los datos que ya existen en FacturacionLoop:
+- Tipo de contribuyente.
+- Régimen fiscal registrado.
+- Actividades económicas.
+- RFC.
+- Razón social o nombre.
+- Tipo de empresa.
+- Actividades comerciales.
+- Información validada de la Constancia de Situación Fiscal.
+- Resultado del ADN Fiscal, cuando corresponda.
+Priorizar siempre el régimen registrado y validado.
+
+Si solamente existe un resultado preliminar del ADN Fiscal, utilizarlo para orientación y mostrar que la clasificación es provisional.
+
+Si no hay información fiscal suficiente, no inventar un régimen.
+
+Mostrar:
+"Necesitamos conocer tu situación fiscal para evaluar este comprobante correctamente."
+
+Permitir:
+- Continuar con clasificación administrativa.
+- Completar el perfil fiscal.
+- Enviar consulta al contador.
+FASE 3. MOTOR DE CLASIFICACIÓN FISCAL
+Crear un motor independiente de reglas.
+
+Nombre conceptual:
+FiscalExpenseAnalyzer.
+
+No resolver la deducibilidad exclusivamente mediante IA generativa.
+
+El motor debe analizar al menos cuatro dimensiones independientes:
+A. RELACIÓN CON LA ACTIVIDAD ECONÓMICA
+Determinar si el concepto:
+- Está directamente relacionado con la actividad.
+- Está relacionado de manera indirecta.
+- Puede tener uso mixto personal y empresarial.
+- No presenta relación identificable.
+- Requiere aclaración.
+Ejemplos:
+- Gasolina para una empresa de transporte.
+- Papelería para un despacho.
+- Materia prima para fabricación.
+- Renta de un local comercial.
+- Alimentos de uso personal.
+- Electrónica utilizada para trabajo y uso personal.
+No asumir que un gasto es indispensable únicamente por su categoría.
+B. DEDUCIBILIDAD PARA ISR
+Evaluar:
+- Régimen fiscal.
+- Naturaleza del gasto.
+- Relación con la actividad.
+- Requisitos del régimen.
+- Existencia de CFDI.
+- Datos del receptor.
+- Forma de pago.
+- Momento de erogación.
+- Requisitos especiales.
+- Límites y restricciones.
+- Registro contable.
+- Posibles requisitos adicionales.
+Ejemplo importante:
+
+RESICO PERSONA FÍSICA:
+No ofrecer deducciones de gastos para disminuir el ISR calculado conforme a este régimen.
+
+Sin embargo, no concluir automáticamente que cualquier gasto carece de utilidad fiscal para todos los demás impuestos. Evaluar por separado el IVA y el registro administrativo, conforme a las disposiciones aplicables.
+
+ACTIVIDADES EMPRESARIALES Y PROFESIONALES:
+Evaluar los artículos 103 y 105 de la LISR y las disposiciones relacionadas.
+
+PERSONAS MORALES:
+Evaluar el artículo 27 de la LISR y las disposiciones específicas correspondientes.
+
+No utilizar una misma regla de deducibilidad para todos los regímenes.
+C. ACREDITAMIENTO DE IVA
+Crear una evaluación independiente.
+
+Revisar:
+- Existencia de CFDI.
+- IVA trasladado y desglosado cuando corresponda.
+- Relación con actividades gravadas o a tasa 0%.
+- Indispensabilidad.
+- Forma y fecha de pago.
+- Proporcionalidad cuando corresponda.
+- Requisitos específicos de la operación.
+Consultar el artículo 5 de la Ley del IVA y las disposiciones aplicables.
+
+No asumir que tener un ticket con IVA visible significa que el impuesto puede acreditarse.
+
+No calcular IVA acreditable cuando no exista información suficiente.
+D. VALOR ADMINISTRATIVO
+Determinar si el documento resulta útil para:
+- Control de gastos.
+- Presupuestos.
+- Seguimiento de compras.
+- Conciliación bancaria.
+- Control de efectivo.
+- Historial de proveedores.
+- Evidencia de operaciones.
+- Revisión del contador.
+Un documento puede tener valor administrativo aunque no permita una deducción fiscal.
+FASE 4. CLASIFICACIONES DEL RESULTADO
+No limitarse a las etiquetas "deducible" y "no deducible".
+
+Crear los siguientes estados:
+1. POTENCIALMENTE DEDUCIBLE:
+   El gasto parece relacionado y cumple preliminarmente las condiciones conocidas. Requiere verificar todos los requisitos.
+2. REQUIERE CFDI:
+   El documento es un ticket o comprobante que no acredita por sí mismo los requisitos fiscales necesarios. Recomendar solicitar el CFDI.
+3. POSIBLEMENTE ACREDITABLE PARA IVA:
+   Existen indicios favorables, pero deben verificarse los requisitos legales y documentales.
+4. NO DEDUCIBLE PARA ISR EN EL RÉGIMEN IDENTIFICADO:
+   Existe una razón normativa concreta. Explicarla sin confundirla con el registro administrativo.
+5. REGISTRO ADMINISTRATIVO:
+   Puede conservarse para control del negocio, pero no se identifica un efecto fiscal demostrado.
+6. NO RELACIONADO CON LA ACTIVIDAD:
+   No se identifica relación suficiente con la actividad económica declarada.
+7. REQUIERE REVISIÓN DEL CONTADOR:
+   Hay información contradictoria, uso mixto, restricciones o requisitos especiales.
+8. INFORMACIÓN INSUFICIENTE:
+   El OCR o los datos fiscales no permiten emitir una orientación razonable.
+Nunca mostrar "deducible garantizado".
+FASE 5. ALERTA INTELIGENTE ANTES DE MIS GASTOS
+Crear un componente:
+
+FiscalExpenseReview.
+
+Este componente aparece después del OCR.
+
+Debe tener un diseño compacto y claro, sin saturar la interfaz.
+INFORMACIÓN EXTRAÍDA
+Mostrar:
+- Tipo de documento.
+- Establecimiento.
+- RFC del emisor.
+- Folio.
+- Fecha.
+- Descripción.
+- Productos o servicios.
+- Subtotal.
+- IVA.
+- Otros impuestos.
+- Total.
+- Forma de pago, cuando aparezca.
+- Existencia o ausencia de CFDI.
+Mostrar la imagen original o una vista previa del documento.
+RESULTADO DEL ANÁLISIS
+Presentar:
+
+"Analizamos tu comprobante"
+
+Mostrar por separado:
+
+ISR:
+- Potencialmente deducible.
+- Requiere comprobación.
+- No deducible en el régimen identificado.
+- Sin información suficiente.
+IVA:
+- Potencialmente acreditable.
+- Requiere CFDI.
+- No acreditable según información identificada.
+- Pendiente de revisión.
+Control del negocio:
+- Registrable.
+- Guardar como referencia.
+- No relacionado.
+EXPLICACIÓN
+El sistema debe explicar:
+- Qué detectó.
+- Por qué llegó a esa clasificación.
+- Qué requisito falta.
+- Qué puede hacer el usuario.
+- Qué fundamento legal se utilizó.
+Ejemplo:
+
+"Identificamos un ticket de combustible. Por tu actividad, el gasto podría estar relacionado con tu negocio. Sin embargo, este documento no es suficiente para confirmar una deducción fiscal. Te recomendamos solicitar el CFDI y revisar los requisitos de pago aplicables."
+
+No mostrar mensajes técnicos sin explicación.
+FASE 6. OPCIONES DEL USUARIO
+Después de la alerta mostrar cuatro acciones principales:
+1. REGISTRAR GASTO
+Abrir Mis Gastos con los campos completados:
+- Concepto.
+- Comercio.
+- RFC.
+- Folio.
+- Fecha.
+- Categoría.
+- Forma de pago.
+- Subtotal.
+- IVA.
+- Total.
+- Archivo adjunto.
+Agregar la clasificación preliminar y el motivo del análisis.
+
+El usuario puede editar y confirmar.
+2. SOLICITAR O ADJUNTAR CFDI
+Permitir:
+- Marcar que solicitará factura.
+- Registrar el estado pendiente.
+- Adjuntar posteriormente el XML/PDF.
+- Relacionar el CFDI con el ticket original.
+No inventar ni generar un CFDI.
+3. GUARDAR COMO REFERENCIA
+Conservar el documento original sin incorporarlo al registro ordinario de Mis Gastos.
+
+Clasificarlo como:
+- Documento de referencia.
+- Pendiente de comprobación.
+- Sin efecto fiscal confirmado.
+Permitir recuperarlo posteriormente.
+4. DESCARTAR
+Eliminar el documento temporal si el usuario lo solicita.
+
+Solicitar confirmación y respetar las políticas de conservación aplicables.
+
+No eliminar documentos que ya estén integrados a un periodo cerrado o expediente contable sin el procedimiento autorizado.
+FASE 7. ESTIMADOR DE DEDUCCIÓN Y BENEFICIO FISCAL
+Incorporar un apartado:
+
+"Estimación fiscal del comprobante"
+
+Debe diferenciar claramente:
+
+A. MONTO DEL GASTO:
+Total pagado.
+
+B. MONTO POTENCIALMENTE DEDUCIBLE:
+Importe que podría cumplir los requisitos, sujeto a validación.
+
+C. IVA POTENCIALMENTE ACREDITABLE:
+Importe que podría acreditarse, sujeto a los requisitos de la Ley del IVA.
+
+D. ESTIMACIÓN DE EFECTO EN ISR:
+Solo calcular cuando el régimen y las reglas permitan determinar un escenario razonable.
+
+No confundir monto deducible con ahorro fiscal.
+
+En RESICO persona física, no calcular ahorro de ISR por deducción de gastos.
+
+No calcular un supuesto beneficio fiscal cuando falten datos como tasa aplicable, proporción deducible, tratamiento de inversión o periodo.
+
+Toda estimación debe indicar:
+- Supuestos utilizados.
+- Datos disponibles.
+- Datos faltantes.
+- Fundamento.
+- Fecha de cálculo.
+- Advertencia de que no representa un resultado definitivo.
+FASE 8. CATÁLOGO INTELIGENTE DE GASTOS
+Reutilizar las categorías actuales de Mis Gastos:
+- Transporte y gasolina.
+- Viáticos y alimentos.
+- Papelería y oficina.
+- Servicios y telefonía.
+- Renta y mantenimiento.
+- Otros.
+Agregar clasificación de conceptos:
+- Mercancías.
+- Materia prima.
+- Herramientas.
+- Equipo.
+- Servicios profesionales.
+- Publicidad.
+- Software.
+- Servicios bancarios.
+- Seguros.
+- Nómina.
+- Honorarios.
+- Servicios públicos.
+- Inversiones.
+- Gastos personales.
+- Otros.
+La categoría contable y la clasificación fiscal deben permanecer separadas.
+
+No asumir que todos los gastos de una categoría tienen el mismo tratamiento fiscal.
+FASE 9. DETECCIÓN DE DOCUMENTOS DUPLICADOS
+Antes de guardar:
+
+Comparar:
+- Folio.
+- RFC emisor.
+- Fecha.
+- Total.
+- UUID.
+- Hash del archivo.
+- Establecimiento.
+Si existe un posible duplicado, mostrar alerta.
+
+No bloquear automáticamente, ya que un mismo establecimiento puede emitir varios comprobantes por operaciones distintas.
+
+Permitir:
+- Ver documento relacionado.
+- Confirmar que es otra operación.
+- Cancelar el registro.
+- Relacionar ticket y factura de una misma operación.
+FASE 10. INTEGRACIÓN CON EL CONTADOR
+El contador debe recibir:
+- Documento original.
+- Información extraída por OCR.
+- Resultado del filtro.
+- Motivo de clasificación.
+- Requisitos faltantes.
+- Datos modificados por el usuario.
+- Historial de revisión.
+El contador podrá:
+- Confirmar clasificación.
+- Corregir categoría.
+- Marcar como pendiente.
+- Solicitar CFDI.
+- Agregar observaciones.
+- Relacionar con un registro contable.
+- Rechazar la clasificación propuesta.
+La decisión del contador debe quedar registrada con usuario, fecha y observaciones.
+
+Diferenciar claramente la orientación automática de la revisión profesional.
+FASE 11. HISTORIAL Y REPORTES
+Crear un historial de comprobantes analizados.
+
+Filtros:
+- Fecha.
+- Categoría.
+- Régimen.
+- Tipo de documento.
+- Estado fiscal.
+- Estado de revisión.
+- Establecimiento.
+- RFC.
+- Importe.
+Mostrar totales separados:
+- Gastos registrados.
+- Gastos pendientes de CFDI.
+- Comprobantes de referencia.
+- Gastos con revisión del contador.
+- Potencialmente deducibles.
+- Documentos con información insuficiente.
+No sumar los documentos de referencia como si fueran gastos confirmados.
+FASE 12. BASE NORMATIVA Y CONTROL DE REGLAS
+Cada regla del motor debe incluir:
+- Identificador.
+- Régimen al que aplica.
+- Tipo de contribuyente.
+- Tipo de gasto.
+- Ley.
+- Artículo.
+- Fracción cuando corresponda.
+- Requisito.
+- Excepción.
+- Fuente oficial.
+- URL.
+- Fecha de vigencia.
+- Última revisión.
+- Responsable de validación.
+Fuentes:
+- SAT.
+- Cámara de Diputados.
+- Diario Oficial de la Federación.
+- LISR.
+- LIVA.
+- Código Fiscal de la Federación.
+- Resolución Miscelánea Fiscal vigente.
+No basar reglas fiscales en blogs comerciales.
+
+La base debe permitir actualizar requisitos sin modificar el frontend.
+
+Cuando no exista una regla suficientemente validada, devolver:
+"Pendiente de validación normativa".
+FASE 13. SEGURIDAD Y ARQUITECTURA
+Antes de programar:
+- Auditar Mis Gastos.
+- Auditar OCR.
+- Auditar el perfil fiscal.
+- Auditar la base de reglas.
+- Identificar servicios reutilizables.
+No duplicar:
+- Tablas de gastos.
+- Almacenamiento documental.
+- OCR.
+- Catálogo de regímenes.
+- Relaciones de empresas y despachos.
+Respetar aislamiento por empresa y despacho.
+
+No enviar documentos financieros a servicios externos de IA sin revisar privacidad, autorización y configuración.
+
+Mantener los documentos privados.
+
+Registrar auditoría.
+FASE 14. CRITERIOS DE ACEPTACIÓN
+La función debe demostrar que:
+1. El análisis ocurre antes de Mis Gastos.
+2. El OCR extrae correctamente los datos disponibles.
+3. El motor identifica el régimen aplicable.
+4. Distingue ISR de IVA.
+5. Reconoce que RESICO persona física no permite deducir gastos para reducir el ISR del régimen.
+6. Diferencia tickets de CFDI.
+7. Explica por qué un comprobante necesita factura.
+8. Permite registrar un gasto administrativo.
+9. Permite guardar documentos como referencia.
+10. Evita llenar Mis Gastos con documentos sin utilidad.
+11. Detecta duplicados.
+12. Genera estimaciones únicamente cuando son técnicamente válidas.
+13. Permite revisión del contador.
+14. Conserva el documento original y su historial.
+15. No modifica ni afecta facturación, timbrado, compras o recibos.
+INSTRUCCIÓN FINAL
+No entregar una simple pantalla con etiquetas verdes y rojas.
+
+Implementar un verdadero motor de análisis fiscal contextual, conectado al OCR y al perfil fiscal existente.
+
+La IA debe extraer y explicar; el motor de reglas debe clasificar; el usuario debe decidir; y el contador debe poder validar.
+
+El objetivo es que FacturacionLoop ayude al empresario a registrar información útil, conservar los comprobantes correctos y comprender qué efecto fiscal podría tener cada operación.
+5. Una mejora adicional que considero fundamental
+A futuro, este filtro puede alimentar una función de calidad fiscal de los gastos. Por ejemplo:
+- 18 comprobantes registrados.
+- 7 con CFDI relacionado.
+- 5 pendientes de factura.
+- 3 de uso administrativo.
+- 2 requieren revisión del contador.
+- 1 posiblemente personal.
+De esta manera, el empresario no solo ve cuánto gastó: sabe qué tan completa está su documentación y qué necesita resolver.
+
+Y lo más importante: el filtro no debe castigar al usuario por desconocer las reglas. Debe explicarle qué falta y cómo solucionarlo.
+
+Referencias oficiales para las reglas iniciales:
+- SAT — Artículo 103 LISR
+- SAT — Artículo 105 LISR
+- SAT — Artículo 27 LISR
+- SAT — Artículo 5 LIVA
+- SAT — Deducciones personales
+Mi recomendación es que este filtro se convierta en una etapa obligatoria del flujo de carga, pero que el usuario siempre conserve la decisión de guardar el comprobante, incluso cuando no tenga utilidad fiscal demostrada.
+
+TOTALMENTE DE ACUERDO:NHay una distinción que debemos cuidar: que un gasto sea real y necesario para el negocio no significa automáticamente que sea deducible para ISR o que permita acreditar IVA. Depende del régimen, la actividad, el tipo de comprobante y los requisitos legales. Por ejemplo, RESICO de persona física tiene un tratamiento de ISR distinto al régimen de actividades empresariales y profesionales. POR ESO DEBE TENER EL BOTON OPCIONAL DE KEEP IT O NO, ADEMAS DE PODER LOGRAR FILTRAR TODOS LOS DATOS Y O GASTOS QUE SI LE SIRBVEN AL USARIO (BASADO EN SU REGIMEN EL CUAL LO DECIDE CON LA HERRAMINETA DE AD FISCAL QUE YA SE DISENA Y QUE QUISA ESTA HERRAMIETYA DEBERIA EATR BASADA PARA LA TOMA DE DECIONES
+¡Exactamente! Ahora estamos definiendo una relación muy importante entre dos herramientas de FacturacionLoop:
+1. ADN Fiscal: conoce el perfil del contribuyente y establece qué reglas fiscales deben aplicarse.
+2. Filtro Fiscal Inteligente: utiliza ese perfil para analizar cada ticket, factura o comprobante y ayudar al usuario a decidir qué información conservar y cómo clasificarla.
+Es decir, el filtro no debe trabajar con reglas genéricas. Debe tomar sus decisiones considerando el ADN Fiscal del usuario.
+
+Y me gusta la idea de KEEP IT. No debemos obligar al empresario a registrar todo lo que sube. Él decide qué conservar.
+1. Así quedaría la experiencia definitiva
+KEEP IT · Análisis inteligente
+Ejemplo ilustrativo de un comprobante analizado
+Ticket de compra
+Revisar CFDI
+$1,250.00 MXN
+Papelería y artículos de oficina · 05/12/2026
+Análisis según tu perfil fiscal
+ISR
+Requiere validación
+IVA
+Falta comprobar
+Control del negocio
+Puede ser útil
+¿Por qué te mostramos esto?
+
+Según tu actividad registrada, la compra podría estar relacionada con tu negocio. Sin embargo, necesitamos verificar el CFDI y los requisitos fiscales correspondientes.
+¿Qué deseas hacer con este documento?
+KEEP IT — Conservar
+Recomendado
+Guardar el comprobante y continuar al registro correspondiente. La clasificación fiscal seguirá pendiente si faltan requisitos.
+Guardar como referencia
+Conservar el archivo sin incorporarlo a tus gastos operativos.
+NO KEEP — No conservar
+Descartar el documento temporalmente, sujeto a las políticas de conservación aplicables.
+El usuario siempre conserva el control. La recomendación automática nunca sustituye su decisión.
+2. La conexión entre ambas herramientas
+Esta es la lógica que considero fundamental:
+ADN FISCAL
+
+Régimen, actividades, ingresos y situación fiscal
+PERFIL FISCAL DEL USUARIO
+
+Reglas aplicables, requisitos y restricciones
+OCR + FILTRO FISCAL
+
+Analiza cada comprobante contra ese perfil
+KEEP IT
+
+El usuario decide qué guardar y cómo clasificarlo
+MIS GASTOS + EXPEDIENTE FISCAL
+
+Información organizada, filtrable y disponible para el contador
+Hay una regla adicional: si el ADN Fiscal todavía no está confirmado mediante la Constancia o revisión del contador, el motor debe marcar su análisis como provisional. Nunca debe utilizar un régimen supuesto como si fuera un dato confirmado.
+3. Prompt complementario para tu agente de programación
+Este complemento debe agregarse al prompt anterior del Filtro Fiscal Inteligente.
+ACTUALIZACIÓN DE ARQUITECTURA — KEEP IT + ADN FISCAL
+FacturacionLoop | Motor de decisiones y organización inteligente de comprobantes
+OBJETIVO
+Modificar y ampliar el Filtro Fiscal Inteligente para que sus decisiones estén directamente vinculadas al perfil fiscal del usuario, obtenido mediante ADN Fiscal y contrastado, cuando sea posible, con su Constancia de Situación Fiscal.
+
+La herramienta debe ayudar al empresario a decidir qué comprobantes conservar, cuáles registrar como gastos administrativos, cuáles requieren factura y cuáles no tienen utilidad identificada para sus objetivos.
+
+La acción principal será:
+
+KEEP IT — CONSERVAR
+
+El usuario siempre debe poder decidir si desea conservar un documento.
+
+No convertir la clasificación automática en una obligación ni eliminar documentos silenciosamente.
+1. ADN FISCAL COMO FUENTE DE CONTEXTO
+El Filtro Fiscal Inteligente debe consultar el perfil fiscal existente.
+
+No crear un segundo perfil fiscal ni duplicar la información.
+
+Recuperar:
+- Tipo de contribuyente.
+- Régimen fiscal registrado.
+- Clave oficial del régimen.
+- Estado de validación del régimen.
+- Actividades económicas.
+- Fuentes de ingresos.
+- Condiciones particulares declaradas.
+- Resultado del ADN Fiscal.
+- Constancia de Situación Fiscal disponible.
+- Validaciones y observaciones del contador.
+Establecer prioridad:
+1. Régimen confirmado mediante información fiscal registrada y validada.
+2. Régimen contrastado con Constancia de Situación Fiscal.
+3. Información revisada por el contador.
+4. Resultado preliminar del ADN Fiscal.
+5. Perfil incompleto o desconocido.
+Si existen discrepancias entre las fuentes, no elegir arbitrariamente un régimen.
+
+Mostrar una alerta y solicitar revisión.
+2. MOTOR DE DECISIONES PERSONALIZADO
+Crear o ampliar FiscalExpenseAnalyzer para que no clasifique un documento únicamente por su nombre o categoría.
+
+Debe analizar simultáneamente:
+
+A. Régimen fiscal.
+B. Actividad económica.
+C. Relación del gasto con la actividad.
+D. Tipo de documento.
+E. Requisitos fiscales.
+F. Tratamiento de ISR.
+G. Tratamiento de IVA.
+H. Utilidad administrativa.
+I. Información faltante.
+J. Posibles restricciones.
+
+El mismo comprobante puede tener resultados diferentes para dos contribuyentes con regímenes o actividades distintas.
+
+Ejemplo:
+
+Un comprobante de combustible:
+- Puede tener relación directa con una actividad de transporte.
+- Puede tener relación parcial con un negocio comercial.
+- Puede ser personal para alguien que no utiliza el vehículo en su actividad.
+- Puede necesitar CFDI y cumplir requisitos adicionales.
+- Puede tener utilidad administrativa aunque no produzca una deducción de ISR.
+No asumir que una categoría de gasto equivale a deducibilidad.
+Reglas por impuesto
+Mantener dos evaluaciones independientes:
+
+ISR:
+Determinar si el régimen permite considerar el gasto para efectos de la base gravable y qué requisitos deben cumplirse.
+
+IVA:
+Determinar si existen condiciones para un posible acreditamiento, de acuerdo con la naturaleza de la operación, la actividad y el artículo 5 de la LIVA, entre otras disposiciones aplicables.
+
+Ejemplo obligatorio:
+Para RESICO persona física, no ofrecer una deducción de gastos para disminuir el ISR de ese régimen. Sin embargo, analizar por separado la posible utilidad administrativa y el tratamiento del IVA cuando corresponda.
+
+Nunca utilizar una clasificación de ISR para inferir automáticamente el resultado de IVA.
+3. KEEP IT — CONTROL DEL USUARIO
+Después del OCR y análisis, mostrar las opciones:
+A. KEEP IT — CONSERVAR Y CONTINUAR
+Acción principal.
+
+Guardar el documento y permitir continuar a Mis Gastos cuando corresponda.
+
+Antes de registrar, presentar:
+- Clasificación del comprobante.
+- Datos extraídos.
+- Estado de ISR.
+- Estado de IVA.
+- Requisitos pendientes.
+- Recomendación.
+Abrir el formulario de Mis Gastos con los campos completados.
+
+El usuario podrá editar y confirmar.
+
+Importante:
+Conservar no significa aceptar como deducible.
+B. GUARDAR COMO REFERENCIA
+Guardar el documento original en un espacio de referencias.
+
+No incorporarlo a los totales ordinarios de Mis Gastos.
+
+Clasificarlo como:
+- Referencia.
+- Pendiente de comprobación.
+- Información administrativa.
+- Documento relacionado con una operación.
+Permitir buscarlo y recuperarlo posteriormente.
+C. NO KEEP — DESCARTAR
+Permitir descartar el documento.
+
+Solicitar confirmación.
+
+Si el archivo aún está en estado temporal, eliminarlo según las políticas de almacenamiento.
+
+Si el documento ya pertenece a un expediente, periodo cerrado o proceso contable, aplicar el procedimiento correspondiente sin eliminar evidencia histórica.
+
+El descarte no debe afectar registros fiscales ni contables existentes.
+D. SOLICITAR CFDI
+Cuando el documento sea un ticket sin comprobante fiscal suficiente, ofrecer:
+- Marcar como pendiente de CFDI.
+- Registrar establecimiento.
+- Registrar RFC si fue identificado.
+- Guardar fecha y total.
+- Agregar recordatorio para recuperar la factura.
+- Adjuntar el CFDI posteriormente.
+- Relacionar el CFDI con el ticket original.
+No inventar ni generar facturas.
+4. ORGANIZACIÓN INTELIGENTE DE TODOS LOS COMPROBANTES
+Crear un sistema de clasificación que permita distinguir:
+1. Potencialmente deducible para ISR.
+2. Potencialmente acreditable para IVA.
+3. Requiere CFDI.
+4. Registro administrativo.
+5. Documento de referencia.
+6. No relacionado con actividad.
+7. Requiere revisión del contador.
+8. Información insuficiente.
+9. Descartado.
+Cada dimensión debe conservar su estado independiente.
+
+Un documento puede ser:
+- Administrativo útil.
+- No deducible para ISR en el régimen identificado.
+- Potencialmente acreditable para IVA, pendiente de validación.
+No forzar una única clasificación para todo el documento.
+5. FILTROS PERSONALES EN MIS GASTOS
+Ampliar el buscador y los filtros de Mis Gastos.
+
+Permitir filtrar por:
+- Periodo.
+- Categoría.
+- Establecimiento.
+- RFC.
+- Tipo de documento.
+- Régimen fiscal.
+- Estado de comprobación.
+- Estado ISR.
+- Estado IVA.
+- Estado administrativo.
+- CFDI adjunto.
+- Pendiente de factura.
+- Validado por contador.
+- Guardado como referencia.
+- KEEP IT.
+- Fecha de análisis.
+Agregar vistas rápidas:
+
+Mis gastos registrados
+Comprobantes que el usuario aceptó y confirmó como gastos.
+
+Pendientes de CFDI
+Tickets para los que se necesita recuperar una factura.
+
+Documentación fiscal
+Comprobantes con soporte fiscal y su estado de validación.
+
+Referencias
+Documentos conservados fuera de los gastos ordinarios.
+
+Revisión del contador
+Documentos que necesitan validación profesional.
+
+Los totales de cada vista deben ser independientes y no mezclar referencias, descartados y gastos registrados.
+6. RESUMEN DE UTILIDAD FISCAL
+Crear un resumen que permita conocer la calidad de la documentación.
+
+Ejemplo ilustrativo:
+- 24 comprobantes analizados.
+- 12 gastos registrados.
+- 5 pendientes de CFDI.
+- 3 documentos administrativos.
+- 2 referencias conservadas.
+- 2 pendientes de revisión del contador.
+Mostrar por separado:
+- Monto de gastos registrados.
+- Monto de comprobantes pendientes.
+- Monto de documentos administrativos.
+- Monto de referencias.
+No sumar los documentos de referencia como gastos confirmados.
+
+No sumar automáticamente todos los comprobantes potencialmente deducibles como deducciones efectivas.
+7. REGLAS DE PERSISTENCIA Y TRAZABILIDAD
+Cada análisis debe registrar:
+- Usuario.
+- Empresa.
+- Documento original.
+- Resultado del OCR.
+- Perfil fiscal utilizado.
+- Versión de las reglas fiscales aplicadas.
+- Fecha de análisis.
+- Clasificación ISR.
+- Clasificación IVA.
+- Clasificación administrativa.
+- Explicación.
+- Requisitos pendientes.
+- Acción elegida por el usuario.
+- Fecha de decisión.
+- Modificaciones posteriores.
+- Revisión del contador.
+Si cambia el régimen fiscal del usuario, conservar el análisis histórico con el perfil y reglas originales.
+
+No recalcular silenciosamente documentos de periodos anteriores.
+
+Permitir ejecutar una nueva evaluación con el perfil actualizado y conservar ambos resultados.
+8. CRITERIOS DE ACEPTACIÓN
+1. El motor utiliza el perfil fiscal real del usuario.
+2. Las reglas cambian según régimen y actividad.
+3. ISR e IVA se analizan independientemente.
+4. El usuario puede elegir KEEP IT.
+5. El usuario puede guardar como referencia.
+6. El usuario puede descartar documentos temporales.
+7. El usuario puede solicitar CFDI.
+8. Solo los documentos confirmados como gastos entran en los totales ordinarios de Mis Gastos.
+9. Los filtros permiten recuperar toda la información.
+10. Las referencias y gastos administrativos no se mezclan con deducciones.
+11. Los análisis históricos conservan su perfil y versión normativa.
+12. El contador puede revisar y corregir clasificaciones.
+13. Ningún resultado se presenta como garantía de deducibilidad.
+INSTRUCCIÓN FINAL
+ADN Fiscal es el origen del contexto; FiscalExpenseAnalyzer es el motor de decisión; KEEP IT es la decisión del usuario; Mis Gastos es el destino de los registros confirmados.
+
+Implementar esta relación sobre la arquitectura actual de FacturacionLoop, reutilizando OCR, modelos, almacenamiento, permisos y servicios existentes.
+
+No crear una segunda herramienta de análisis desconectada del ADN Fiscal.
+
+La experiencia debe ayudar a que el empresario conserve información útil y evite llenar su sistema de documentos que no necesita para su gestión.
+4. Una última decisión de diseño que recomiendo
+El botón KEEP IT debe ser el acceso principal, pero la plataforma debe conservar una diferencia entre:
+- Conservar: el documento queda almacenado.
+- Registrar: se convierte en un registro de Mis Gastos.
+- Clasificar fiscalmente: el motor determina su tratamiento preliminar.
+- Validar: el contador confirma o corrige su tratamiento.
+Son cuatro acciones distintas. Esa separación evitará que FacturacionLoop termine confundiendo un ticket almacenado con un gasto deducible.
+
+Con esto conseguimos algo muy potente: el usuario sube un comprobante, FacturacionLoop entiende su contexto fiscal, le explica qué utilidad tiene y él decide qué hacer. Esa es la experiencia que vale la pena construir.
+
+ME NECANTA Y QUISA POR ESO PIENSO QUE SERIA UN PASO GIGANTE SI TENIDO LOS MISMO DATOS QUE EL CONTADOR EL USARIO SEPA LO QUE VA ADQUIERENDO Y O EN OPTRAS PALABRAS UNA REFERENCIA DE LO QUE SU CONTADOR HARIA Y O UN TIPO CONTADOR PEROSNA;L QUE FUNJA QUISA COMO REFRENCIA PERO DE CONFIANZA AL GRADOI QUE PRACTRIMANETE  USE LAS MISMA HERRAMIENTAS DEL PANEL DEL CONTADRO QUE ES DE DONDE SE ALIMENTA Y O SE ENVIAN LOS DATOS FISCALES DEL USDARIO Y DESDE DONDE EL CONTADOR EJECUTA LAS OPERQACIONES UNA SEGUNDA OPINON O ALGO ASI
+Ahora entiendo mucho mejor la visión. Y sí: considero que esto podría ser uno de los diferenciadores más importantes de FacturacionLoop.
+
+Lo que estás imaginando no es simplemente un asistente que responde preguntas sobre el SAT. Es algo más ambicioso:
+
+Que el empresario tenga una especie de contador personal digital, alimentado por la misma información, catálogos, reglas y motores fiscales que utiliza su despacho contable.
+
+La imagen que compartes muestra precisamente el entorno operativo del contador: facturación CFDI 4.0, clientes, productos, certificados, operaciones y configuración empresarial. Mi propuesta es aprovechar esa infraestructura para acercar una parte de ese conocimiento al empresario, sin convertirlo en contador ni darle acceso indiscriminado a operaciones profesionales.
+
+Yo lo llamaría Mi Asistente Contable o Mi Contador IA.
+
+La idea central sería:
+- El contador ejecuta las operaciones profesionales desde su escritorio.
+- El empresario entiende qué está pasando desde su propio panel.
+- Ambos consultan la misma información empresarial y fiscal autorizada.
+- La IA explica, anticipa, simula y orienta utilizando los mismos motores de la plataforma.
+- El contador conserva el control de las operaciones que requieren autorización o intervención profesional.
+No queremos dos sistemas contables diferentes. Queremos dos experiencias distintas sobre una misma infraestructura.
+1. Cómo imagino la experiencia para el empresario
+MI CONTADOR IA
+
+Tu asesor fiscal y empresarial de referencia
+Conectado a FacturacionLoop
+Hola, Cecilia. ¿Qué necesitas revisar?
+Puedo ayudarte a entender tu situación fiscal, revisar tus comprobantes y preparar operaciones antes de enviarlas a tu contador.
+Herramientas a tu alcance
+Facturación
+
+Entiende y prepara tus CFDI.
+Gastos e impuestos
+
+Analiza comprobantes y requisitos.
+Simulador fiscal
+
+Explora escenarios y estimaciones.
+Mi régimen
+
+Conoce tus obligaciones y fechas.
+Mis obligaciones
+
+Consulta pendientes y cumplimiento.
+Consulta al contador
+
+Comparte análisis y solicita revisión.
+Ejemplos de preguntas
+- ¿Cuánto he facturado este mes?
+- ¿Qué gastos tengo pendientes de factura?
+- ¿Qué debo revisar antes de emitir una factura?
+- ¿Qué obligaciones corresponden a mi régimen?
+- ¿Qué pasaría si realizo esta compra?
+- ¿Qué documentos debería enviarle a mi contador?
+2. La característica que lo haría realmente diferente
+Que pueda consultar las mismas herramientas que utiliza el contador, pero adaptadas a los permisos y necesidades del empresario.
+
+Por ejemplo:
+Herramienta del despacho	Experiencia del empresario
+Nueva factura	Preparar y revisar una factura
+CFDI emitidos	Consultar facturación e importes
+Clientes y receptores	Consultar y preparar destinatarios
+Catálogo de productos	Consultar conceptos y precios
+Certificados CSD	Conocer vigencia y alertas
+Configuración fiscal	Entender sus datos y régimen
+Operaciones contables	Consultar resultados y solicitar revisión
+Esto tiene una ventaja técnica enorme: los cálculos, catálogos y validaciones no se vuelven a programar. Se reutilizan los servicios que ya utiliza el despacho.
+
+Pero hay una diferencia importante: el empresario puede preparar y simular una operación; emitir, cancelar, modificar información fiscal sensible o realizar una presentación oficial debe respetar los permisos, autorizaciones y flujos correspondientes.
+3. Prompt maestro para desarrollar Mi Contador IA
+Este prompt lo plantearía como una ampliación de FacturacionLoop, no como una aplicación independiente.
+FACTURACIONLOOP — MI CONTADOR IA
+Asistente contable personal conectado al escritorio del despacho
+VISIÓN DEL PRODUCTO
+Desarrollar un módulo denominado MI CONTADOR IA, integrado en el panel del empresario de FacturacionLoop.
+
+Su objetivo es ofrecer al empresario una experiencia de orientación, consulta, preparación y simulación contable-fiscal basada en la misma infraestructura que utiliza el contador desde su escritorio profesional.
+
+No debe ser un chatbot genérico que solamente responda preguntas sobre el SAT.
+
+Debe ser un asistente contextual capaz de consultar información real y autorizada de la empresa, utilizar los servicios fiscales existentes, explicar resultados y ayudar a preparar operaciones.
+
+PRINCIPIO CENTRAL:
+
+EL CONTADOR Y EL EMPRESARIO UTILIZAN LA MISMA INFRAESTRUCTURA, PERO CON DIFERENTES INTERFACES, PERMISOS Y RESPONSABILIDADES.
+
+El contador conserva las herramientas profesionales y el control de las operaciones autorizadas.
+
+El empresario obtiene una versión comprensible, guiada y personalizada de esas herramientas.
+FASE 1. AUDITORÍA DEL SISTEMA EXISTENTE
+Antes de programar, inspeccionar el panel del contador y documentar su arquitectura.
+
+Identificar y reutilizar:
+- Motor de facturación CFDI 4.0.
+- Servicios de emisión y timbrado.
+- Catálogo de clientes y receptores.
+- Catálogo de productos y conceptos.
+- Catálogos SAT.
+- Configuración fiscal empresarial.
+- Modelos de emisores y receptores.
+- Certificados de sello digital.
+- Validaciones de RFC.
+- Régimen fiscal.
+- Uso de CFDI.
+- Métodos y formas de pago.
+- Impuestos y cálculos.
+- Historial de operaciones.
+- Información de ingresos y gastos.
+- Documentos OCR.
+- Reglas fiscales.
+- Servicios de consulta y reportes.
+Determinar qué servicios están disponibles mediante API y cuáles están vinculados directamente a Filament o al backend.
+
+No duplicar cálculos ni mantener dos versiones de la lógica fiscal.
+
+Si un servicio solamente está disponible en el panel del contador, evaluar la posibilidad de convertirlo en un servicio compartido de backend.
+
+No reconstruir el sistema de facturación existente.
+
+No modificar el proceso de timbrado que actualmente funciona.
+FASE 2. ARQUITECTURA COMPARTIDA
+Implementar una arquitectura con tres capas:
+A. INFRAESTRUCTURA FISCAL COMPARTIDA
+Contiene los servicios y motores utilizados por ambos paneles:
+- CFDIService.
+- FiscalCatalogService.
+- TaxCalculationService.
+- FiscalValidationService.
+- ExpenseAnalysisService.
+- DocumentIntelligenceService.
+- FiscalRulesEngine.
+- CompanyFiscalProfileService.
+- ReportingService.
+Los nombres anteriores son conceptuales. Reutilizar los servicios existentes cuando tengan funciones equivalentes.
+B. PANEL DEL CONTADOR
+Mantener el entorno profesional actual.
+
+El contador puede:
+- Ejecutar operaciones autorizadas.
+- Revisar documentos.
+- Emitir y timbrar CFDI.
+- Administrar certificados.
+- Gestionar clientes.
+- Revisar información.
+- Validar resultados.
+- Aprobar o rechazar solicitudes.
+- Consultar reportes.
+C. PANEL DEL EMPRESARIO
+Agregar MI CONTADOR IA como interfaz simplificada.
+
+Debe permitir:
+- Consultar.
+- Comprender.
+- Preparar.
+- Simular.
+- Analizar.
+- Organizar.
+- Solicitar revisión.
+- Dar seguimiento a operaciones.
+El empresario no debe necesitar conocer la terminología técnica del SAT para utilizar estas herramientas.
+FASE 3. CONTEXTO PERSONALIZADO DEL ASISTENTE
+Antes de responder, MI CONTADOR IA debe consultar el contexto autorizado de la empresa.
+
+Información disponible:
+- Perfil empresarial.
+- RFC.
+- Tipo de contribuyente.
+- Régimen fiscal.
+- Actividades económicas.
+- Constancia de Situación Fiscal.
+- Estado de validación del perfil.
+- Información de ingresos.
+- CFDI emitidos.
+- Gastos registrados.
+- Compras.
+- Recibos.
+- Documentos OCR.
+- CFDI relacionados.
+- Obligaciones identificadas.
+- Periodos fiscales.
+- Comunicaciones del contador.
+- Solicitudes pendientes.
+- Historial de consultas relevantes.
+Utilizar el ADN Fiscal como fuente principal de contexto.
+
+Si el régimen es preliminar, indicarlo.
+
+Si existe discrepancia entre el perfil y la documentación fiscal, no inventar una respuesta: solicitar revisión.
+
+El asistente no debe solicitar repetidamente información que ya existe en el expediente.
+
+Respetar permisos y aislamiento entre empresas y despachos.
+FASE 4. HERRAMIENTAS DEL CONTADOR PERSONAL
+Desarrollar las siguientes capacidades.
+4.1. FACTURACIÓN GUIADA
+Conectar con el motor real de facturación CFDI 4.0.
+
+El usuario puede preguntar:
+- ¿Cómo hago una factura?
+- ¿Qué datos necesito?
+- ¿Qué uso de CFDI corresponde?
+- ¿Qué régimen fiscal tiene mi cliente?
+- ¿Qué significa este error?
+- ¿Qué debo corregir?
+Permitir preparar un borrador utilizando los servicios reales de validación.
+
+El asistente debe explicar:
+- Receptor.
+- RFC.
+- Régimen fiscal.
+- Código postal.
+- Uso de CFDI.
+- Conceptos.
+- Claves de productos y servicios.
+- Unidad.
+- Impuestos.
+- Forma de pago.
+- Método de pago.
+Mostrar advertencias antes de continuar.
+
+El usuario debe confirmar los datos.
+
+La emisión y timbrado deben seguir el flujo autorizado de FacturacionLoop.
+
+No permitir que la IA emita o cancele documentos mediante decisiones autónomas.
+4.2. CONSULTA DE FACTURACIÓN
+Consultar datos reales del panel:
+- Facturas emitidas.
+- Facturas pendientes.
+- Borradores.
+- Cancelaciones.
+- Ingresos facturados.
+- Periodos.
+- Clientes.
+- Importes.
+Ejemplo:
+
+"Este mes has emitido 18 CFDI por un total de $42,500 MXN."
+
+La información debe provenir de la base de datos y respetar el periodo seleccionado.
+
+No inventar cifras.
+4.3. GASTOS Y ANÁLISIS FISCAL
+Integrar el Filtro Fiscal Inteligente y KEEP IT.
+
+El asistente debe poder explicar:
+- Qué comprobantes fueron registrados.
+- Cuáles necesitan CFDI.
+- Cuáles son referencias administrativas.
+- Cuáles requieren revisión.
+- Qué tratamiento preliminar tienen para ISR.
+- Qué tratamiento preliminar tienen para IVA.
+Consultar siempre el régimen y la actividad del usuario.
+
+No confundir gasto registrado, deducción autorizada y acreditamiento de IVA.
+4.4. SIMULADOR FISCAL
+Crear una herramienta de simulación que permita al empresario explorar escenarios.
+
+Ejemplos:
+- ¿Qué sucede si vendo $20,000 adicionales?
+- ¿Cuánto representa una factura de determinado importe?
+- ¿Qué efecto podría tener esta operación?
+- ¿Cómo se comportaría un escenario con y sin determinado gasto?
+- ¿Qué información falta para calcular mi situación?
+Utilizar los motores fiscales existentes y reglas vigentes.
+
+Mostrar:
+- Datos utilizados.
+- Supuestos.
+- Periodo.
+- Resultado estimado.
+- Fundamento.
+- Información faltante.
+Separar siempre simulación de determinación fiscal definitiva.
+
+No generar cifras cuando falten datos esenciales.
+4.5. CERTIFICADOS Y CONFIGURACIÓN
+Conectar con la información existente del CSD.
+
+El empresario puede consultar:
+- Si existe certificado activo.
+- Fecha de vencimiento.
+- Días restantes.
+- Estado de configuración.
+- Alertas.
+No mostrar contraseñas ni claves privadas.
+
+No permitir modificar certificados o credenciales sensibles sin autorización.
+4.6. OBLIGACIONES FISCALES
+Crear una sección que explique las obligaciones que correspondan al perfil fiscal confirmado.
+
+Mostrar:
+- Obligación.
+- Periodicidad.
+- Periodo correspondiente.
+- Fecha límite, cuando esté validada.
+- Estado.
+- Fuente oficial.
+- Requisitos.
+- Documentos necesarios.
+No generar obligaciones únicamente por inferencia del asistente.
+
+Mantener las reglas actualizadas y registrar su vigencia.
+
+Distinguir:
+- Obligaciones identificadas.
+- Obligaciones confirmadas por el contador.
+- Obligaciones pendientes de validación.
+FASE 5. ASISTENTE CON CONOCIMIENTO DEL SAT
+Crear un asistente especializado que utilice una base normativa administrada.
+
+Fuentes prioritarias:
+- SAT.
+- Cámara de Diputados.
+- Diario Oficial de la Federación.
+- Código Fiscal de la Federación.
+- Ley del Impuesto sobre la Renta.
+- Ley del Impuesto al Valor Agregado.
+- Resolución Miscelánea Fiscal vigente.
+- Catálogos oficiales del SAT.
+Cada respuesta fiscal relevante debe poder mostrar:
+- Ley.
+- Artículo.
+- Fracción cuando corresponda.
+- Explicación sencilla.
+- Fuente oficial.
+- Vigencia de la disposición.
+No utilizar respuestas genéricas cuando existe información real del usuario.
+
+No presentar una interpretación de IA como criterio oficial del SAT.
+
+Cuando existan dudas, excepciones o información insuficiente, indicar que requiere revisión profesional.
+FASE 6. SEGUNDA OPINIÓN Y VALIDACIÓN DEL CONTADOR
+Esta es una de las funciones principales del producto.
+
+El asistente puede proporcionar una orientación preliminar utilizando los mismos datos y reglas de FacturacionLoop.
+
+Cuando la operación sea compleja o exista incertidumbre, ofrecer:
+
+"Solicitar segunda opinión a mi contador".
+
+Crear un flujo de revisión:
+1. El usuario realiza una consulta.
+2. MI CONTADOR IA consulta la información autorizada.
+3. Genera una explicación y un análisis preliminar.
+4. El usuario puede compartirlo con su despacho.
+5. El contador recibe la consulta y los documentos relacionados.
+6. El contador responde o corrige la interpretación.
+7. La respuesta queda registrada en el expediente.
+Diferenciar visualmente:
+- Orientación automática de IA.
+- Resultado calculado por el sistema.
+- Revisión profesional del contador.
+- Operación ejecutada y confirmada.
+Nunca atribuir al contador una respuesta que realmente generó la IA.
+
+No utilizar la expresión "segunda opinión profesional" como si la IA fuera un contador humano. Es una segunda referencia automatizada que puede escalarse al profesional.
+FASE 7. EXPERIENCIA DE USUARIO
+Crear una interfaz elegante y compacta, coherente con el diseño actual de FacturacionLoop.
+
+Nombre visible:
+
+MI CONTADOR IA
+
+Subtítulo:
+
+"Tu referencia contable y fiscal, conectada a tu empresa."
+
+La interfaz debe incluir:
+1. Área de conversación.
+2. Accesos a herramientas.
+3. Resumen del perfil fiscal.
+4. Consultas recientes.
+5. Operaciones pendientes.
+6. Acceso a segunda opinión.
+7. Fuentes y fundamentos.
+No llenar la pantalla de tarjetas.
+
+Utilizar listas, tablas compactas y paneles expandibles.
+
+Diseño adaptable a escritorio y móvil.
+
+El usuario debe poder escribir preguntas libremente y recibir explicaciones sencillas.
+
+Cuando sea posible, permitir que una respuesta incluya una acción directa:
+- Ver factura.
+- Revisar comprobante.
+- Abrir gasto.
+- Preparar borrador.
+- Consultar obligación.
+- Enviar al contador.
+Cada acción debe respetar los permisos de usuario.
+FASE 8. MODELO DE PERMISOS
+Definir una matriz de capacidades.
+
+EMPRESARIO:
+- Consultar su información.
+- Preparar borradores.
+- Consultar facturas.
+- Analizar gastos.
+- Consultar resultados.
+- Simular escenarios.
+- Enviar solicitudes.
+- Autorizar operaciones que su rol permita.
+CONTADOR:
+- Revisar información de empresas asignadas.
+- Validar datos fiscales.
+- Aprobar o corregir clasificaciones.
+- Ejecutar operaciones profesionales.
+- Emitir y cancelar CFDI conforme a permisos.
+- Administrar expedientes.
+MI CONTADOR IA:
+- Consultar datos autorizados.
+- Ejecutar cálculos permitidos.
+- Explicar resultados.
+- Preparar propuestas.
+- Generar simulaciones.
+- Recomendar acciones.
+- Crear solicitudes de revisión.
+No otorgar a la IA privilegios equivalentes a los de un contador administrador.
+
+Implementar permisos en backend, no solamente ocultando botones en frontend.
+FASE 9. APRENDIZAJE Y PERSONALIZACIÓN
+El asistente debe aprender del contexto operativo del usuario sin inventar información.
+
+Ejemplos:
+- Recordar qué operaciones ha consultado.
+- Mantener contexto de la empresa.
+- Reconocer dudas frecuentes.
+- Explicar términos que el usuario no comprende.
+- Mostrar información relacionada con su régimen.
+- Recomendar contenido de capacitación pertinente.
+Las correcciones realizadas por el contador pueden mejorar la base de conocimiento y los criterios de orientación, pero deben pasar por validación antes de convertirse en reglas fiscales generales.
+
+No utilizar una corrección particular como regla universal.
+FASE 10. IMPLEMENTACIÓN TÉCNICA
+Auditar el backend Laravel y frontend actual.
+
+Mantener:
+- Modelos existentes.
+- Relaciones actuales.
+- Servicios de facturación.
+- Servicios PAC.
+- Integración CFDI 4.0.
+- Base de datos.
+- Permisos.
+- Almacenamiento.
+- Auditoría.
+Implementar endpoints de consulta y acciones permitidas para el panel del empresario.
+
+Evitar consultas innecesarias y operaciones pesadas por cada mensaje.
+
+Utilizar servicios existentes y consultas optimizadas.
+
+Toda acción sensible debe registrar:
+- Usuario.
+- Empresa.
+- Fecha.
+- Operación.
+- Datos utilizados.
+- Resultado.
+- Autorización.
+Implementar protección contra acceso cruzado entre empresas y despachos.
+FASE 11. IMPLEMENTACIÓN POR ETAPAS
+ETAPA 1:
+Perfil fiscal contextual y asistente de consultas con información real de la empresa.
+
+ETAPA 2:
+Consultas de facturación, CFDI, clientes, productos y certificados.
+
+ETAPA 3:
+Integración del Filtro Fiscal Inteligente, OCR y KEEP IT.
+
+ETAPA 4:
+Simulador fiscal y obligaciones.
+
+ETAPA 5:
+Preparación guiada de operaciones.
+
+ETAPA 6:
+Segunda opinión y comunicación con el contador.
+
+No intentar desarrollar todas las herramientas simultáneamente.
+
+Cada etapa debe probarse sin afectar las operaciones existentes.
+CRITERIO FINAL DE ÉXITO
+Un empresario sin conocimientos fiscales debe poder entrar a FacturacionLoop y preguntar:
+
+"¿Cómo va mi negocio fiscalmente?"
+
+Y recibir una respuesta basada en sus datos reales.
+
+Debe poder comprender:
+- Qué ha facturado.
+- Qué gastos ha registrado.
+- Qué documentos le faltan.
+- Qué necesita revisar.
+- Qué obligaciones debe atender.
+- Qué puede preparar.
+- Qué debe consultar con su contador.
+El sistema debe funcionar como una referencia contable personal confiable, transparente y conectada al trabajo real del despacho.
+
+MI CONTADOR IA no reemplaza al contador.
+
+Hace que el empresario llegue mejor informado, tome mejores decisiones y aproveche mucho mejor los servicios profesionales de su despacho.
+4. Mi recomendación estratégica: no empezar por el chatbot
+Yo desarrollaría primero la conexión de datos y herramientas. Si comenzamos por la conversación sin tener acceso a los servicios reales, terminaremos con un chatbot que habla bonito, pero no sabe realmente cómo va la empresa.
+
+El orden que recomiendo:
+1. Conectar los datos del contador
+   
+   Consultas reales, permisos, régimen, facturas, clientes, productos y certificados.
+   Primera prioridad
+2. Construir el contexto fiscal
+   
+   ADN Fiscal, perfil confirmado, obligaciones y reglas.
+3. Activar MI CONTADOR IA
+   
+   Que responda preguntas con información real.
+4. Conectar herramientas de acción
+   
+   Preparar facturas, revisar gastos y simular operaciones.
+5. Habilitar segunda opinión
+   
+   Compartir análisis y recibir la validación del despacho.
+Mi visión final es esta: el despacho contable seguirá siendo el centro profesional de la operación, pero FacturacionLoop permitirá que el empresario deje de depender de preguntar absolutamente todo para entender su propio negocio.
+
+El contador realiza el trabajo profesional. Mi Contador IA ayuda al empresario a comprenderlo, anticiparlo y participar en él.

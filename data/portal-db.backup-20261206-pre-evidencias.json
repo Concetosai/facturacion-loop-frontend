@@ -1,0 +1,1332 @@
+{
+  "state": {
+    "user": {
+      "id": "usr_juan_perez",
+      "name": "Juan Pérez Morales",
+      "email": "juan.perez@grupoinnovacion.mx",
+      "phone": "+52 442 518 9034",
+      "roleTitle": "Director General · Empresario",
+      "initials": "JP"
+    },
+    "company": {
+      "id": "comp_grupo_innovacion",
+      "firmId": "firm_ramirez_asoc",
+      "razonSocial": "Grupo Innovación Empresarial S.A. de C.V.",
+      "nombreComercial": "Grupo Innovación S.A. de C.V.",
+      "rfc": "GIE190814KL2",
+      "regimenFiscal": "601 - General de Ley Personas Morales",
+      "codigoPostal": "76000",
+      "domicilioFiscal": "Av. Constituyentes Pte. 214, Col. El Jacal, Santiago de Querétaro, Qro.",
+      "contactoEmail": "facturacion@grupoinnovacion.mx",
+      "contactoTelefono": "+52 442 215 7740"
+    },
+    "firm": {
+      "firmId": "firm_ramirez_asoc",
+      "firmName": "Despacho Contable Ramírez & Asociados S.C.",
+      "accountantName": "C.P. Sofía Mendoza Ríos",
+      "accountantRole": "Contadora Fiscal Asignada",
+      "accountantEmail": "sofia.mendoza@ramirezcontadores.mx",
+      "invitationCode": "FL-DESP-4829",
+      "linkedAt": "2026-03-14",
+      "status": "Vinculado"
+    },
+    "invoices": [
+      {
+        "id": "inv_142",
+        "companyId": "comp_grupo_innovacion",
+        "direction": "Emitida",
+        "folio": "142",
+        "serie": "A",
+        "uuid": "8B4F2A10-91CE-4D3B-9E21-7A6F40912B11",
+        "fechaEmision": "2026-11-30T18:20:00",
+        "rfcContraparte": "COM980412KT8",
+        "nombreContraparte": "Comercializadora del Valle S.A. de C.V.",
+        "concepto": "Servicios de consultoría operativa y desarrollo de plataforma — Noviembre",
+        "subtotal": 82500,
+        "iva": 13200,
+        "total": 95700,
+        "metodoPago": "PUE",
+        "formaPago": "03 - Transferencia electrónica",
+        "estadoTimbrado": "Vigente",
+        "historial": [
+          {
+            "date": "2026-11-30 18:20",
+            "label": "CFDI registrado en portal",
+            "actor": "Juan Pérez"
+          },
+          {
+            "date": "2026-11-30 18:45",
+            "label": "XML y PDF verificados por despacho",
+            "actor": "C.P. Sofía Mendoza"
+          }
+        ]
+      },
+      {
+        "id": "inv_141",
+        "companyId": "comp_grupo_innovacion",
+        "direction": "Emitida",
+        "folio": "141",
+        "serie": "A",
+        "uuid": "3C71E920-12AB-4F18-88A3-41D9021C5E80",
+        "fechaEmision": "2026-11-24T11:15:00",
+        "rfcContraparte": "LOG050918PL2",
+        "nombreContraparte": "Logística Integral Bajío S.A.P.I.",
+        "concepto": "Implementación de módulos de inventario y control de entregas",
+        "subtotal": 112000,
+        "iva": 17920,
+        "total": 129920,
+        "metodoPago": "PPD",
+        "formaPago": "99 - Por definir",
+        "estadoTimbrado": "Vigente",
+        "historial": [
+          {
+            "date": "2026-11-24 11:15",
+            "label": "CFDI emitido registrado",
+            "actor": "Juan Pérez"
+          },
+          {
+            "date": "2026-11-25 09:30",
+            "label": "Pendiente complemento de pago",
+            "actor": "C.P. Sofía Mendoza"
+          }
+        ]
+      },
+      {
+        "id": "inv_140",
+        "companyId": "comp_grupo_innovacion",
+        "direction": "Emitida",
+        "folio": "140",
+        "serie": "A",
+        "uuid": "9D2041BF-45CC-49E1-B014-62F1908A4C22",
+        "fechaEmision": "2026-11-12T16:40:00",
+        "rfcContraparte": "IND120308M91",
+        "nombreContraparte": "Industrias Técnicas del Centro S.A.",
+        "concepto": "Soporte técnico mensual y mantenimiento preventivo",
+        "subtotal": 51000,
+        "iva": 8160,
+        "total": 59160,
+        "metodoPago": "PUE",
+        "formaPago": "03 - Transferencia electrónica",
+        "estadoTimbrado": "Vigente",
+        "historial": [
+          {
+            "date": "2026-11-12 16:40",
+            "label": "CFDI registrado en portal",
+            "actor": "Juan Pérez"
+          },
+          {
+            "date": "2026-11-13 10:12",
+            "label": "Validado para cierre mensual",
+            "actor": "C.P. Sofía Mendoza"
+          }
+        ]
+      },
+      {
+        "id": "inv_139",
+        "companyId": "comp_grupo_innovacion",
+        "direction": "Emitida",
+        "folio": "139",
+        "serie": "A",
+        "uuid": "1A88D310-77EE-4210-A102-883B1920F411",
+        "fechaEmision": "2026-10-28T13:05:00",
+        "rfcContraparte": "COM980412KT8",
+        "nombreContraparte": "Comercializadora del Valle S.A. de C.V.",
+        "concepto": "Licenciamiento anual módulo administrativo",
+        "subtotal": 42000,
+        "iva": 6720,
+        "total": 48720,
+        "metodoPago": "PUE",
+        "formaPago": "03 - Transferencia electrónica",
+        "estadoTimbrado": "Cancelado",
+        "fechaCancelacion": "2026-10-29T10:15:00",
+        "motivoCancelacion": "02 - Comprobante emitido con errores sin relación",
+        "historial": [
+          {
+            "date": "2026-10-28 13:05",
+            "label": "CFDI registrado",
+            "actor": "Juan Pérez"
+          },
+          {
+            "date": "2026-10-29 10:15",
+            "label": "Cancelado y sustituido por folio 140",
+            "actor": "C.P. Sofía Mendoza"
+          }
+        ]
+      },
+      {
+        "id": "inv_rec_889",
+        "companyId": "comp_grupo_innovacion",
+        "direction": "Recibida",
+        "folio": "F-8891",
+        "serie": "OD",
+        "uuid": "5E19C402-66DA-48D9-90F2-33E81209D174",
+        "fechaEmision": "2026-11-29T20:15:00",
+        "rfcContraparte": "ODM950324V2A",
+        "nombreContraparte": "Office Depot de México S.A. de C.V.",
+        "concepto": "Equipo de cómputo periférico y suministros de oficina",
+        "subtotal": 16250,
+        "iva": 2600,
+        "total": 18850,
+        "metodoPago": "PUE",
+        "formaPago": "04 - Tarjeta de crédito",
+        "estadoTimbrado": "Vigente",
+        "historial": [
+          {
+            "date": "2026-11-29 20:15",
+            "label": "CFDI de proveedor subido al portal",
+            "actor": "Juan Pérez"
+          },
+          {
+            "date": "2026-11-30 09:40",
+            "label": "Deducibilidad revisada por despacho",
+            "actor": "C.P. Sofía Mendoza"
+          }
+        ]
+      },
+      {
+        "id": "inv_rec_874",
+        "companyId": "comp_grupo_innovacion",
+        "direction": "Recibida",
+        "folio": "N-4410",
+        "serie": "N",
+        "uuid": "7F33A109-20FE-4B21-8C12-90D4123E88A5",
+        "fechaEmision": "2026-11-18T14:30:00",
+        "rfcContraparte": "NUB180711QR5",
+        "nombreContraparte": "Nube Empresarial Cloud México S. de R.L.",
+        "concepto": "Infraestructura de servidores y respaldo documental",
+        "subtotal": 24500,
+        "iva": 3920,
+        "total": 28420,
+        "metodoPago": "PUE",
+        "formaPago": "03 - Transferencia electrónica",
+        "estadoTimbrado": "Vigente",
+        "historial": [
+          {
+            "date": "2026-11-18 14:30",
+            "label": "XML recibido adjunto a compra",
+            "actor": "Juan Pérez"
+          }
+        ]
+      }
+    ],
+    "purchases": [
+      {
+        "id": "pur_b3278989-d4d2-4a2b-bf63-10854ab95933",
+        "companyId": "comp_grupo_innovacion",
+        "proveedor": "Compras Verif B6 SA",
+        "rfcProveedor": "CVB261201QQ1",
+        "concepto": "Verificación B6",
+        "categoria": "Operación general",
+        "fecha": "2026-11-17",
+        "metodoPago": "Transferencia",
+        "subtotal": 6598.55,
+        "iva": 1055.77,
+        "total": 7654.32,
+        "estadoComprobante": "Sin comprobante"
+      },
+      {
+        "id": "pur_7126e789-e76e-4024-87d9-00d8798806c7",
+        "companyId": "comp_grupo_innovacion",
+        "proveedor": "Ticket Duplicado SA",
+        "rfcProveedor": "TDU260115XY9",
+        "concepto": "Ticket duplicado (como compra)",
+        "categoria": "Otros",
+        "fecha": "2026-11-25",
+        "metodoPago": "Efectivo",
+        "subtotal": 862.06,
+        "iva": 137.93,
+        "total": 999.99,
+        "estadoComprobante": "Sin comprobante"
+      },
+      {
+        "id": "pur_a2bf7722-07bd-43c2-857f-f3fd5d5ee9c5",
+        "companyId": "comp_grupo_innovacion",
+        "proveedor": "Suministros Demo SA",
+        "rfcProveedor": "SDE260210CD2",
+        "concepto": "Compra ficticia equipo",
+        "categoria": "Equipamiento y oficina",
+        "fecha": "2026-11-21",
+        "metodoPago": "Transferencia SPEI",
+        "subtotal": 46828.45,
+        "iva": 7492.55,
+        "total": 54321,
+        "estadoComprobante": "Sin comprobante"
+      },
+      {
+        "id": "pur_01",
+        "companyId": "comp_grupo_innovacion",
+        "proveedor": "Office Depot de México S.A. de C.V.",
+        "rfcProveedor": "ODM950324V2A",
+        "concepto": "Monitores ergonómicos y suministros de papelería",
+        "categoria": "Equipamiento y oficina",
+        "fecha": "2026-11-29",
+        "metodoPago": "Tarjeta empresarial",
+        "subtotal": 16250,
+        "iva": 2600,
+        "total": 18850,
+        "estadoComprobante": "Factura adjunta",
+        "documentoId": "doc_03",
+        "archivoNombre": "Factura_OfficeDepot_8891.pdf"
+      },
+      {
+        "id": "pur_02",
+        "companyId": "comp_grupo_innovacion",
+        "proveedor": "Nube Empresarial Cloud México S. de R.L.",
+        "rfcProveedor": "NUB180711QR5",
+        "concepto": "Servidores cloud y respaldo automatizado noviembre",
+        "categoria": "Tecnología y software",
+        "fecha": "2026-11-18",
+        "metodoPago": "Transferencia SPEI",
+        "subtotal": 24500,
+        "iva": 3920,
+        "total": 28420,
+        "estadoComprobante": "Factura adjunta",
+        "archivoNombre": "Factura_NubeCloud_4410.xml"
+      },
+      {
+        "id": "pur_03",
+        "companyId": "comp_grupo_innovacion",
+        "proveedor": "Distribuidora Eléctrica del Bajío",
+        "rfcProveedor": "DEB100219GH3",
+        "concepto": "Reguladores de voltaje y cableado estructurado",
+        "categoria": "Mantenimiento e infraestructura",
+        "fecha": "2026-11-11",
+        "metodoPago": "Transferencia SPEI",
+        "subtotal": 19400,
+        "iva": 3104,
+        "total": 22504,
+        "estadoComprobante": "Solo ticket",
+        "archivoNombre": "Ticket_DistribuidoraElectrica.jpg"
+      }
+    ],
+    "receipts": [
+      {
+        "id": "rec_05b79f4d-a4b6-4839-b59f-b253a973c296",
+        "companyId": "comp_grupo_innovacion",
+        "cliente": "Cliente Verif B6 SA",
+        "clientId": "cli_verif_b6",
+        "tipoRecibo": "Recibo de pago",
+        "concepto": "Verificación B6",
+        "fechaPago": "2026-11-23",
+        "cuentaBancaria": "BBVA ****1234",
+        "referencia": "SPEI-VERIF-B6",
+        "monto": 2222.22,
+        "estadoRevision": "Pendiente de revisión",
+        "linkedEntityType": "factura",
+        "linkedEntityId": "inv_142",
+        "linkedEntityLabel": "FAC-2026-142 · Comercializadora del Valle"
+      },
+      {
+        "id": "rec_5b57eac5-a63c-4a2d-954a-f8d9d473f1f3",
+        "companyId": "comp_grupo_innovacion",
+        "cliente": "Comercializadora del Valle S.A. de C.V.",
+        "clientId": "cli_928f29c3-df81-408a-94bc-7d22ec926b5f",
+        "tipoRecibo": "Recibo de pago",
+        "concepto": "Cobro ficticio prueba B5",
+        "fechaPago": "2026-11-22",
+        "cuentaBancaria": "BBVA Empresarial ··4821",
+        "referencia": "SPEI-TEST-B5",
+        "monto": 11111.11,
+        "estadoRevision": "Pendiente de revisión",
+        "linkedEntityType": "factura",
+        "linkedEntityId": "inv_142",
+        "linkedEntityLabel": "CFDI A-142"
+      },
+      {
+        "id": "rec_01",
+        "companyId": "comp_grupo_innovacion",
+        "cliente": "Comercializadora del Valle S.A. de C.V.",
+        "concepto": "Liquidación factura A-142 servicios noviembre",
+        "fechaPago": "2026-11-30",
+        "cuentaBancaria": "BBVA Empresarial ··4821",
+        "referencia": "SPEI-9948102",
+        "monto": 95700,
+        "estadoRevision": "Validado",
+        "archivoNombre": "SPEI_ComercializadoraValle_95700.pdf",
+        "linkedEntityType": "factura",
+        "linkedEntityId": "inv_142",
+        "linkedEntityLabel": "FAC-2026-142"
+      },
+      {
+        "id": "rec_02",
+        "companyId": "comp_grupo_innovacion",
+        "cliente": "Logística Integral Bajío S.A.P.I.",
+        "concepto": "Anticipo 50% implementación módulo inventario",
+        "fechaPago": "2026-11-29",
+        "cuentaBancaria": "BBVA Empresarial ··4821",
+        "referencia": "SPEI-9947510",
+        "monto": 64960,
+        "estadoRevision": "Pendiente de revisión",
+        "documentoId": "doc_02",
+        "archivoNombre": "Comprobante_Transferencia_BBVA_29Nov.pdf"
+      },
+      {
+        "id": "rec_03",
+        "companyId": "comp_grupo_innovacion",
+        "cliente": "Industrias Técnicas del Centro S.A.",
+        "concepto": "Pago mensualidad soporte técnico folio A-140",
+        "fechaPago": "2026-11-15",
+        "cuentaBancaria": "Santander PyME ··1093",
+        "referencia": "SPEI-8823014",
+        "monto": 59160,
+        "estadoRevision": "Validado",
+        "archivoNombre": "Comprobante_IndustriasTecnicas.pdf"
+      }
+    ],
+    "expenses": [
+      {
+        "proveedor": "Proveedor Verif B6 SA",
+        "rfcEmisor": "PVB261201ZZ9",
+        "monto": 4321.09,
+        "fecha": "2026-11-19",
+        "concepto": "Verificación B6",
+        "metodoPago": "Transferencia",
+        "categoria": "Pruebas",
+        "id": "exp_f67dfe55-76b7-4596-92fa-25ab91f60d6a",
+        "companyId": "comp_grupo_innovacion",
+        "formaPago": "Tarjeta corporativa",
+        "deducibleEstimado": false,
+        "estadoRevision": "Pendiente de revisión",
+        "historialModificaciones": [
+          {
+            "id": "ehist_1796483643071",
+            "timestamp": "2026-12-05T15:14:03.071Z",
+            "actor": "Juan Pérez",
+            "actorRole": "empresario",
+            "action": "Registro manual",
+            "detail": "Captura manual."
+          }
+        ]
+      },
+      {
+        "concepto": "Ticket duplicado prueba B5",
+        "categoria": "Otros",
+        "fecha": "2026-11-25",
+        "monto": 999.99,
+        "formaPago": "Efectivo",
+        "proveedor": "Ticket Duplicado SA",
+        "rfcEmisor": "TDU260115XY9",
+        "id": "exp_8cd236b7-d1c4-4c53-8ede-5ebabd187153",
+        "companyId": "comp_grupo_innovacion",
+        "deducibleEstimado": false,
+        "estadoRevision": "Pendiente de revisión",
+        "historialModificaciones": [
+          {
+            "id": "ehist_1796483468907",
+            "timestamp": "2026-12-05T15:11:08.907Z",
+            "actor": "Juan Pérez",
+            "actorRole": "empresario",
+            "action": "Registro manual",
+            "detail": "Captura manual."
+          }
+        ]
+      },
+      {
+        "concepto": "Prueba gasto ficticio B5",
+        "categoria": "Otros",
+        "fecha": "2026-11-20",
+        "monto": 12345.67,
+        "formaPago": "Tarjeta corporativa",
+        "proveedor": "Abarrotes Ficticios SA de CV",
+        "rfcEmisor": "AFA260120AB1",
+        "id": "exp_5cdd47ed-76af-4d39-811e-c7b6cc7ccb2c",
+        "companyId": "comp_grupo_innovacion",
+        "deducibleEstimado": false,
+        "estadoRevision": "Pendiente de revisión",
+        "historialModificaciones": [
+          {
+            "id": "ehist_1796483439423",
+            "timestamp": "2026-12-05T15:10:39.423Z",
+            "actor": "Juan Pérez",
+            "actorRole": "empresario",
+            "action": "Registro manual",
+            "detail": "Captura manual."
+          }
+        ]
+      },
+      {
+        "id": "exp_01",
+        "companyId": "comp_grupo_innovacion",
+        "concepto": "Renta de oficinas ejecutivas — Noviembre",
+        "categoria": "Renta y mantenimiento",
+        "fecha": "2026-11-05",
+        "monto": 38500,
+        "formaPago": "Transferencia SPEI",
+        "deducibleEstimado": true,
+        "estadoRevision": "Validado",
+        "archivoNombre": "CFDI_Renta_Noviembre2026.pdf"
+      },
+      {
+        "id": "exp_02",
+        "companyId": "comp_grupo_innovacion",
+        "concepto": "Combustible flotilla comercial quincena 2",
+        "categoria": "Transporte y gasolina",
+        "fecha": "2026-11-25",
+        "monto": 8450,
+        "formaPago": "Tarjeta corporativa",
+        "deducibleEstimado": true,
+        "estadoRevision": "Validado",
+        "archivoNombre": "CFDI_Combustible_Nov.xml"
+      },
+      {
+        "id": "exp_03",
+        "companyId": "comp_grupo_innovacion",
+        "concepto": "Internet fibra óptica y telefonía empresarial",
+        "categoria": "Servicios y telefonía",
+        "fecha": "2026-11-20",
+        "monto": 4890,
+        "formaPago": "Cargo domiciliado",
+        "deducibleEstimado": true,
+        "estadoRevision": "Validado",
+        "archivoNombre": "Recibo_Telefonia_Nov.pdf"
+      },
+      {
+        "id": "exp_04",
+        "companyId": "comp_grupo_innovacion",
+        "concepto": "Viáticos y casetas viaje comercial Guadalajara",
+        "categoria": "Viáticos y alimentos",
+        "fecha": "2026-11-27",
+        "monto": 3420,
+        "formaPago": "Tarjeta de débito",
+        "deducibleEstimado": true,
+        "estadoRevision": "Requiere corrección",
+        "documentoId": "doc_04",
+        "archivoNombre": "Ticket_Caseta_Viaticos_GDL.jpg"
+      },
+      {
+        "id": "exp_05",
+        "companyId": "comp_grupo_innovacion",
+        "concepto": "Insumos de cafetería y limpieza oficina",
+        "categoria": "Papelería y oficina",
+        "fecha": "2026-11-28",
+        "monto": 2150,
+        "formaPago": "Efectivo caja chica",
+        "deducibleEstimado": false,
+        "estadoRevision": "Pendiente de revisión",
+        "archivoNombre": "Ticket_Insumos_Oficina.jpg"
+      }
+    ],
+    "documents": [
+      {
+        "id": "doc_01",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "nombreArchivo": "CFDI_A142_ComercializadoraValle.xml",
+        "tipoArchivo": "XML",
+        "mimeType": "application/xml",
+        "tamanoBytes": 18420,
+        "categoria": "Otros documentos",
+        "descripcion": "Factura emitida folio 142 para cierre de noviembre",
+        "estado": "Validado",
+        "subidoPor": "Juan Pérez",
+        "fechaSubida": "2026-11-30T18:22:00",
+        "ultimaActualizacion": "2026-11-30T18:45:00",
+        "comentarioContador": "XML válido, listo para registro de ingresos de noviembre.",
+        "revisadoPor": "C.P. Sofía Mendoza",
+        "hasStoredFile": false
+      },
+      {
+        "id": "doc_02",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "nombreArchivo": "Comprobante_Transferencia_BBVA_29Nov.pdf",
+        "tipoArchivo": "PDF",
+        "mimeType": "application/pdf",
+        "tamanoBytes": 245100,
+        "categoria": "Comprobantes bancarios",
+        "descripcion": "Transferencia de pago recibido cliente Logística Integral",
+        "estado": "En revisión",
+        "subidoPor": "Juan Pérez",
+        "fechaSubida": "2026-11-30T17:45:00",
+        "ultimaActualizacion": "2026-11-30T18:00:00",
+        "comentarioContador": "Verificando coincidencia con estado de cuenta BBVA.",
+        "revisadoPor": "C.P. Sofía Mendoza",
+        "hasStoredFile": false
+      },
+      {
+        "id": "doc_03",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "nombreArchivo": "Factura_OfficeDepot_8891.pdf",
+        "tipoArchivo": "PDF",
+        "mimeType": "application/pdf",
+        "tamanoBytes": 412000,
+        "categoria": "Facturas de compra",
+        "descripcion": "Compra de monitores y papelería sucursal centro",
+        "estado": "Validado",
+        "subidoPor": "Juan Pérez",
+        "fechaSubida": "2026-11-29T20:18:00",
+        "ultimaActualizacion": "2026-11-30T09:40:00",
+        "comentarioContador": "Comprobante validado y clasificado como gasto operativo.",
+        "revisadoPor": "C.P. Sofía Mendoza",
+        "hasStoredFile": false
+      },
+      {
+        "id": "doc_04",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "nombreArchivo": "Ticket_Caseta_Viaticos_GDL.jpg",
+        "tipoArchivo": "Imagen",
+        "mimeType": "image/jpeg",
+        "tamanoBytes": 892300,
+        "categoria": "Tickets",
+        "descripcion": "Caseta y alimentos viaje comercial Guadalajara",
+        "estado": "Requiere corrección",
+        "subidoPor": "Juan Pérez",
+        "fechaSubida": "2026-11-27T15:10:00",
+        "ultimaActualizacion": "2026-11-28T11:20:00",
+        "comentarioContador": "La fotografía salió borrosa en el monto y fecha. Por favor vuelve a tomar foto del ticket o sube el CFDI emitido por la caseta.",
+        "revisadoPor": "C.P. Sofía Mendoza",
+        "hasStoredFile": false
+      },
+      {
+        "id": "doc_05",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "nombreArchivo": "Estado_Cuenta_BBVA_Octubre2026.pdf",
+        "tipoArchivo": "PDF",
+        "mimeType": "application/pdf",
+        "tamanoBytes": 1245000,
+        "categoria": "Estados de cuenta",
+        "descripcion": "Estado de cuenta completo octubre 2026 cuenta empresarial",
+        "estado": "Validado",
+        "subidoPor": "Juan Pérez",
+        "fechaSubida": "2026-11-04T10:05:00",
+        "ultimaActualizacion": "2026-11-05T13:15:00",
+        "comentarioContador": "Conciliación bancaria de octubre completada sin diferencias.",
+        "revisadoPor": "C.P. Sofía Mendoza",
+        "hasStoredFile": false
+      },
+      {
+        "id": "doc_06",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "nombreArchivo": "Recibo_Nomina_Quincena2_Nov.pdf",
+        "tipoArchivo": "PDF",
+        "mimeType": "application/pdf",
+        "tamanoBytes": 318000,
+        "categoria": "Nómina",
+        "descripcion": "Respaldo de dispersión de nómina 2da quincena noviembre",
+        "estado": "Pendiente de revisión",
+        "subidoPor": "Juan Pérez",
+        "fechaSubida": "2026-11-30T12:30:00",
+        "ultimaActualizacion": "2026-11-30T12:30:00",
+        "hasStoredFile": false
+      }
+    ],
+    "conversations": [
+      {
+        "id": "conv_contador",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "participantName": "C.P. Sofía Mendoza",
+        "participantRole": "Tu Contador · Despacho Ramírez & Asoc.",
+        "unreadCount": 2,
+        "lastMessageAt": "18:45",
+        "messages": [
+          {
+            "id": "msg_1",
+            "conversationId": "conv_contador",
+            "senderType": "empresario",
+            "senderName": "Juan Pérez",
+            "text": "Hola Sofía, ya subí el XML de la factura A-142 y el comprobante de transferencia del anticipo.",
+            "timestamp": "17:50"
+          },
+          {
+            "id": "msg_2",
+            "conversationId": "conv_contador",
+            "senderType": "contador",
+            "senderName": "C.P. Sofía Mendoza",
+            "text": "Recibido Juan, muchas gracias. El XML de la factura 142 ya quedó validado en tu carpeta de noviembre.",
+            "timestamp": "18:30"
+          },
+          {
+            "id": "msg_3",
+            "conversationId": "conv_contador",
+            "senderType": "contador",
+            "senderName": "C.P. Sofía Mendoza",
+            "text": "Solo ayúdanos por favor con el ticket de caseta de Guadalajara o tu estado de cuenta BBVA cuando cierre el mes.",
+            "timestamp": "18:45"
+          }
+        ]
+      },
+      {
+        "id": "conv_fiscal",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "participantName": "Lic. Carlos Herrera",
+        "participantRole": "Área Fiscal y Complementos CFDI",
+        "unreadCount": 1,
+        "lastMessageAt": "16:20",
+        "messages": [
+          {
+            "id": "msg_4",
+            "conversationId": "conv_fiscal",
+            "senderType": "contador",
+            "senderName": "Lic. Carlos Herrera",
+            "text": "Buenas tardes Juan. Notamos el ingreso de $64,960 en cuenta BBVA; te enviamos una solicitud para confirmar si corresponde a la factura A-141.",
+            "timestamp": "16:20"
+          }
+        ]
+      },
+      {
+        "id": "conv_admin",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "participantName": "Administración del Despacho",
+        "participantRole": "Coordinación y Recordatorios",
+        "unreadCount": 0,
+        "lastMessageAt": "Ayer",
+        "messages": [
+          {
+            "id": "msg_5",
+            "conversationId": "conv_admin",
+            "senderType": "contador",
+            "senderName": "Administración del Despacho",
+            "text": "Recordatorio amable: la fecha sugerida para entregar comprobantes de cierre de noviembre es el 5 de diciembre.",
+            "timestamp": "Ayer, 11:00"
+          }
+        ]
+      }
+    ],
+    "requests": [
+      {
+        "id": "req_01",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "titulo": "Enviar estado de cuenta BBVA de noviembre 2026",
+        "descripcion": "Para iniciar la conciliación bancaria de cierre mensual, por favor adjunta el PDF completo del estado de cuenta de la cuenta ··4821 en cuanto el banco lo libere.",
+        "categoriaSugerida": "Estados de cuenta",
+        "solicitadoPor": "C.P. Sofía Mendoza",
+        "fechaSolicitud": "2026-11-30",
+        "fechaLimite": "2026-12-05",
+        "prioridad": "Alta",
+        "estado": "Pendiente"
+      },
+      {
+        "id": "req_02",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "titulo": "Corregir o reemplazar ticket de caseta Guadalajara",
+        "descripcion": "La fotografía enviada el 27 de noviembre no permite leer el folio de facturación. Puedes subir una foto más nítida o el XML timbrado.",
+        "categoriaSugerida": "Tickets",
+        "solicitadoPor": "C.P. Sofía Mendoza",
+        "fechaSolicitud": "2026-11-28",
+        "fechaLimite": "2026-12-04",
+        "prioridad": "Alta",
+        "estado": "Pendiente"
+      },
+      {
+        "id": "req_03",
+        "companyId": "comp_grupo_innovacion",
+        "firmId": "firm_ramirez_asoc",
+        "titulo": "Confirmar pago recibido de Logística Integral Bajío ($64,960)",
+        "descripcion": "Por favor confírmanos si la transferencia por $64,960 corresponde al anticipo de la factura A-141 para emitir el complemento de pago correspondiente.",
+        "categoriaSugerida": "Comprobantes bancarios",
+        "solicitadoPor": "Lic. Carlos Herrera (Área Fiscal)",
+        "fechaSolicitud": "2026-11-29",
+        "fechaLimite": "2026-12-06",
+        "prioridad": "Normal",
+        "estado": "Pendiente"
+      }
+    ],
+    "activities": [
+      {
+        "id": "act_1796483643343",
+        "tipo": "documento",
+        "titulo": "Recibo de pago registrado",
+        "detalle": "Cliente Verif B6 SA · $2,222.22 MXN",
+        "fecha": "Hoy, 09:14",
+        "estadoColor": "gold",
+        "targetModule": "recibos"
+      },
+      {
+        "id": "act_1796483643222",
+        "tipo": "compra",
+        "titulo": "Compra registrada: Compras Verif B6 SA",
+        "detalle": "Operación general · $7,654.32 MXN",
+        "fecha": "Hoy, 09:14",
+        "estadoColor": "slate",
+        "targetModule": "compras"
+      },
+      {
+        "id": "act_1796483643071",
+        "tipo": "gasto",
+        "titulo": "Gasto registrado: Pruebas",
+        "detalle": "Verificación B6 · $4,321.09 MXN",
+        "fecha": "Hoy, 09:14",
+        "estadoColor": "aqua",
+        "targetModule": "gastos"
+      },
+      {
+        "id": "act_1796483469062",
+        "tipo": "compra",
+        "titulo": "Compra registrada: Ticket Duplicado SA",
+        "detalle": "Otros · $999.99 MXN",
+        "fecha": "Hoy, 09:11",
+        "estadoColor": "slate",
+        "targetModule": "compras"
+      },
+      {
+        "id": "act_1796483468907",
+        "tipo": "gasto",
+        "titulo": "Gasto registrado: Otros",
+        "detalle": "Ticket duplicado prueba B5 · $999.99 MXN",
+        "fecha": "Hoy, 09:11",
+        "estadoColor": "aqua",
+        "targetModule": "gastos"
+      },
+      {
+        "id": "act_1796483439584",
+        "tipo": "documento",
+        "titulo": "Recibo de pago registrado",
+        "detalle": "Comercializadora del Valle S.A. de C.V. · $11,111.11 MXN",
+        "fecha": "Hoy, 09:10",
+        "estadoColor": "gold",
+        "targetModule": "recibos"
+      },
+      {
+        "id": "act_1796483439498",
+        "tipo": "compra",
+        "titulo": "Compra registrada: Suministros Demo SA",
+        "detalle": "Equipamiento y oficina · $54,321 MXN",
+        "fecha": "Hoy, 09:10",
+        "estadoColor": "slate",
+        "targetModule": "compras"
+      },
+      {
+        "id": "act_1796483439423",
+        "tipo": "gasto",
+        "titulo": "Gasto registrado: Otros",
+        "detalle": "Prueba gasto ficticio B5 · $12,345.67 MXN",
+        "fecha": "Hoy, 09:10",
+        "estadoColor": "aqua",
+        "targetModule": "gastos"
+      },
+      {
+        "id": "act_01",
+        "tipo": "factura",
+        "titulo": "Factura Folio A-142 registrada",
+        "detalle": "Comercializadora del Valle · $95,700 MXN",
+        "fecha": "Hoy, 18:20",
+        "estadoColor": "aqua",
+        "targetModule": "facturas"
+      },
+      {
+        "id": "act_02",
+        "tipo": "documento",
+        "titulo": "Documento recibido: Comprobante bancario",
+        "detalle": "Comprobante_Transferencia_BBVA_29Nov.pdf en revisión",
+        "fecha": "Hoy, 17:45",
+        "estadoColor": "gold",
+        "targetModule": "documentos"
+      },
+      {
+        "id": "act_03",
+        "tipo": "mensaje",
+        "titulo": "Mensaje de tu contador",
+        "detalle": "C.P. Sofía Mendoza: \"Listo, ya validamos el XML de tu factura 142.\"",
+        "fecha": "Hoy, 16:30",
+        "estadoColor": "aqua",
+        "targetModule": "mensajes"
+      },
+      {
+        "id": "act_04",
+        "tipo": "compra",
+        "titulo": "Compra registrada: Office Depot",
+        "detalle": "Equipamiento y oficina · $18,850 MXN",
+        "fecha": "Ayer, 20:15",
+        "estadoColor": "slate",
+        "targetModule": "compras"
+      }
+    ],
+    "notifications": [
+      {
+        "id": "not_1",
+        "titulo": "Ticket requiere corrección",
+        "mensaje": "Tu contador dejó un comentario sobre Ticket_Caseta_Viaticos_GDL.jpg",
+        "fecha": "Hoy, 11:20",
+        "leida": false,
+        "targetModule": "documentos"
+      },
+      {
+        "id": "not_2",
+        "titulo": "Nueva solicitud del despacho",
+        "mensaje": "C.P. Sofía Mendoza solicitó el estado de cuenta BBVA de noviembre.",
+        "fecha": "Hoy, 14:05",
+        "leida": false,
+        "targetModule": "solicitudes"
+      },
+      {
+        "id": "not_3",
+        "titulo": "Mensaje de tu contador",
+        "mensaje": "Sofía Mendoza respondió sobre la factura folio A-142.",
+        "fecha": "Hoy, 18:45",
+        "leida": false,
+        "targetModule": "mensajes"
+      }
+    ],
+    "sessions": [
+      {
+        "id": "ses_1",
+        "device": "MacBook Pro · Chrome 131",
+        "location": "Querétaro, MX",
+        "lastActive": "Sesión actual",
+        "current": true
+      },
+      {
+        "id": "ses_2",
+        "device": "iPhone 15 · Safari Móvil",
+        "location": "Querétaro, MX",
+        "lastActive": "Hace 2 horas",
+        "current": false
+      }
+    ],
+    "preferences": {
+      "themeMode": "dark",
+      "notifyNewRequests": true,
+      "notifyDocumentUpdates": true,
+      "notifyMessages": true,
+      "notifyWeeklyDigest": false
+    },
+    "integrationStatus": {
+      "satPacConnected": false,
+      "satPacLabel": "Sincronización SAT / PAC pendiente de vincular",
+      "satPacNotice": "La emisión de timbrado automático y descarga masiva directa del SAT requiere conectar tus credenciales PAC o e.firma en el módulo de integración fiscal. Los indicadores actuales reflejan únicamente los CFDI y comprobantes registrados en tu portal."
+    },
+    "clients": [
+      {
+        "id": "cli_928f29c3-df81-408a-94bc-7d22ec926b5f",
+        "companyId": "comp_grupo_innovacion",
+        "tipoPersona": "Física",
+        "nombreRazonSocial": "Juan Pérez",
+        "correo": "juan@correo.mx",
+        "esReceptorFiscal": false,
+        "activo": false,
+        "estadoRegistro": "Contacto comercial",
+        "fechaRegistro": "2026-12-05T12:39:57.134Z",
+        "verificadoAnteSat": false
+      },
+      {
+        "id": "cli_7defa4b8-18fa-4b39-8d99-e0dc41b588ae",
+        "companyId": "comp_grupo_innovacion",
+        "tipoPersona": "Moral",
+        "nombreRazonSocial": "TecPacífico S.A. de C.V.",
+        "nombreComercial": "TecPacífico",
+        "rfc": "STP180512KL4",
+        "regimenFiscal": "601 - General de Ley Personas Morales",
+        "codigoPostalFiscal": "44100",
+        "usoCfdiHabitual": "G03 - Gastos en general",
+        "esReceptorFiscal": true,
+        "activo": true,
+        "estadoRegistro": "Receptor fiscal completo",
+        "fechaRegistro": "2026-12-05T12:39:57.204Z",
+        "verificadoAnteSat": false
+      },
+      {
+        "id": "cli_da14e88b-f677-4377-a064-b06f0ddece9d",
+        "companyId": "comp_grupo_innovacion",
+        "tipoPersona": "Moral",
+        "nombreRazonSocial": "Copia TecPacífico",
+        "rfc": "STP180512KL4",
+        "regimenFiscal": "601 - General de Ley Personas Morales",
+        "codigoPostalFiscal": "44100",
+        "esReceptorFiscal": true,
+        "activo": true,
+        "estadoRegistro": "Receptor fiscal completo",
+        "fechaRegistro": "2026-12-05T12:39:57.273Z",
+        "verificadoAnteSat": false
+      },
+      {
+        "id": "cli_24c076b0-8492-44f7-a1af-75e780708756",
+        "companyId": "comp_grupo_innovacion",
+        "tipoPersona": "Física",
+        "nombreRazonSocial": "Público en general",
+        "rfc": "XAXX010101000",
+        "regimenFiscal": "612 - Personas Físicas con Actividades Empresariales y Profesionales",
+        "codigoPostalFiscal": "76000",
+        "usoCfdiHabitual": "S01 - Sin efectos fiscales",
+        "esReceptorFiscal": true,
+        "activo": true,
+        "estadoRegistro": "Receptor fiscal completo",
+        "fechaRegistro": "2026-12-05T12:39:57.500Z",
+        "verificadoAnteSat": false
+      }
+    ]
+  },
+  "fileIndex": {},
+  "firmDirectory": {
+    "FL-DESP-4829": {
+      "firmId": "firm_ramirez_asoc",
+      "firmName": "Despacho Contable Ramírez & Asociados S.C.",
+      "accountantName": "C.P. Sofía Mendoza Ríos",
+      "accountantRole": "Contadora Fiscal Asignada",
+      "accountantEmail": "sofia.mendoza@ramirezcontadores.mx"
+    },
+    "FL-NORT-9012": {
+      "firmId": "firm_norte_fiscal",
+      "firmName": "Consultoría Fiscal del Norte S.C.",
+      "accountantName": "C.P. Alejandro Garza Trevino",
+      "accountantRole": "Socio Director Fiscal",
+      "accountantEmail": "agarza@nortefiscal.mx"
+    },
+    "FL-BAJIO-3310": {
+      "firmId": "firm_bajio_estrategia",
+      "firmName": "Estrategia Contable Bajío S.C.",
+      "accountantName": "C.P. Valeria Núñez Ortiz",
+      "accountantRole": "Especialista PyME",
+      "accountantEmail": "vnunez@bajioestrategia.mx"
+    }
+  },
+  "satState": {
+    "assessments": [
+      {
+        "id": "adn_1796481364053",
+        "companyId": "comp_grupo_innovacion",
+        "userId": "usr_juan_perez",
+        "status": "completado",
+        "currentQuestionIndex": 9,
+        "answers": [
+          {
+            "questionId": "A1",
+            "value": "varias_actividades",
+            "answeredAt": "2026-12-05T14:36:29.803Z"
+          },
+          {
+            "questionId": "B2",
+            "value": "plataformas_digitales",
+            "answeredAt": "2026-12-05T14:36:43.991Z"
+          },
+          {
+            "questionId": "B3",
+            "value": "servicios_profesionales",
+            "answeredAt": "2026-12-05T14:36:56.775Z"
+          },
+          {
+            "questionId": "C4",
+            "value": "directo_cliente",
+            "answeredAt": "2026-12-05T14:37:03.255Z"
+          },
+          {
+            "questionId": "D5",
+            "value": "no",
+            "answeredAt": "2026-12-05T14:37:11.560Z"
+          },
+          {
+            "questionId": "D6",
+            "value": "no_se",
+            "answeredAt": "2026-12-05T14:37:29.000Z"
+          },
+          {
+            "questionId": "E7",
+            "value": "no",
+            "answeredAt": "2026-12-05T14:37:32.968Z"
+          },
+          {
+            "questionId": "E8",
+            "value": "no",
+            "answeredAt": "2026-12-05T14:37:40.833Z"
+          },
+          {
+            "questionId": "E9",
+            "value": "si",
+            "answeredAt": "2026-12-05T14:37:43.984Z"
+          },
+          {
+            "questionId": "E10",
+            "value": "si_no_disponible",
+            "answeredAt": "2026-12-05T14:37:50.521Z"
+          }
+        ],
+        "startedAt": "2026-12-05T14:36:04.053Z",
+        "completedAt": "2026-12-05T14:37:50.548Z",
+        "result": {
+          "id": "adn_result_1796481470548",
+          "assessmentId": "adn_1796481364053",
+          "companyId": "comp_grupo_innovacion",
+          "activityProfile": "Persona física con varias actividades económicas.",
+          "suggestedRegimes": [
+            {
+              "clave": "625",
+              "descripcion": "Actividades Empresariales con Ingresos a través de Plataformas Tecnológicas",
+              "tipo": "persona_fisica",
+              "motivo": "Obtiene ingresos mediante plataformas tecnológicas.",
+              "condiciones": [
+                "Las plataformas pueden retener ISR e IVA; verificar acuses.",
+                "Declara ingresos aun cuando la plataforma no emita CFDI a su nombre."
+              ],
+              "esRecomendado": true
+            },
+            {
+              "clave": "626",
+              "descripcion": "Régimen Simplificado de Confianza (RESICO)",
+              "tipo": "ambos",
+              "motivo": "Posible candidato a RESICO, pero se desconoce el nivel de ingresos.",
+              "condiciones": [
+                "Confirmar que ingresos anuales no excedan $3,500,000."
+              ],
+              "esRecomendado": false
+            },
+            {
+              "clave": "624",
+              "descripcion": "Demás Ingresos",
+              "tipo": "persona_fisica",
+              "motivo": "Existen ingresos no clasificados o desconocidos.",
+              "condiciones": [
+                "Requiere revisión detallada con el contador."
+              ],
+              "esRecomendado": false
+            }
+          ],
+          "reasons": [
+            "Actividades Empresariales con Ingresos a través de Plataformas Tecnológicas: Obtiene ingresos mediante plataformas tecnológicas.",
+            "Régimen Simplificado de Confianza (RESICO): Posible candidato a RESICO, pero se desconoce el nivel de ingresos.",
+            "Demás Ingresos: Existen ingresos no clasificados o desconocidos."
+          ],
+          "conditionsToVerify": [
+            "Las plataformas pueden retener ISR e IVA; verificar acuses.",
+            "Declara ingresos aun cuando la plataforma no emita CFDI a su nombre.",
+            "Confirmar que ingresos anuales no excedan $3,500,000.",
+            "Requiere revisión detallada con el contador."
+          ],
+          "incompatibilities": [],
+          "legalBasis": [
+            "Actividades Empresariales con Ingresos a través de Plataformas Tecnológicas: Ley del ISR, Cap. II Ter, Tít. II",
+            "Régimen Simplificado de Confianza (RESICO): Ley del ISR, art. 113-E",
+            "Demás Ingresos: Ley del ISR, Cap. XI, Tít. II"
+          ],
+          "certaintyLevel": "alto",
+          "status": "perfil_compatible_preliminar",
+          "generatedAt": "2026-12-05T14:37:50.548Z",
+          "normativeDate": "2026-12-05",
+          "advisoryWarning": "Este resultado es una orientación educativa. No modifica tu inscripción ante el SAT, no sustituye tu Constancia de Situación Fiscal y no representa una resolución de la autoridad. Antes de realizar cambios en tu régimen fiscal, valida tu situación con tu contador y la Constancia de Situación Fiscal."
+        }
+      }
+    ],
+    "regimesCatalog": [
+      {
+        "clave": "605",
+        "descripcion": "Sueldos y Salarios e Ingresos Asimilados a Salarios",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_con_sueldo"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. I, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "606",
+        "descripcion": "Arrendamiento",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_con_rentas"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. IV, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "612",
+        "descripcion": "Personas Físicas con Actividades Empresariales y Profesionales",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_con_negocio_propio"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. II y III, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "625",
+        "descripcion": "Actividades Empresariales con Ingresos a través de Plataformas Tecnológicas",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_con_plataformas_digitales"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. II Ter, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "626",
+        "descripcion": "Régimen Simplificado de Confianza (RESICO)",
+        "tipoContribuyente": "ambos",
+        "aplicabilidad": [
+          "personas_fisicas_resico",
+          "personas_morales_resico"
+        ],
+        "limiteIngresosAnuales": 3500000,
+        "actividadesPermitidas": [
+          "comercio",
+          "servicios_profesionales",
+          "servicios_tecnicos",
+          "industria_manufactura",
+          "construccion",
+          "transporte",
+          "agricultura_ganaderia",
+          "arrendamiento",
+          "plataformas_digitales"
+        ],
+        "exclusiones": [
+          "ingresos_por_sueldos_de_otro_patron_resico_pf",
+          "socios_de_sociedades_no_resico",
+          "ingresos_superiores_al_limite_anual"
+        ],
+        "fundamentoLegal": "Ley del ISR, art. 113-E",
+        "vigente": true
+      },
+      {
+        "clave": "601",
+        "descripcion": "General de Ley Personas Morales",
+        "tipoContribuyente": "persona_moral",
+        "aplicabilidad": [
+          "personas_morales_general"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. V, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "621",
+        "descripcion": "Régimen Simplificado de Confianza de Personas Morales",
+        "tipoContribuyente": "persona_moral",
+        "aplicabilidad": [
+          "personas_morales_resico"
+        ],
+        "limiteIngresosAnuales": 3500000,
+        "fundamentoLegal": "Ley del ISR, art. 113-E",
+        "vigente": true
+      },
+      {
+        "clave": "629",
+        "descripcion": "Personas Morales con Fines No Lucrativos",
+        "tipoContribuyente": "persona_moral",
+        "aplicabilidad": [
+          "personas_morales_no_lucrativos"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. VI, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "610",
+        "descripcion": "Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_agropecuario"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. VIII, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "615",
+        "descripcion": "Enajenación o Adquisición de Bienes",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_bienes"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. VII, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "620",
+        "descripcion": "Obtención de Dividendos y Participaciones",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_dividendos"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. X, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "622",
+        "descripcion": "Intereses",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_intereses"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. IX, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "624",
+        "descripcion": "Demás Ingresos",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_otros_ingresos"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. XI, Tít. II",
+        "vigente": true
+      },
+      {
+        "clave": "627",
+        "descripcion": "Premios",
+        "tipoContribuyente": "persona_fisica",
+        "aplicabilidad": [
+          "personas_fisicas_premios"
+        ],
+        "fundamentoLegal": "Ley del ISR, Cap. XI, Tít. II",
+        "vigente": true
+      }
+    ],
+    "documents": [],
+    "knowledgeArticles": [
+      {
+        "id": "kb_001",
+        "titulo": "¿Qué es el Régimen Simplificado de Confianza (RESICO)?",
+        "tema": "Regímenes fiscales",
+        "descripcion": "Es un régimen simplificado para personas físicas y morales con ingresos menores a $3,500,000 anuales. Pagos fijos de ISR e IVA, facturación simplificada y sin carga contable completa.",
+        "tipoContribuyente": "ambos",
+        "regimenRelacionado": [
+          "626",
+          "621"
+        ],
+        "fundamentoLegal": "Ley del ISR, art. 113-E",
+        "fuenteOficial": "SAT",
+        "urlOficial": "https://www.sat.gob.mx/",
+        "fechaPublicacion": "2022-01-01",
+        "fechaRevision": "2026-12-05",
+        "vigencia": "vigente",
+        "estado": "vigente"
+      },
+      {
+        "id": "kb_002",
+        "titulo": "Constancia de Situación Fiscal: ¿para qué sirve?",
+        "tema": "Trámites SAT",
+        "descripcion": "Documento que acredita tu inscripción al RFC, régimen fiscal, obligaciones y domicilio fiscal. Lo solicita tu contador para validar tu situación.",
+        "tipoContribuyente": "ambos",
+        "regimenRelacionado": [],
+        "fundamentoLegal": "Código Fiscal de la Federación, art. 17",
+        "fuenteOficial": "SAT",
+        "urlOficial": "https://www.sat.gob.mx/",
+        "fechaPublicacion": "2026-12-05",
+        "fechaRevision": "2026-12-05",
+        "vigencia": "vigente",
+        "estado": "vigente"
+      },
+      {
+        "id": "kb_003",
+        "titulo": "Diferencia entre factura y recibo",
+        "tema": "Comprobantes",
+        "descripcion": "La factura (CFDI) es un comprobante fiscal digital válido ante el SAT para deducir. El recibo es un comprobante simple sin valor fiscal para deducción.",
+        "tipoContribuyente": "ambos",
+        "regimenRelacionado": [
+          "612",
+          "626"
+        ],
+        "fundamentoLegal": "Código Fiscal de la Federación",
+        "fuenteOficial": "SAT",
+        "urlOficial": "https://www.sat.gob.mx/",
+        "fechaPublicacion": "2026-12-05",
+        "fechaRevision": "2026-12-05",
+        "vigencia": "vigente",
+        "estado": "vigente"
+      }
+    ],
+    "notifications": [
+      {
+        "id": "sat_not_1796481470548",
+        "titulo": "ADN Fiscal completado",
+        "mensaje": "Tu perfil fiscal está listo. Revisa el resultado en SAT — Mi Guía Fiscal.",
+        "fecha": "2026-12-05T14:37:50.548Z",
+        "leida": false,
+        "tipo": "adn_completado"
+      }
+    ]
+  }
+}

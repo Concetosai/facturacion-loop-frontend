@@ -8,6 +8,8 @@ import type {
   DocumentCategory,
   DocumentExtractionResult,
   DocumentProcessingEvent,
+  EvidenceKind,
+  EvidenceMetadata,
   ExpenseCategory,
   ExpenseDuplicateMatch,
   ExpenseFieldConfidenceMeta,
@@ -194,6 +196,35 @@ export const portalApi = {
 
   downloadInvoiceXml: async (invoiceId: string) => {
     await downloadPath(`/facturas/${encodeURIComponent(invoiceId)}/xml`, `cfdi_${invoiceId}.xml`);
+  },
+
+  // --- Evidencias (Cloudinary) -------------------------------------------------
+  // La subida se firma server-side; el frontend solo envía el archivo en base64.
+  // La URL de vista se pide bajo demanda y nunca se persiste.
+  uploadRecordEvidence: async (payload: {
+    companyId: string;
+    recordId: string;
+    kind: EvidenceKind;
+    originalName: string;
+    mimeType: string;
+    base64Data: string;
+  }): Promise<EvidenceMetadata> =>
+    localApiRequest<EvidenceMetadata>('/evidencias/upload', {
+      method: 'POST',
+      body: payload,
+    }),
+
+  getEvidenceViewUrl: async (publicId: string, expiresIn?: number): Promise<string> => {
+    const query = expiresIn ? `?expiresIn=${encodeURIComponent(String(expiresIn))}` : '';
+    const result = await localApiRequest<{ url: string }>(
+      `/evidencias/${encodeURIComponent(publicId)}/view-url${query}`
+    );
+    return result.url;
+  },
+
+  openEvidence: async (evidence: EvidenceMetadata): Promise<void> => {
+    const url = await portalApi.getEvidenceViewUrl(evidence.publicId);
+    window.open(url, '_blank', 'noopener,noreferrer');
   },
 
   analyzeDocument: async (
@@ -522,7 +553,7 @@ export const portalApi = {
     mimeType?: string;
     base64Data?: string;
   }): Promise<PurchaseRecord> =>
-    apiRequest<PurchaseRecord>('/compras', {
+    portalRequest<PurchaseRecord>('/purchases', {
       method: 'POST',
       body: {
         proveedor: payload.proveedor,
@@ -571,11 +602,11 @@ export const portalApi = {
     mimeType?: string;
     base64Data?: string;
   }): Promise<ReceiptRecord> =>
-    apiRequest<ReceiptRecord>('/recibos', {
+    portalRequest<ReceiptRecord>('/receipts', {
       method: 'POST',
       body: {
         ...payload,
-        clientId: numericId(payload.clientId),
+        clientId: payload.clientId,
       },
     }),
 
@@ -587,7 +618,7 @@ export const portalApi = {
       linkedEntityLabel?: string;
     }
   ): Promise<ReceiptRecord> =>
-    apiRequest<ReceiptRecord>(`/recibos/${encodeURIComponent(receiptId)}`, {
+    portalRequest<ReceiptRecord>(`/receipts/${encodeURIComponent(receiptId)}`, {
       method: 'PATCH',
       body: payload,
     }),
@@ -602,13 +633,15 @@ export const portalApi = {
     fileHash?: string;
     excludeExpenseId?: string;
   }): Promise<ExpenseDuplicateMatch[]> => {
-    const result = await apiRequest<{
-      duplicates: Array<{ id: string; label: string; reason: string }>;
+    const result = await portalRequest<{
+      duplicates: Array<{ id: string; source?: 'expense' | 'purchase'; label: string; fecha?: string; monto?: number; reason: string }>;
     }>('/expenses/check-duplicates', { method: 'POST', body: input });
     return (result.duplicates || []).map((item) => ({
       id: item.id,
-      source: 'expense',
+      source: item.source ?? 'expense',
       label: item.label,
+      fecha: item.fecha,
+      monto: item.monto,
       reason: item.reason,
     })) as ExpenseDuplicateMatch[];
   },
@@ -685,7 +718,7 @@ export const portalApi = {
     mimeType?: string;
     base64Data?: string;
   }): Promise<ExpenseRecord> =>
-    apiRequest<ExpenseRecord>('/gastos', {
+    portalRequest<ExpenseRecord>('/expenses', {
       method: 'POST',
       body: payload,
     }),

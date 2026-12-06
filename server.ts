@@ -28,6 +28,7 @@ import type {
   ClosingModuleKey,
   CompanyFiscalProfile,
   DocumentCategory,
+  EvidenceKind,
   ExpenseRecord,
   FiscalRegimeCatalog,
   InvoiceRecord,
@@ -40,6 +41,12 @@ import type {
   UniversalFilterState,
   ViewMode,
 } from './src/types/portal.ts';
+import {
+  deleteEvidence,
+  EvidenceStorageError,
+  getSignedViewUrl,
+  uploadEvidence,
+} from './src/services/evidenceStorageService.ts';
 import { FiscalRulesEngine } from './src/services/sat/fiscalRulesEngine.ts';
 import { ADN_QUESTIONS, getFirstQuestionId, getNextQuestionId } from './src/services/sat/adnQuestions.ts';
 import { SAT_REGIMES_CATALOG } from './src/services/sat/regimesCatalog.ts';
@@ -1617,7 +1624,7 @@ async function startServer() {
       }
 
       const newPurchase: PurchaseRecord = {
-        id: `pur_${Date.now()}`,
+        id: `pur_${randomUUID()}`,
         companyId: db.state.company.id,
         proveedor: proveedor.trim(),
         rfcProveedor: (rfcProveedor || 'XAXX010101000').trim().toUpperCase(),
@@ -1658,18 +1665,37 @@ async function startServer() {
   // Register receipt
   app.post('/api/receipts', (req, res) => {
     try {
-      const { cliente, concepto, fechaPago, cuentaBancaria, referencia, monto, archivoNombre, mimeType, base64Data } =
-        req.body as {
-          cliente: string;
-          concepto: string;
-          fechaPago: string;
-          cuentaBancaria: string;
-          referencia: string;
-          monto: number;
-          archivoNombre?: string;
-          mimeType?: string;
-          base64Data?: string;
-        };
+      const {
+        cliente,
+        clientId,
+        tipoRecibo,
+        concepto,
+        fechaPago,
+        cuentaBancaria,
+        referencia,
+        monto,
+        linkedEntityType,
+        linkedEntityId,
+        linkedEntityLabel,
+        archivoNombre,
+        mimeType,
+        base64Data,
+      } = req.body as {
+        cliente: string;
+        clientId?: number | string;
+        tipoRecibo?: ReceiptRecord['tipoRecibo'];
+        concepto: string;
+        fechaPago: string;
+        cuentaBancaria: string;
+        referencia: string;
+        monto: number;
+        linkedEntityType?: ReceiptRecord['linkedEntityType'];
+        linkedEntityId?: string;
+        linkedEntityLabel?: string;
+        archivoNombre?: string;
+        mimeType?: string;
+        base64Data?: string;
+      };
 
       if (!cliente || !monto || Number(monto) <= 0) {
         return res.status(400).json({ error: 'Indica cliente y monto válido del recibo.' });
@@ -1703,9 +1729,13 @@ async function startServer() {
       }
 
       const newReceipt: ReceiptRecord = {
-        id: `rec_${Date.now()}`,
+        id: `rec_${randomUUID()}`,
         companyId: db.state.company.id,
         cliente: cliente.trim(),
+        clientId: clientId !== undefined && clientId !== null && clientId !== ''
+          ? String(clientId)
+          : undefined,
+        tipoRecibo: tipoRecibo || 'Recibo de pago',
         concepto: (concepto || 'Pago recibido').trim(),
         fechaPago: fechaPago || new Date().toISOString().slice(0, 10),
         cuentaBancaria: cuentaBancaria || 'BBVA Empresarial ··4821',
@@ -1713,6 +1743,9 @@ async function startServer() {
         monto: Number(monto),
         estadoRevision: 'Pendiente de revisión',
         documentoId,
+        linkedEntityType,
+        linkedEntityId,
+        linkedEntityLabel,
         archivoNombre: archivoNombre ? sanitizeFileName(archivoNombre) : undefined,
       };
 
@@ -1734,7 +1767,30 @@ async function startServer() {
     }
   });
 
-  // Check duplicate expenses
+  // Link receipt to an operation (factura/compra/gasto/venta) without duplicating totals
+  app.patch('/api/receipts/:id', (req, res) => {
+    const receipt = db.state.receipts.find(
+      (r) => r.id === req.params.id && r.companyId === db.state.company.id
+    );
+    if (!receipt) return res.status(404).json({ error: 'Recibo no encontrado.' });
+
+    const body = req.body as {
+      linkedEntityType?: ReceiptRecord['linkedEntityType'];
+      linkedEntityId?: string;
+      linkedEntityLabel?: string;
+      tipoRecibo?: ReceiptRecord['tipoRecibo'];
+    };
+
+    if ('linkedEntityType' in body) receipt.linkedEntityType = body.linkedEntityType;
+    if ('linkedEntityId' in body) receipt.linkedEntityId = body.linkedEntityId;
+    if ('linkedEntityLabel' in body) receipt.linkedEntityLabel = body.linkedEntityLabel;
+    if (body.tipoRecibo) receipt.tipoRecibo = body.tipoRecibo;
+
+    saveDatabase(db);
+    res.json(receipt);
+  });
+
+  // Check duplicate expenses (también detecta duplicado cruzado Gastos↔Compras)
   app.post('/api/expenses/check-duplicates', (req, res) => {
     const { proveedor, rfcEmisor, folioTicket, fecha, monto, uuid, fileHash, excludeExpenseId } =
       req.body as {
@@ -1750,14 +1806,35 @@ async function startServer() {
 
     const norm = (s?: string) => (s || '').trim().toLowerCase();
     const normRfc = (s?: string) => (s || '').trim().toUpperCase();
-    const matches: Array<{ id: string; label: string; reason: string }> = [];
+    const dayDiff = (a?: string, b?: string): number => {
+      if (!a || !b) return Number.POSITIVE_INFINITY;
+      const ta = Date.parse(a.slice(0, 10));
+      const tb = Date.parse(b.slice(0, 10));
+      if (Number.isNaN(ta) || Number.isNaN(tb)) return Number.POSITIVE_INFINITY;
+      return Math.abs(ta - tb) / 86400000;
+    };
+    const sameSupplier = (supplier?: string, rfc?: string): boolean =>
+      Boolean(
+        (rfcEmisor && rfc && normRfc(rfcEmisor) === normRfc(rfc)) ||
+          (proveedor && supplier && norm(proveedor) === norm(supplier)) ||
+          (proveedor && supplier && norm(supplier).includes(norm(proveedor).slice(0, 8)))
+      );
+
+    const matches: Array<{
+      id: string;
+      source: 'expense' | 'purchase';
+      label: string;
+      fecha?: string;
+      monto?: number;
+      reason: string;
+    }> = [];
 
     for (const exp of db.state.expenses.filter((e) => e.companyId === db.state.company.id)) {
       if (excludeExpenseId && exp.id === excludeExpenseId) continue;
       if (fileHash && exp.fileHash === fileHash) {
-        matches.push({ id: exp.id, label: exp.concepto, reason: 'Archivo idéntico ya registrado.' });
+        matches.push({ id: exp.id, source: 'expense', label: exp.concepto, reason: 'Archivo idéntico ya registrado.' });
       } else if (uuid && exp.uuid && normRfc(exp.uuid) === normRfc(uuid)) {
-        matches.push({ id: exp.id, label: exp.concepto, reason: 'Mismo UUID fiscal.' });
+        matches.push({ id: exp.id, source: 'expense', label: exp.concepto, reason: 'Mismo UUID fiscal.' });
       } else if (
         folioTicket &&
         exp.folioTicket &&
@@ -1765,16 +1842,36 @@ async function startServer() {
         ((rfcEmisor && exp.rfcEmisor && normRfc(rfcEmisor) === normRfc(exp.rfcEmisor)) ||
           (proveedor && exp.proveedor && norm(exp.proveedor).includes(norm(proveedor).slice(0, 8))))
       ) {
-        matches.push({ id: exp.id, label: exp.concepto, reason: `Mismo folio (${folioTicket}) y comercio.` });
+        matches.push({ id: exp.id, source: 'expense', label: exp.concepto, reason: `Mismo folio (${folioTicket}) y comercio.` });
       } else if (
         typeof monto === 'number' &&
         Math.abs(exp.monto - monto) <= 0.5 &&
         fecha &&
         exp.fecha.slice(0, 10) === fecha.slice(0, 10)
       ) {
-        matches.push({ id: exp.id, label: exp.concepto, reason: 'Coincide fecha e importe.' });
+        matches.push({ id: exp.id, source: 'expense', label: exp.concepto, reason: 'Coincide fecha e importe.' });
       }
     }
+
+    // Duplicado cruzado Gastos↔Compras: mismo proveedor/RFC + monto + fecha ±1 día.
+    for (const pur of db.state.purchases.filter((p) => p.companyId === db.state.company.id)) {
+      if (
+        typeof monto === 'number' &&
+        Math.abs(pur.total - monto) <= 0.5 &&
+        dayDiff(fecha, pur.fecha) <= 1 &&
+        sameSupplier(pur.proveedor, pur.rfcProveedor)
+      ) {
+        matches.push({
+          id: pur.id,
+          source: 'purchase',
+          label: `${pur.proveedor} · ${pur.concepto}`,
+          fecha: pur.fecha.slice(0, 10),
+          monto: pur.total,
+          reason: 'Posible duplicado cruzado con una compra (mismo proveedor/RFC, monto y fecha ±1 día).',
+        });
+      }
+    }
+
     res.json({ duplicates: matches });
   });
 
@@ -1825,7 +1922,7 @@ async function startServer() {
 
       const newExpense: ExpenseRecord = {
         ...body,
-        id: `exp_${Date.now()}`,
+        id: `exp_${randomUUID()}`,
         companyId: db.state.company.id,
         concepto: body.concepto.trim(),
         categoria: body.categoria || 'Otros',
@@ -2472,6 +2569,148 @@ async function startServer() {
     };
     saveDatabase(db);
     res.json(db.state.viewPreferences);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Evidencias (Cloudinary). Capa de servicios aislada: NO toca la lógica fiscal
+  // ni el esquema financiero. Solo agrega/limpia el campo `evidence` del registro.
+  // Modo local fijo (sin Laravel). Subida firmada server-side en base64 JSON.
+  // ---------------------------------------------------------------------------
+  type EvidenceCollectionKey = 'purchases' | 'receipts' | 'expenses';
+
+  const evidenceCollectionForRecordId = (recordId: string): EvidenceCollectionKey | null => {
+    if (recordId.startsWith('pur_')) return 'purchases';
+    if (recordId.startsWith('rec_')) return 'receipts';
+    if (recordId.startsWith('exp_')) return 'expenses';
+    return null;
+  };
+
+  const getEvidenceCollection = (key: EvidenceCollectionKey) => {
+    if (key === 'purchases') return db.state.purchases;
+    if (key === 'receipts') return db.state.receipts;
+    return db.state.expenses;
+  };
+
+  // Ownership: el publicId solo se resuelve si un registro de la empresa del
+  // usuario autenticado lo referencia. Registros existentes sin `evidence` no
+  // coinciden y se tratan como sin evidencia.
+  const findRecordByEvidencePublicId = (publicId: string) => {
+    const cid = db.state.company.id;
+    for (const record of [
+      ...db.state.purchases,
+      ...db.state.receipts,
+      ...db.state.expenses,
+    ]) {
+      if (record.companyId === cid && record.evidence?.publicId === publicId) return record;
+    }
+    return null;
+  };
+
+  const respondEvidenceError = (res: import('express').Response, err: unknown, fallback: string) => {
+    if (err instanceof EvidenceStorageError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    return res.status(502).json({ error: err instanceof Error ? err.message : fallback });
+  };
+
+  // Sube una evidencia firmada y guarda SOLO metadatos (sin URL) en el registro.
+  app.post('/api/evidencias/upload', async (req, res) => {
+    try {
+      const { originalName, mimeType, base64Data, companyId, recordId, kind } = req.body as {
+        originalName?: string;
+        mimeType?: string;
+        base64Data?: string;
+        companyId?: string;
+        recordId?: string;
+        kind?: EvidenceKind;
+      };
+
+      const userCompanyId = db.state.company.id;
+      if (!companyId || companyId !== userCompanyId) {
+        return res.status(403).json({ error: 'No tienes acceso a la empresa indicada.' });
+      }
+      if (!recordId || !kind) {
+        return res.status(400).json({ error: 'Falta el registro (recordId) o el tipo de evidencia (kind).' });
+      }
+      const collectionKey = evidenceCollectionForRecordId(recordId);
+      if (!collectionKey) {
+        return res.status(400).json({ error: 'recordId inválido: se esperaba un id con prefijo pur_, rec_ o exp_.' });
+      }
+      const record = getEvidenceCollection(collectionKey).find(
+        (item) => item.id === recordId && item.companyId === userCompanyId,
+      );
+      if (!record) {
+        return res.status(404).json({ error: 'Registro no encontrado para adjuntar la evidencia.' });
+      }
+      if (!base64Data || !mimeType) {
+        return res.status(400).json({ error: 'Adjunta un archivo válido para la evidencia.' });
+      }
+
+      const cleanBase64 = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
+      const buffer = Buffer.from(cleanBase64, 'base64');
+      if (buffer.length === 0) {
+        return res.status(400).json({ error: 'El archivo de evidencia está vacío.' });
+      }
+      if (buffer.length > MAX_UPLOAD_BYTES) {
+        return res.status(413).json({ error: 'El archivo excede el tamaño máximo permitido (10 MB).' });
+      }
+
+      const metadata = await uploadEvidence(buffer, {
+        companyId: userCompanyId,
+        recordId,
+        kind,
+        originalName: sanitizeFileName(originalName || 'evidencia'),
+      });
+
+      record.evidence = metadata;
+      saveDatabase(db);
+      // Respuesta SIN URL: el frontend la pide al momento de ver.
+      res.status(201).json(metadata);
+    } catch (err) {
+      respondEvidenceError(res, err, 'No se pudo subir la evidencia.');
+    }
+  });
+
+  // Devuelve una URL firmada de vida corta. Verifica ownership contra el estado local.
+  app.get('/api/evidencias/:publicId/view-url', (req, res) => {
+    try {
+      const publicId = req.params.publicId;
+      const record = findRecordByEvidencePublicId(publicId);
+      if (!record || !record.evidence) {
+        return res.status(403).json({ error: 'La evidencia no existe o no pertenece a tu empresa.' });
+      }
+      const requested = Number(req.query.expiresIn);
+      const expiresIn = Number.isFinite(requested) && requested > 0 ? requested : undefined;
+      const url = getSignedViewUrl({
+        publicId: record.evidence.publicId,
+        resourceType: record.evidence.resourceType,
+        format: record.evidence.format,
+        expiresIn,
+      });
+      res.json({ url });
+    } catch (err) {
+      respondEvidenceError(res, err, 'No se pudo generar la URL de la evidencia.');
+    }
+  });
+
+  // Borra la evidencia (solo con ownership válido) y limpia el campo del registro.
+  app.delete('/api/evidencias/:publicId', async (req, res) => {
+    try {
+      const publicId = req.params.publicId;
+      const record = findRecordByEvidencePublicId(publicId);
+      if (!record || !record.evidence) {
+        return res.status(403).json({ error: 'La evidencia no existe o no pertenece a tu empresa.' });
+      }
+      await deleteEvidence({
+        publicId: record.evidence.publicId,
+        resourceType: record.evidence.resourceType,
+      });
+      record.evidence = null;
+      saveDatabase(db);
+      res.status(204).end();
+    } catch (err) {
+      respondEvidenceError(res, err, 'No se pudo eliminar la evidencia.');
+    }
   });
 
   // Vite / Static middleware

@@ -265,6 +265,14 @@ export class DocumentAssistant {
       });
     }
 
+    // Regla: un mismo documento no debe sugerir Gastos y Compras a la vez
+    // (evita doble conteo del mismo comprobante en ambos módulos).
+    if (moduleSuggestions.some((s) => s.targetModule === 'gastos')) {
+      for (let i = moduleSuggestions.length - 1; i >= 0; i -= 1) {
+        if (moduleSuggestions[i].targetModule === 'compras') moduleSuggestions.splice(i, 1);
+      }
+    }
+
     // 6. Accountant observations
     const accountantObservations: string[] = [];
     if (duplicates.length > 0) {

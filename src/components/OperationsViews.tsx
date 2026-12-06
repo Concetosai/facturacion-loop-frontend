@@ -8,6 +8,7 @@ import {
   Plus,
   Receipt,
   Search,
+  ShieldAlert,
   ShoppingCart,
   Sparkles,
   Upload,
@@ -15,6 +16,8 @@ import {
 } from 'lucide-react';
 import type {
   ClientRecord,
+  EvidenceMetadata,
+  ExpenseDuplicateMatch,
   ExpenseRecord,
   InvoiceRecord,
   PortalDocument,
@@ -45,6 +48,46 @@ import { ExpenseDetailModal } from './ExpenseDetailModal';
 import { UniversalFilterBar } from './UniversalFilterBar';
 import { ConfigurableTable, type TableColumn } from './ViewModeSwitcher';
 import { PeriodClosingModal } from './PeriodClosingModal';
+
+/* ----------------------------------------------------------------------------
+ * Evidencias. Botón único que pide una URL firmada bajo demanda y abre el
+ * comprobante en una pestaña nueva. Solo aparece si el registro tiene evidencia.
+ * --------------------------------------------------------------------------*/
+const EvidenceButton: React.FC<{
+  evidence?: EvidenceMetadata | null;
+  compact?: boolean;
+}> = ({ evidence, compact }) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!evidence?.publicId) return null;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={async () => {
+          setLoading(true);
+          setError(null);
+          try {
+            await portalApi.openEvidence(evidence);
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'No se pudo abrir la evidencia.');
+          } finally {
+            setLoading(false);
+          }
+        }}
+        disabled={loading}
+        className="min-h-[34px] px-2.5 rounded-lg border border-[#D9E8E2] dark:border-[#244B47] hover:border-[#00D9C0] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-60"
+        title="Ver evidencia adjunta"
+      >
+        <Eye className="w-3.5 h-3.5" />
+        {!compact && <span>{loading ? 'Abriendo…' : 'Ver evidencia'}</span>}
+      </button>
+      {error && (
+        <span className="text-[10px] text-[#B91C1C] dark:text-[#F87171] max-w-[160px]">{error}</span>
+      )}
+    </span>
+  );
+};
 
 /* ============================================================================
  * 03. MIS COMPRAS
@@ -100,6 +143,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [duplicateWarning, setDuplicateWarning] = useState<ExpenseDuplicateMatch[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const receivedInvoices = useMemo(
@@ -231,9 +275,25 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
     []
   );
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performSave = async (bypassDuplicateCheck: boolean) => {
     setError(null);
+    if (!bypassDuplicateCheck) {
+      try {
+        const foundDups = await portalApi.checkExpenseDuplicates({
+          proveedor,
+          rfcEmisor: rfcProveedor,
+          fecha,
+          monto: Number(total),
+        });
+        if (foundDups.length > 0) {
+          setDuplicateWarning(foundDups);
+          return;
+        }
+      } catch {
+        // El aviso no debe bloquear el registro si la verificación falla.
+      }
+    }
+    setDuplicateWarning([]);
     try {
       setSaving(true);
       let base64Data: string | undefined;
@@ -271,6 +331,11 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void performSave(false);
   };
 
   return (
@@ -500,6 +565,39 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
             </div>
           )}
 
+          {duplicateWarning.length > 0 && (
+            <div className="p-3 rounded-2xl bg-[#C6A66B]/16 border border-[#C6A66B] space-y-2 text-xs">
+              <div className="flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-[#8F6F36] dark:text-[#C6A66B] shrink-0 mt-0.5" />
+                <p className="font-semibold text-[#8F6F36] dark:text-[#C6A66B]">
+                  Posible duplicado con un registro existente (gasto o compra). Puedes guardar de todas formas.
+                </p>
+              </div>
+              {duplicateWarning.map((d) => (
+                <p key={d.id} className="opacity-80">
+                  {d.source === 'purchase' ? 'Compra' : 'Gasto'}: {d.label} — {d.reason}
+                </p>
+              ))}
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDuplicateWarning([])}
+                  className="px-3 py-1.5 rounded-lg border border-[#D9E8E2] dark:border-[#244B47] font-medium"
+                >
+                  Seguir editando
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void performSave(true)}
+                  disabled={saving}
+                  className="px-4 py-1.5 rounded-lg bg-[#8F6F36] text-white font-semibold"
+                >
+                  Guardar de todas formas
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
@@ -649,6 +747,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                   <span className="font-mono-tabular font-bold text-sm">
                     {formatCurrencyMXN(p.total)}
                   </span>
+                  <EvidenceButton evidence={p.evidence} />
                   {p.documentoId && (
                     <button
                       type="button"
@@ -1319,6 +1418,7 @@ export const ReceiptsView: React.FC<ReceiptsViewProps> = ({
                   )}
                   <SemanticStatus status={r.estadoRevision} />
                   <span className="font-mono-tabular font-bold text-sm">{formatCurrencyMXN(r.monto)}</span>
+                  <EvidenceButton evidence={r.evidence} />
                   {r.documentoId && (
                     <button
                       type="button"
@@ -1707,6 +1807,7 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
                 <Eye className="w-3.5 h-3.5" />
                 <span>Ficha</span>
               </button>
+              <EvidenceButton evidence={exp.evidence} compact />
               {exp.documentoId && (
                 <button
                   type="button"
@@ -1744,6 +1845,7 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
                 >
                   Ver ficha →
                 </button>
+                <EvidenceButton evidence={exp.evidence} compact />
               </div>
             </div>
           )}
@@ -1836,6 +1938,7 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
                       <Eye className="w-3.5 h-3.5" />
                       <span>Ver ficha</span>
                     </button>
+                    <EvidenceButton evidence={exp.evidence} />
                     {exp.documentoId && (
                       <button
                         type="button"

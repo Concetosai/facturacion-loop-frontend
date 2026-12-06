@@ -24,6 +24,7 @@ import {
 import type {
   ArithmeticCheck,
   DocumentExtractionResult,
+  EvidenceKind,
   ExpenseCategory,
   ExpenseDuplicateMatch,
   ExpenseFieldConfidenceMeta,
@@ -127,6 +128,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   const [showDuplicatePrompt, setShowDuplicatePrompt] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [evidenceWarning, setEvidenceWarning] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -159,6 +161,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
       setDuplicates([]);
       setShowDuplicatePrompt(false);
       setError(null);
+      setEvidenceWarning(null);
     }
   }, [open]);
 
@@ -408,7 +411,34 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
         base64Data: base64Data || undefined,
       });
 
-      onCreated(created);
+      // El registro ya quedó creado. La evidencia se sube después y NUNCA
+      // bloquea el guardado: si falla, se avisa y el usuario decide cerrar.
+      let saved = created;
+      if (file && base64Data && !isXml) {
+        try {
+          const kind: EvidenceKind = isPdf ? 'invoice_pdf' : 'ticket_image';
+          const evidence = await portalApi.uploadRecordEvidence({
+            companyId: created.companyId,
+            recordId: created.id,
+            kind,
+            originalName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            base64Data,
+          });
+          saved = { ...created, evidence };
+        } catch (evidenceErr) {
+          console.warn('[evidencias] No se pudo adjuntar la evidencia del gasto:', evidenceErr);
+          onCreated(saved);
+          setEvidenceWarning(
+            evidenceErr instanceof Error
+              ? `El gasto se guardó, pero no se pudo adjuntar la evidencia: ${evidenceErr.message}`
+              : 'El gasto se guardó, pero no se pudo adjuntar la evidencia.'
+          );
+          return;
+        }
+      }
+
+      onCreated(saved);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar el gasto.');
@@ -1279,23 +1309,28 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                             className="p-2.5 rounded-xl bg-white/80 dark:bg-[#071A19]/80 border border-[#C6A66B]/40 flex items-center justify-between gap-2"
                           >
                             <div>
-                              <p className="font-semibold">{d.label}</p>
+                              <p className="font-semibold">
+                                {d.source === 'purchase' ? 'Compra: ' : ''}
+                                {d.label}
+                              </p>
                               <p className="opacity-75">
                                 {d.reason}
                                 {d.fecha ? ` · ${d.fecha}` : ''}
                                 {d.monto ? ` · ${formatCurrencyMXN(d.monto)}` : ''}
                               </p>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                onClose();
-                                onInspectExistingExpense(d.id);
-                              }}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#071A19] text-[#00D9C0] font-semibold whitespace-nowrap shrink-0"
-                            >
-                              Revisar existente
-                            </button>
+                            {d.source !== 'purchase' && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onClose();
+                                  onInspectExistingExpense(d.id);
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#071A19] text-[#00D9C0] font-semibold whitespace-nowrap shrink-0"
+                              >
+                                Revisar existente
+                              </button>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -1317,6 +1352,13 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                         Guardar de todas formas
                       </button>
                     </div>
+                  </div>
+                )}
+
+                {evidenceWarning && (
+                  <div className="p-3 rounded-xl bg-[#8F6F36]/10 border border-[#8F6F36]/30 text-xs text-[#8F6F36] dark:text-[#C6A66B] flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{evidenceWarning}</span>
                   </div>
                 )}
 

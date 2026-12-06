@@ -122,6 +122,30 @@ export class PeriodClosingService {
     let possibleDuplicates = 0;
     let recordsWithObservations = 0;
 
+    // Detección de posible duplicado cruzado Gastos↔Compras (mismo proveedor/RFC,
+    // monto y fecha ±1 día). Solo marca el aviso: no altera los totales.
+    const normKey = (s?: string) => normalizeText(s || '').trim();
+    const normRfcKey = (s?: string) => (s || '').trim().toUpperCase();
+    const dayDiffKey = (a?: string, b?: string): number => {
+      if (!a || !b) return Number.POSITIVE_INFINITY;
+      const ta = Date.parse(a.slice(0, 10));
+      const tb = Date.parse(b.slice(0, 10));
+      if (Number.isNaN(ta) || Number.isNaN(tb)) return Number.POSITIVE_INFINITY;
+      return Math.abs(ta - tb) / 86400000;
+    };
+    const sameSupplierKey = (
+      aName?: string,
+      aRfc?: string,
+      bName?: string,
+      bRfc?: string
+    ): boolean =>
+      Boolean(
+        (aRfc && bRfc && normRfcKey(aRfc) === normRfcKey(bRfc)) ||
+          (aName && bName && normKey(aName) === normKey(bName))
+      );
+    const periodGastos: Array<{ proveedor?: string; rfc?: string; fecha: string; monto: number }> = [];
+    const periodCompras: Array<{ proveedor?: string; rfc?: string; fecha: string; monto: number }> = [];
+
     if (modules.includes('gastos')) {
       const seenKeys = new Map<string, number>();
       for (const exp of state.expenses) {
@@ -137,6 +161,12 @@ export class PeriodClosingService {
         }
         const dupKey = `${exp.fecha.slice(0, 10)}|${exp.monto.toFixed(2)}`;
         seenKeys.set(dupKey, (seenKeys.get(dupKey) || 0) + 1);
+        periodGastos.push({
+          proveedor: exp.proveedor,
+          rfc: exp.rfcEmisor,
+          fecha: exp.fecha,
+          monto: exp.monto,
+        });
 
         includedRecords.push({
           module: 'gastos',
@@ -165,6 +195,12 @@ export class PeriodClosingService {
         if ((pur.estadoRevision && pur.estadoRevision !== 'Validado') || pur.estadoComprobante === 'Sin comprobante') {
           pendingRecords += 1;
         }
+        periodCompras.push({
+          proveedor: pur.proveedor,
+          rfc: pur.rfcProveedor,
+          fecha: pur.fecha,
+          monto: pur.total,
+        });
         includedRecords.push({
           module: 'compras',
           recordId: pur.id,
@@ -178,13 +214,35 @@ export class PeriodClosingService {
       }
     }
 
+    // Duplicado cruzado Gastos↔Compras: mismo proveedor/RFC + monto + fecha ±1 día.
+    // Se cuenta como posible duplicado (aviso). No modifica los totales.
+    if (modules.includes('gastos') && modules.includes('compras')) {
+      const matchedCompras = new Set<number>();
+      for (const gasto of periodGastos) {
+        const idx = periodCompras.findIndex(
+          (compra, i) =>
+            !matchedCompras.has(i) &&
+            Math.abs(compra.monto - gasto.monto) <= 0.5 &&
+            dayDiffKey(gasto.fecha, compra.fecha) <= 1 &&
+            sameSupplierKey(gasto.proveedor, gasto.rfc, compra.proveedor, compra.rfc)
+        );
+        if (idx >= 0) {
+          matchedCompras.add(idx);
+          possibleDuplicates += 1;
+        }
+      }
+    }
+
     if (modules.includes('recibos')) {
       for (const rec of state.receipts) {
         if (rec.companyId !== cid || rec.archived) continue;
         if (!inDateRange(rec.fechaPago, bounds.fechaInicio, bounds.fechaFin)) continue;
         if (!matchesCategories(rec.tipoRecibo || 'Recibo de pago', categories)) continue;
 
-        totalRecibos += rec.monto;
+        // Un recibo ligado a una operación (factura/compra/gasto/venta) ya está
+        // contado por esa operación, por lo que no suma al cierre. Un recibo sin
+        // vínculo (anticipo o pago sin operación) sí suma.
+        if (!rec.linkedEntityId) totalRecibos += rec.monto;
         if (rec.documentoId) referencedDocIds.add(rec.documentoId);
         if (rec.estadoRevision !== 'Validado') pendingRecords += 1;
         includedRecords.push({
