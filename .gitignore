@@ -9,3 +9,4 @@ coverage/
 google_docs/*.json
 data/portal-db.json
 data/uploads/
+data/*.backup*.json

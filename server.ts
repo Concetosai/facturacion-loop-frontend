@@ -917,6 +917,11 @@ function nowTimeLabel(): string {
 
 async function startServer() {
   const app = express();
+
+  app.use((req, res, next) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'unsafe-none');
+    next();
+  });
   const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '16mb' }));
