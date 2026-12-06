@@ -81,7 +81,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'contador_ocr', label: 'Documentos OCR (Contador)', icon: Sparkles, group: 'comunicacion' },
   { id: 'perfil', label: 'Mi Perfil y Empresa', icon: User, group: 'cuenta' },
   { id: 'configuracion', label: 'Configuración', icon: Settings, group: 'cuenta' },
-  { id: 'sat', label: 'SAT — Mi Guía Fiscal', icon: Shield, group: 'principal' },
 ];
 
 export default function App() {
