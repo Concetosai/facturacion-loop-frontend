@@ -80,6 +80,8 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   onInspectExistingExpense,
 }) => {
   const [reviewStep, setReviewStep] = useState<1 | 2>(1);
+  const [satDisclaimerAccepted, setSatDisclaimerAccepted] = useState(false);
+  const [showSatWarning, setShowSatWarning] = useState(false);
   const [step, setStep] = useState<'intake' | 'analyzing' | 'form'>('intake');
   const [stageIndex, setStageIndex] = useState(0);
   const [stageLabel, setStageLabel] = useState<string>(EXPENSE_OCR_STAGES[0]);
@@ -133,6 +135,13 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (showSatWarning) {
+      const timer = setTimeout(() => setShowSatWarning(false), 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [showSatWarning]);
 
   useEffect(() => {
     if (open) {
@@ -309,6 +318,10 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
 
   const performSave = async (bypassDuplicateCheck = false) => {
     setError(null);
+    if (!satDisclaimerAccepted) {
+      setError('Debes marcar la casilla de confirmación del SAT antes de guardar.');
+      return;
+    }
     const totalNum = Number(draft.monto);
     if (!draft.concepto.trim()) {
       setError('Captura un concepto para el gasto.');
@@ -858,7 +871,52 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                   </div>
                 )}
 
-                {!file && (
+                
+                {/* Leyenda del SAT y Checkbox */}
+                <div className="p-5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-600/50 space-y-3 shadow-sm">
+                  <div className="flex items-start gap-2.5">
+                    <ShieldAlert className="w-6 h-6 text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-base text-amber-800 dark:text-amber-400">
+                        Requisito para deducir tu gasto ante el SAT
+                      </p>
+                      <p className="text-sm text-amber-900/90 dark:text-amber-200/90 mt-1 leading-relaxed">
+                        Para que tu despacho contable pueda deducir este gasto (y te genere un beneficio fiscal), es indispensable llenar correctamente los datos principales. Si faltan datos, el gasto no será válido para el SAT.
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <label className="flex items-start gap-2.5 cursor-pointer p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={satDisclaimerAccepted}
+                      onChange={(e) => {
+                        setSatDisclaimerAccepted(e.target.checked);
+                        if (e.target.checked) setShowSatWarning(true);
+                      }}
+                      className="mt-0.5 w-4 h-4 text-[#00D9C0] rounded border-gray-300 focus:ring-[#00D9C0]"
+                    />
+                    <span className="text-sm font-bold text-amber-900 dark:text-amber-100">
+                      Confirmo que he leído y entiendo que estos son los datos mínimos requeridos por el SAT para que mi gasto sea deducible.
+                    </span>
+                  </label>
+                </div>
+
+                {/* Alerta Naranja al aceptar */}
+                {showSatWarning && (
+                  <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[400px] z-[100] p-4 rounded-xl bg-orange-500 text-white shadow-2xl flex items-start gap-3 animate-in fade-in slide-in-from-bottom-5 border border-orange-600">
+                    <AlertTriangle className="w-6 h-6 text-white shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-sm">¡Atención!</p>
+                      <p className="text-xs mt-1 opacity-90">Si dejas campos vacíos, el sistema marcará este gasto como "No deducible". Asegúrate de que el monto y el concepto coincidan con tu ticket.</p>
+                    </div>
+                    <button type="button" onClick={() => setShowSatWarning(false)} className="ml-auto text-white/70 hover:text-white transition-colors">
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                )}
+
+{!file && (
                   <div className="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-[#071A19]/60 border border-[#D9E8E2] dark:border-[#244B47] text-xs">
                     <span>¿Quieres adjuntar fotografía o PDF para lectura automática?</span>
                     <div className="flex items-center gap-2 shrink-0">
@@ -1393,7 +1451,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                     <button type="button" onClick={() => setReviewStep(2)} className="px-4 py-2 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800">
                       + Añadir Detalles Fiscales
                     </button>
-                    <button type="submit" className="px-6 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:ring-4 focus:ring-teal-300">
+                    <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`px-6 py-2 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
                       Guardar Gasto ✓
                     </button>
                   </>
@@ -1402,7 +1460,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                     <button type="button" onClick={() => setReviewStep(1)} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
                       ← Volver a Datos Básicos
                     </button>
-                    <button type="submit" className="px-6 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:ring-4 focus:ring-teal-300">
+                    <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`px-6 py-2 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
                       Guardar Gasto ✓
                     </button>
                   </>
