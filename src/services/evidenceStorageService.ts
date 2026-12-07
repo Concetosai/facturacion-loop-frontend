@@ -178,7 +178,7 @@ export async function uploadEvidence(
           // En modo Dynamic folders `asset_folder` controla la carpeta visual.
           // No se usa el parámetro legacy `folder` (obsoleto).
           asset_folder: assetFolder,
-          type: 'authenticated',
+          type: 'upload',
           resource_type: resourceType,
           overwrite: false,
           unique_filename: false,
@@ -193,13 +193,27 @@ export async function uploadEvidence(
       stream.end(fileBuffer);
     });
 
+    const cloudData = result as {
+      format?: string;
+      bytes?: number;
+      secure_url?: string;
+    };
+    const assetFormat = cloudData.format || '';
+    const assetBytes = typeof cloudData.bytes === 'number' ? cloudData.bytes : fileBuffer.length;
+    const ext = assetFormat ? `.${assetFormat}` : '';
+    const baseUrl = `https://res.cloudinary.com/${cfg.cloudName}/image/upload`;
+    const secureUrl = cloudData.secure_url || `${baseUrl}/${publicId}${ext}`;
+    const thumbUrl = `${baseUrl}/w_200,h_200,c_thumb/${publicId}${ext}`;
+
     return {
-      publicId: String(result.public_id),
-      resourceType: String(result.resource_type),
-      format: String(result.format ?? ''),
-      bytes: Number(result.bytes ?? fileBuffer.length),
-      createdAt: String(result.created_at ?? new Date().toISOString()),
-      deliveryType: String(result.type ?? 'authenticated'),
+      publicId,
+      resourceType,
+      format: assetFormat,
+      bytes: assetBytes,
+      createdAt: new Date().toISOString(),
+      deliveryType: 'upload',
+      secureUrl,
+      thumbUrl,
     };
   } catch (error) {
     throw mapCloudinaryError(error, 'No se pudo subir la evidencia al almacenamiento.');
@@ -233,7 +247,7 @@ export function getSignedViewUrl(params: SignedViewUrlParams): string {
     const deliveryFormat = resourceType === 'image' ? format || '' : '';
     return cloudinary.utils.private_download_url(publicId, deliveryFormat, {
       resource_type: resourceType,
-      type: 'authenticated',
+      type: 'upload',
       expires_at: expiresAt,
     });
   } catch (error) {
@@ -250,7 +264,7 @@ export async function deleteEvidence(params: DeleteEvidenceParams): Promise<bool
   try {
     const result = await cloudinary.uploader.destroy(publicId, {
       resource_type: resourceType,
-      type: 'authenticated',
+      type: 'upload',
       invalidate: true,
     });
     return (result as { result?: string })?.result === 'ok';

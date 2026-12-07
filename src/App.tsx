@@ -390,13 +390,15 @@ export default function App() {
                         className={`w-full min-h-[42px] flex items-center justify-between gap-3 px-3 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
                           active
                             ? 'bg-[#102B29] text-[#00D9C0] border border-[#00D9C0]/35'
-                            : 'text-[#D9E8E2]/80 hover:bg-[#102B29]/65 hover:text-[#F2F7F5] border border-transparent'
+                            : item.id === 'gastos'
+                              ? 'bg-orange-500/15 text-orange-500 border border-orange-500/30 hover:bg-orange-500/25 font-bold'
+                              : 'text-[#D9E8E2]/80 hover:bg-[#102B29]/65 hover:text-[#F2F7F5] border border-transparent'
                         }`}
                       >
                         <span className="flex items-center gap-3 min-w-0">
                           <Icon
                             className={`w-[18px] h-[18px] shrink-0 ${
-                              active ? 'text-[#00D9C0]' : 'text-[#55D6B0]/80'
+                              active ? 'text-[#00D9C0]' : item.id === 'gastos' ? 'text-orange-500' : 'text-[#55D6B0]/80'
                             }`}
                           />
                           {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
@@ -620,11 +622,13 @@ export default function App() {
                       className={`w-full min-h-[44px] flex items-center justify-between gap-3 px-3 rounded-xl text-sm font-medium ${
                         active
                           ? 'bg-[#102B29] text-[#00D9C0] border border-[#00D9C0]/35'
-                          : 'text-[#D9E8E2]/85 hover:bg-[#102B29]/60'
+                          : item.id === 'gastos'
+                            ? 'bg-orange-500/15 text-orange-500 border border-orange-500/30 hover:bg-orange-500/25'
+                            : 'text-[#D9E8E2]/85 hover:bg-[#102B29]/60'
                       }`}
                     >
                       <span className="flex items-center gap-3">
-                        <Icon className="w-4 h-4 text-[#55D6B0]" />
+                        <Icon className={`w-4 h-4 ${item.id === 'gastos' && !active ? 'text-orange-500' : 'text-[#55D6B0]'}`} />
                         <span>{item.label}</span>
                       </span>
                       {count > 0 && (

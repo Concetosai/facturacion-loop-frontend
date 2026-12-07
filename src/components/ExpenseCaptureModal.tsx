@@ -31,7 +31,7 @@ import type {
   ExpenseRecord,
   FieldConfidence,
 } from '../types/portal';
-import { portalApi } from '../lib/api';
+import { getEmpresaId, portalApi } from '../lib/api';
 import {
   formatCurrencyMXN,
   formatFileSize,
@@ -45,6 +45,7 @@ import {
   type ExpenseAutoFillDraft,
 } from '../services/expenseOcrProvider';
 import { ConfidenceIndicator } from './StatusText';
+import { analyzeReceiptWithOllama } from '../lib/ollamaOcr';
 
 export const PRIMARY_EXPENSE_CATEGORIES: ExpenseCategory['name'][] = [
   'Transporte y gasolina',
@@ -73,6 +74,15 @@ interface ExpenseCaptureModalProps {
   onInspectExistingExpense: (expenseId: string) => void;
 }
 
+
+const getEvidencePreviewUrl = (evidence: any, fallbackBase64?: string): string | undefined => {
+  if (evidence?.secureUrl) return evidence.secureUrl;
+  if (evidence?.publicId) {
+    return `https://res.cloudinary.com/fdi2ldth/image/upload/${evidence.publicId}`;
+  }
+  return fallbackBase64;
+};
+
 export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   open,
   onClose,
@@ -80,7 +90,9 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   onInspectExistingExpense,
 }) => {
   const [reviewStep, setReviewStep] = useState<1 | 2>(1);
-  const [satDisclaimerAccepted, setSatDisclaimerAccepted] = useState(false);
+  const [satDisclaimerAccepted, setSatDisclaimerAccepted] = useState<boolean>(() => {
+    try { return localStorage.getItem('satDisclaimerAccepted') === 'true'; } catch { return false; }
+  });
   const [showSatWarning, setShowSatWarning] = useState(false);
   const [step, setStep] = useState<'intake' | 'analyzing' | 'form'>('intake');
   const [stageIndex, setStageIndex] = useState(0);
@@ -217,20 +229,50 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
           ? 'application/pdf'
           : 'image/jpeg');
 
-      const result = await defaultExpenseOcrProvider.analyzeReceipt(
-        {
-          nombreArchivo: pickedFile.name,
-          mimeType,
-          base64Data: b64,
-          xmlText: xmlContent || undefined,
-        },
-        (idx, label) => {
-          setStageIndex(idx);
-          setStageLabel(label);
-        }
-      );
+      let result;
+      if (pickedFile.type.startsWith('image/')) {
+        // Usar Ollama para imágenes
+        result = await analyzeReceiptWithOllama(b64);
+      } else {
+        // Usar el proveedor original para XML/PDF
+        result = await defaultExpenseOcrProvider.analyzeReceipt(
+          {
+            nombreArchivo: pickedFile.name,
+            mimeType,
+            base64Data: b64,
+            xmlText: xmlContent || undefined,
+          },
+          (idx, label) => {
+            setStageIndex(idx);
+            setStageLabel(label);
+          }
+        );
+      }
 
-      setDraft(result.draft);
+      // Normalizar fechas del OCR: dd/mm/yyyy -> yyyy-mm-dd, y "N/A" -> hoy
+      const normalizeDate = (v: unknown): string | undefined => {
+        if (typeof v !== 'string' || !v.trim() || v.trim().toUpperCase() === 'N/A') return undefined;
+        const s = v.trim();
+        // Ya está en formato ISO
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        // Formato dd/mm/yyyy o mm/dd/yyyy
+        const m = s.match(/^(\d{1,2})[\/](\d{1,2})[\/](\d{4})$/);
+        if (m) {
+          const [, a, b, y] = m;
+          // Asumir dd/mm/yyyy (formato mexicano)
+          const dd = a.padStart(2, '0');
+          const mm = b.padStart(2, '0');
+          return `${y}-${mm}-${dd}`;
+        }
+        return s;
+      };
+      const normalizedDraft = {
+        ...result.draft,
+        fecha: normalizeDate(result.draft.fecha) || new Date().toISOString().slice(0, 10),
+        fechaPago: normalizeDate(result.draft.fechaPago),
+        fechaVencimiento: normalizeDate(result.draft.fechaVencimiento),
+      };
+      setDraft(normalizedDraft);
       setFieldConfidences(result.fieldConfidences);
       setOverallConfidence(result.overallConfidence);
       setOverallScore(result.overallConfidenceScore);
@@ -319,7 +361,9 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   const performSave = async (bypassDuplicateCheck = false) => {
     setError(null);
     if (!satDisclaimerAccepted) {
-      setError('Debes marcar la casilla de confirmación del SAT antes de guardar.');
+      setError('Para guardar el gasto, primero debes marcar la casilla de confirmación del SAT (recuadro amarillo).');
+      // Hacer scroll hacia arriba para que el usuario vea el recuadro rojo
+      document.querySelector('.overflow-y-auto')?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     const totalNum = Number(draft.monto);
@@ -430,24 +474,55 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
       if (file && base64Data && !isXml) {
         try {
           const kind: EvidenceKind = isPdf ? 'invoice_pdf' : 'ticket_image';
-          const evidence = await portalApi.uploadRecordEvidence({
-            companyId: created.companyId,
-            recordId: created.id,
-            kind,
-            originalName: file.name,
-            mimeType: file.type || 'application/octet-stream',
-            base64Data,
-          });
-          saved = { ...created, evidence };
+          const rawCreated = created as unknown as Record<string, unknown>;
+          const nested =
+            rawCreated.data && typeof rawCreated.data === 'object'
+              ? (rawCreated.data as Record<string, unknown>)
+              : rawCreated.gasto && typeof rawCreated.gasto === 'object'
+              ? (rawCreated.gasto as Record<string, unknown>)
+              : rawCreated;
+          const evidCompanyId = String(
+            nested.companyId ??
+              nested.empresa_id ??
+              nested.company_id ??
+              rawCreated.companyId ??
+              rawCreated.empresa_id ??
+              getEmpresaId() ??
+              ''
+          ).trim();
+          const evidRecordId = String(
+            nested.id ??
+              nested.gasto_id ??
+              nested.recordId ??
+              rawCreated.id ??
+              rawCreated.gasto_id ??
+              ''
+          ).trim();
+          if (!evidCompanyId || !evidRecordId) {
+            console.warn('[evidencias] companyId/recordId no disponibles, se omite adjunto.', {
+              companyId: evidCompanyId,
+              recordId: evidRecordId,
+              keys: Object.keys(rawCreated),
+            });
+          } else {
+            const evidence = await portalApi.uploadRecordEvidence({
+              companyId: evidCompanyId,
+              recordId: evidRecordId,
+              kind,
+              originalName: file.name,
+              mimeType: file.type || 'application/octet-stream',
+              base64Data,
+            });
+            saved = { ...created, evidence };
+          }
         } catch (evidenceErr) {
           console.warn('[evidencias] No se pudo adjuntar la evidencia del gasto:', evidenceErr);
-          onCreated(saved);
           setEvidenceWarning(
             evidenceErr instanceof Error
               ? `El gasto se guardó, pero no se pudo adjuntar la evidencia: ${evidenceErr.message}`
               : 'El gasto se guardó, pero no se pudo adjuntar la evidencia.'
           );
-          return;
+          // NO return: cerrar el modal de todas formas
         }
       }
 
@@ -498,6 +573,8 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   ) => {
     const k = String(key);
     const val = String(draft[key] ?? '');
+    const isEmpty = val.trim() === '';
+
     return (
       <div className={opts?.colSpan2 ? 'sm:col-span-2 space-y-1' : 'space-y-1'}>
         <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -505,7 +582,20 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
             {label}
             {opts?.required ? ' *' : ''}
           </label>
-          {renderConfidenceMeta(k)}
+          
+          {/* Si el campo está vacío, mostramos el botón para autocompletar con "NO DISPONIBLE" */}
+          {isEmpty ? (
+            <button
+              type="button"
+              onClick={() => updateDraft(key, 'NO DISPONIBLE' as any)}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium bg-gray-100 dark:bg-[#1E4440] text-gray-500 dark:text-[#D9E8E2]/70 border-gray-300 dark:border-[#244B47] hover:bg-gray-200 dark:hover:bg-[#244B47] hover:text-gray-700 dark:hover:text-[#F2F7F5] transition-colors cursor-pointer"
+              title="Haz clic para confirmar que este dato no está disponible"
+            >
+              <span>No disponible</span>
+            </button>
+          ) : (
+            renderConfidenceMeta(k)
+          )}
         </div>
         <input
           type={opts?.type || 'text'}
@@ -515,7 +605,14 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
           onFocus={() => {
             if (fieldConfidences[k]?.bbox) setActiveFieldKey(k);
           }}
-          onChange={(e) => updateDraft(key, e.target.value as ExpenseAutoFillDraft[typeof key])}
+          onChange={(e) => {
+            let val = e.target.value;
+            const keyStr = String(key).toLowerCase();
+            if ((!opts?.type || opts.type === 'text') && !keyStr.includes('correo') && !keyStr.includes('email')) {
+              val = val.toUpperCase();
+            }
+            updateDraft(key, val as ExpenseAutoFillDraft[typeof key]);
+          }}
           placeholder={
             opts?.placeholder ||
             (extraction ? 'No identificado — capturar si aplica' : '')
@@ -690,13 +787,18 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
             </div>
 
             <div className="w-full max-w-md space-y-3 text-left">
-              <div className="w-full h-2 rounded-full bg-[#D9E8E2] dark:bg-[#071A19] overflow-hidden">
-                <div
-                  className="h-full bg-[#00D9C0] transition-all duration-300"
-                  style={{
-                    width: `${Math.round(((stageIndex + 1) / EXPENSE_OCR_STAGES.length) * 100)}%`,
-                  }}
-                />
+              <div className="flex items-center gap-3 w-full">
+                <div className="flex-1 h-2 rounded-full bg-[#D9E8E2] dark:bg-[#071A19] overflow-hidden">
+                  <div
+                    className="h-full bg-[#00D9C0] transition-all duration-300"
+                    style={{
+                      width: `${Math.round(((stageIndex + 1) / EXPENSE_OCR_STAGES.length) * 100)}%`,
+                    }}
+                  />
+                </div>
+                <span className="text-xs font-mono-tabular font-bold text-[#00D9C0]">
+                  {Math.round(((stageIndex + 1) / EXPENSE_OCR_STAGES.length) * 100)}%
+                </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
@@ -778,7 +880,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex-1 overflow-auto p-4 flex items-center justify-center">
+                  <div className="flex-1 overflow-auto p-4 flex items-start justify-center">
                     {isXml ? (
                       <pre
                         className="w-full h-full max-h-[420px] overflow-auto text-[11px] font-mono-tabular text-[#D9E8E2] bg-[#102B29] p-3 rounded-xl border border-[#1E4440] whitespace-pre-wrap break-all"
@@ -789,7 +891,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                     ) : isPdf ? (
                       <iframe
                         title={file.name}
-                        src={base64Data}
+                        src={getEvidencePreviewUrl((draft as any).evidence, base64Data) || base64Data}
                         className="w-full h-[320px] lg:h-full min-h-[340px] rounded-xl bg-white"
                       />
                     ) : (
@@ -801,9 +903,9 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                         }}
                       >
                         <img
-                          src={base64Data}
+                          src={getEvidencePreviewUrl((draft as any).evidence, base64Data) || base64Data}
                           alt={file.name}
-                          className="max-w-full max-h-[440px] rounded-lg shadow-lg object-contain block"
+                          className="max-w-full rounded-lg shadow-lg object-contain block"
                         />
                         {activeBbox && (
                           <div
@@ -872,8 +974,8 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                 )}
 
                 
-                {/* Leyenda del SAT y Checkbox */}
-                <div className="p-5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-600/50 space-y-3 shadow-sm">
+                {/* Leyenda del SAT y Checkbox (solo si no se ha aceptado) */}
+                {!satDisclaimerAccepted && (<div className={`p-5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border space-y-3 shadow-sm transition-all duration-300 ${error && !satDisclaimerAccepted ? 'border-red-500 ring-2 ring-red-500/50 animate-pulse' : 'border-amber-300 dark:border-amber-600/50'}`}>
                   <div className="flex items-start gap-2.5">
                     <ShieldAlert className="w-6 h-6 text-amber-600 dark:text-amber-500 shrink-0 mt-0.5" />
                     <div>
@@ -891,8 +993,10 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                       type="checkbox"
                       checked={satDisclaimerAccepted}
                       onChange={(e) => {
-                        setSatDisclaimerAccepted(e.target.checked);
-                        if (e.target.checked) setShowSatWarning(true);
+                        const checked = e.target.checked;
+                        setSatDisclaimerAccepted(checked);
+                        try { localStorage.setItem('satDisclaimerAccepted', String(checked)); } catch {}
+                        if (checked) setShowSatWarning(true);
                       }}
                       className="mt-0.5 w-4 h-4 text-[#00D9C0] rounded border-gray-300 focus:ring-[#00D9C0]"
                     />
@@ -900,7 +1004,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                       Confirmo que he leído y entiendo que estos son los datos mínimos requeridos por el SAT para que mi gasto sea deducible.
                     </span>
                   </label>
-                </div>
+                </div>)}
 
                 {/* Alerta Naranja al aceptar */}
                 {showSatWarning && (
@@ -1321,7 +1425,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                   <textarea
                     rows={2}
                     value={notasObservaciones}
-                    onChange={(e) => setNotasObservaciones(e.target.value)}
+                    onChange={(e) => setNotasObservaciones(e.target.value.toUpperCase())}
                     placeholder="Ej. Viáticos de visita a cliente en Querétaro; autorizado por dirección."
                     className="w-full px-3 py-2 rounded-xl bg-[#F2F7F5] dark:bg-[#071A19] border border-[#D9E8E2] dark:border-[#244B47] text-sm focus:outline-none focus:ring-2 focus:ring-[#00D9C0]"
                   />
@@ -1329,28 +1433,28 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                     <input
                       type="text"
                       value={proyecto}
-                      onChange={(e) => setProyecto(e.target.value)}
+                      onChange={(e) => setProyecto(e.target.value.toUpperCase())}
                       placeholder="Proyecto relacionado (opcional)"
                       className="min-h-[38px] px-3 rounded-xl bg-[#F2F7F5] dark:bg-[#071A19] border border-[#D9E8E2] dark:border-[#244B47] text-xs"
                     />
                     <input
                       type="text"
                       value={motivo}
-                      onChange={(e) => setMotivo(e.target.value)}
+                      onChange={(e) => setMotivo(e.target.value.toUpperCase())}
                       placeholder="Motivo del gasto (opcional)"
                       className="min-h-[38px] px-3 rounded-xl bg-[#F2F7F5] dark:bg-[#071A19] border border-[#D9E8E2] dark:border-[#244B47] text-xs"
                     />
                     <input
                       type="text"
                       value={areaVehiculo}
-                      onChange={(e) => setAreaVehiculo(e.target.value)}
+                      onChange={(e) => setAreaVehiculo(e.target.value.toUpperCase())}
                       placeholder="Área o vehículo (opcional)"
                       className="min-h-[38px] px-3 rounded-xl bg-[#F2F7F5] dark:bg-[#071A19] border border-[#D9E8E2] dark:border-[#244B47] text-xs"
                     />
                     <input
                       type="text"
                       value={autorizadoPor}
-                      onChange={(e) => setAutorizadoPor(e.target.value)}
+                      onChange={(e) => setAutorizadoPor(e.target.value.toUpperCase())}
                       placeholder="Autorizado por (opcional)"
                       className="min-h-[38px] px-3 rounded-xl bg-[#F2F7F5] dark:bg-[#071A19] border border-[#D9E8E2] dark:border-[#244B47] text-xs"
                     />

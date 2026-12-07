@@ -29,6 +29,7 @@ import type {
   PortalDocument,
 } from '../types/portal';
 import { portalApi } from '../lib/api';
+import { apiFetch } from '../lib/apiClient';
 import {
   formatCurrencyMXN,
   formatDateTime,
@@ -117,6 +118,87 @@ export const ExpenseDetailModal: React.FC<ExpenseDetailModalProps> = ({
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [activeFieldKey, setActiveFieldKey] = useState<string | null>(null);
+  const [thumbBlobUrl, setThumbBlobUrl] = useState<string | null>(null);
+  const [thumbLoading, setThumbLoading] = useState<boolean>(false);
+  const [thumbError, setThumbError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let currentObjectUrl: string | null = null;
+
+    const rawEv = expense?.evidence as (Record<string, unknown> | null | undefined);
+    let rawThumb = '';
+    if (rawEv && typeof rawEv === 'object') {
+      const ev = rawEv as Record<string, unknown>;
+      const evThumb = typeof ev.thumbUrl === 'string' ? ev.thumbUrl.trim() : '';
+      const evSecure = typeof ev.secureUrl === 'string' ? ev.secureUrl.trim() : '';
+      const evPublicId = typeof ev.publicId === 'string' ? ev.publicId.trim() : '';
+      const evFormat = typeof ev.format === 'string' ? ev.format.trim() : '';
+      if (evThumb) {
+        rawThumb = evThumb;
+      } else if (evSecure) {
+        rawThumb = evSecure;
+      } else if (evPublicId) {
+        const ext = evFormat ? `.${evFormat}` : '';
+        rawThumb = `https://res.cloudinary.com/fdi2ldth/image/upload/w_200,h_200,c_thumb/${evPublicId}${ext}`;
+      }
+    }
+
+    setThumbError(null);
+    setThumbBlobUrl((prev) => {
+      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
+
+    if (!rawThumb || !expense) {
+      setThumbLoading(false);
+      return;
+    }
+
+    if (rawThumb.startsWith('data:') || rawThumb.startsWith('blob:')) {
+      setThumbBlobUrl(rawThumb);
+      setThumbLoading(false);
+      return;
+    }
+
+    setThumbLoading(true);
+    const isExternal = /^https?:\/\//i.test(rawThumb);
+    const fetcher = isExternal ? fetch : apiFetch;
+    fetcher(rawThumb)
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.blob();
+      })
+      .then((blob) => {
+        if (cancelled) {
+          URL.revokeObjectURL(URL.createObjectURL(blob));
+          return;
+        }
+        const objUrl = URL.createObjectURL(blob);
+        currentObjectUrl = objUrl;
+        setThumbBlobUrl(objUrl);
+        setThumbError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setThumbError(
+            err instanceof Error ? err.message : 'No se pudo cargar la miniatura.'
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setThumbLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+      }
+    };
+  }, [expense?.id, expense?.evidence]);
   const [showOcrText, setShowOcrText] = useState(false);
   const [showJson, setShowJson] = useState(false);
 
@@ -1202,26 +1284,43 @@ export const ExpenseDetailModal: React.FC<ExpenseDetailModalProps> = ({
                           )}
                         </div>
                       )
-                    ) : (
-                      <div className="text-center space-y-2 text-xs text-[#D9E8E2]/70 max-w-xs">
-                        <FileText className="w-8 h-8 mx-auto text-[#00D9C0]/70" />
-                        <p>
-                          {expense.archivoNombre
-                            ? `Comprobante registrado: ${expense.archivoNombre}.`
-                            : 'Este gasto fue capturado manualmente sin archivo adjunto.'}
-                        </p>
-                        {expense.documentoId && (
-                          <button
-                            type="button"
-                            onClick={() => portalApi.downloadDocument(expense.documentoId!)}
-                            className="px-3 py-1.5 rounded-lg bg-[#102B29] border border-[#00D9C0]/40 text-[#00D9C0] font-semibold inline-flex items-center gap-1.5"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            <span>Descargar respaldo</span>
-                          </button>
+                        ) : thumbLoading ? (
+                            <div className="text-center text-xs text-[#D9E8E2]/70 py-6">
+                              Cargando miniatura del comprobante...
+                            </div>
+                          ) : thumbBlobUrl ? (
+                            <img
+                              src={thumbBlobUrl}
+                              alt={expense.archivoNombre || 'Comprobante'}
+                              className="max-w-full max-h-[360px] rounded-lg border border-[#D9E8E2]/30 object-contain"
+                            />
+                          ) : thumbError ? (
+                            <div className="text-center text-xs text-[#F87171] max-w-xs space-y-1">
+                              <p>No se pudo mostrar la miniatura ({thumbError}).</p>
+                              <p className="text-[#D9E8E2]/65">
+                                Puedes abrir el comprobante completo desde el botón de evidencia.
+                              </p>
+                            </div>
+                          ) : (
+                          <div className="text-center space-y-2 text-xs text-[#D9E8E2]/70 max-w-xs">
+                            <FileText className="w-8 h-8 mx-auto text-[#00D9C0]/70" />
+                            <p>
+                              {expense.archivoNombre
+                                ? `Comprobante registrado: ${expense.archivoNombre}.`
+                                : 'Este gasto fue capturado manualmente sin archivo adjunto.'}
+                            </p>
+                            {expense.documentoId && (
+                              <button
+                                type="button"
+                                onClick={() => portalApi.downloadDocument(expense.documentoId!)}
+                                className="px-3 py-1.5 rounded-lg bg-[#102B29] border border-[#00D9C0]/40 text-[#00D9C0] font-semibold inline-flex items-center gap-1.5"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                                <span>Descargar respaldo</span>
+                              </button>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
                   </div>
                 </div>
 

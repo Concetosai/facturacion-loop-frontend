@@ -350,7 +350,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
         <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
-          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00D9C0] text-[#071A19] font-semibold text-sm hover:bg-[#55D6B0] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-500 text-white hover:bg-orange-600 font-semibold text-sm hover:bg-[#55D6B0] transition-colors whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           <span>{showForm ? 'Ocultar formulario' : 'Registrar compra'}</span>
@@ -609,7 +609,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[42px] px-5 rounded-xl bg-[#00D9C0] text-[#071A19] font-semibold text-sm hover:bg-[#55D6B0]"
+              className="min-h-[42px] px-5 rounded-xl bg-orange-500 text-white hover:bg-orange-600 font-semibold text-sm hover:bg-[#55D6B0]"
             >
               {saving ? 'Guardando...' : 'Guardar compra'}
             </button>
@@ -1047,7 +1047,7 @@ export const ReceiptsView: React.FC<ReceiptsViewProps> = ({
         <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
-          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00D9C0] text-[#071A19] font-semibold text-sm hover:bg-[#55D6B0] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-500 text-white hover:bg-orange-600 font-semibold text-sm hover:bg-[#55D6B0] transition-colors whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           <span>{showForm ? 'Cerrar' : 'Registrar pago / recibo'}</span>
@@ -1270,7 +1270,7 @@ export const ReceiptsView: React.FC<ReceiptsViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[42px] px-5 rounded-xl bg-[#00D9C0] text-[#071A19] font-semibold text-sm hover:bg-[#55D6B0]"
+              className="min-h-[42px] px-5 rounded-xl bg-orange-500 text-white hover:bg-orange-600 font-semibold text-sm hover:bg-[#55D6B0]"
             >
               {saving ? 'Guardando...' : 'Registrar recibo'}
             </button>
@@ -1672,7 +1672,7 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
         <button
           type="button"
           onClick={() => setCaptureModalOpen(true)}
-          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00D9C0] text-[#071A19] font-semibold text-sm hover:bg-[#55D6B0] transition-colors whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-500 text-white hover:bg-orange-600 font-semibold text-sm hover:bg-[#55D6B0] transition-colors whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           <span>Registrar nuevo gasto</span>

@@ -209,7 +209,7 @@ export const portalApi = {
     mimeType: string;
     base64Data: string;
   }): Promise<EvidenceMetadata> =>
-    localApiRequest<EvidenceMetadata>('/evidencias/upload', {
+    portalRequest<EvidenceMetadata>('/evidencias/upload', {
       method: 'POST',
       body: payload,
     }),
@@ -310,7 +310,7 @@ export const portalApi = {
 
     onStage?.(0, 'Recibiendo documento...');
     onStage?.(2, 'Procesando archivo...');
-    const result = await apiRequest<DocumentExtractionResult>('/documents/analyze', {
+    const result = await portalRequest<DocumentExtractionResult>('/documents/analyze', {
       method: 'POST',
       body: {
         nombreArchivo: payload.nombreArchivo,
@@ -553,7 +553,7 @@ export const portalApi = {
     mimeType?: string;
     base64Data?: string;
   }): Promise<PurchaseRecord> =>
-    portalRequest<PurchaseRecord>('/purchases', {
+    portalRequest<PurchaseRecord>('/compras', {
       method: 'POST',
       body: {
         proveedor: payload.proveedor,
@@ -602,7 +602,7 @@ export const portalApi = {
     mimeType?: string;
     base64Data?: string;
   }): Promise<ReceiptRecord> =>
-    portalRequest<ReceiptRecord>('/receipts', {
+    portalRequest<ReceiptRecord>('/recibos', {
       method: 'POST',
       body: {
         ...payload,

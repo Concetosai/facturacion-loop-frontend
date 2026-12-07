@@ -410,6 +410,8 @@ export interface EvidenceMetadata {
   bytes: number;
   createdAt: string;
   deliveryType: string;
+  thumbUrl?: string;
+  secureUrl?: string;
 }
 
 export interface PurchaseRecord {

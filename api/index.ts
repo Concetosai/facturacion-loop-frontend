@@ -2,22 +2,24 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
+import { exec } from 'child_process';
+import os from 'os';
 import { randomUUID } from 'crypto';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { DocumentIntelligenceService } from './src/services/documentIntelligence.ts';
-import { DocumentProcessingQueue } from './src/services/intelligence/DocumentProcessingQueue.ts';
-import { DocumentTypeDetector } from './src/services/intelligence/DocumentTypeDetector.ts';
-import type { PortalContextSnapshot } from './src/services/intelligence/DocumentAssistant.ts';
-import { executeGlobalSearch } from './src/services/globalSearchService.ts';
+import { DocumentIntelligenceService } from '../src/services/documentIntelligence.ts';
+import { DocumentProcessingQueue } from '../src/services/intelligence/DocumentProcessingQueue.ts';
+import { DocumentTypeDetector } from '../src/services/intelligence/DocumentTypeDetector.ts';
+import type { PortalContextSnapshot } from '../src/services/intelligence/DocumentAssistant.ts';
+import { executeGlobalSearch } from '../src/services/globalSearchService.ts';
 import {
   DEFAULT_UNIVERSAL_FILTER,
   queryModuleRecords,
-} from './src/services/universalFilterService.ts';
+} from '../src/services/universalFilterService.ts';
 import {
   ALL_CLOSING_MODULES,
   PeriodClosingService,
-} from './src/services/periodClosingService.ts';
+} from '../src/services/periodClosingService.ts';
 import type {
   AccountantRequest,
   ActivityEvent,
@@ -40,17 +42,17 @@ import type {
   SatModuleState,
   UniversalFilterState,
   ViewMode,
-} from './src/types/portal.ts';
+} from '../src/types/portal.ts';
 import {
   deleteEvidence,
   EvidenceStorageError,
   getSignedViewUrl,
   uploadEvidence,
-} from './src/services/evidenceStorageService.ts';
-import { FiscalRulesEngine } from './src/services/sat/fiscalRulesEngine.ts';
-import { ADN_QUESTIONS, getFirstQuestionId, getNextQuestionId } from './src/services/sat/adnQuestions.ts';
-import { SAT_REGIMES_CATALOG } from './src/services/sat/regimesCatalog.ts';
-import { validateClientFiscalData } from './src/lib/fiscalValidation.ts';
+} from '../src/services/evidenceStorageService.ts';
+import { FiscalRulesEngine } from '../src/services/sat/fiscalRulesEngine.ts';
+import { ADN_QUESTIONS, getFirstQuestionId, getNextQuestionId } from '../src/services/sat/adnQuestions.ts';
+import { SAT_REGIMES_CATALOG } from '../src/services/sat/regimesCatalog.ts';
+import { validateClientFiscalData } from '../src/lib/fiscalValidation.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -849,7 +851,6 @@ function loadDatabase(): DatabaseSchema {
     try {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const db = JSON.parse(raw) as DatabaseSchema;
-      // Migración: asegurar satState en bases de datos existentes
       if (!db.satState) {
         db.satState = createInitialSatState();
         saveDatabase(db);
@@ -919,16 +920,79 @@ async function startServer() {
   const app = express();
 
   app.use((req, res, next) => {
-    res.setHeader('Cross-Origin-Opener-Policy', 'unsafe-none');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
     next();
   });
-  const PORT = Number(process.env.PORT) || 3000;
+
+  // 🔥 PUERTO FORZADO A 3003 (evita 3000 y 3002 que están ocupados)
+  const PORT = Number(process.env.PORT) || 3003;
 
   app.use(express.json({ limit: '16mb' }));
 
+  // ===== ENDPOINT OCR CON TESSERACT =====
+  app.post('/api/ocr', async (req, res) => {
+    try {
+      const { image } = req.body;
+      if (!image) return res.status(400).json({ error: 'Falta la imagen en base64' });
+      
+    
+      const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
+      const buffer = Buffer.from(base64Data, 'base64');
+      const tempFile = path.join(os.tmpdir(), 'ocr-' + Date.now() + '.jpg');
+      fs.writeFileSync(tempFile, buffer);
+      
+      const text = await new Promise<string>((resolve, reject) => {
+        exec('tesseract "' + tempFile + '" stdout -l spa --psm 6', (error: any, stdout: string) => {
+          try { fs.unlinkSync(tempFile); } catch {}
+          if (error) return reject(error);
+          resolve(stdout);
+        });
+      });
+      
+      const parsed: any = {
+        concepto: '',
+        montoTotal: 0,
+        fecha: '',
+        rfc: 'NO DISPONIBLE',
+        categoria: 'Otros'
+      };
+      
+      const totalMatch = text.match(/(?:TOTAL|PAGADO|IMPORTE)[:\s]*\$?\s*([\d,]+\.?\d*)/i);
+      if (totalMatch) parsed.montoTotal = parseFloat(totalMatch[1].replace(',', ''));
+      
+      const dateMatch = text.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{2,4})/);
+      if (dateMatch) {
+        const [, d, m, y] = dateMatch;
+        const year = y.length === 2 ? '20' + y : y;
+        parsed.fecha = year + '-' + m + '-' + d;
+      }
+      
+      const rfcMatch = text.match(/([A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3})/);
+      if (rfcMatch) parsed.rfc = rfcMatch[1];
+      
+      const lines = text.split('\n').filter((l: string) => l.trim().length > 3);
+      for (const line of lines) {
+        if (!/^\d+[\.,]?\d*$/.test(line.trim()) && !line.includes('TOTAL')) {
+          parsed.concepto = line.trim();
+          break;
+        }
+      }
+      
+      const lower = text.toLowerCase();
+      if (lower.includes('gasolina') || lower.includes('pemex')) parsed.categoria = 'Transporte y gasolina';
+      else if (lower.includes('restaurante') || lower.includes('cafe')) parsed.categoria = 'Viáticos y alimentos';
+      else if (lower.includes('papeleria') || lower.includes('office')) parsed.categoria = 'Papelería y oficina';
+      
+      res.json({ text, parsed });
+    } catch (error: any) {
+      console.error('OCR Error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+  // ===== FIN ENDPOINT OCR =====
+
   const db = loadDatabase();
 
-  // Helper to return scoped state
   const getScopedState = (): PortalStateResponse => {
     const cid = db.state.company.id;
     return {
@@ -1011,11 +1075,11 @@ async function startServer() {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'No se pudo completar el análisis OCR del documento.';
+      console.error('OCR ERROR:', err);
       res.status(502).json({ error: message });
     }
   });
 
-  // Async processing queue with SHA-256 idempotency
   app.post('/api/documents/jobs', (req, res) => {
     try {
       const { nombreArchivo, mimeType, base64Data, categoria, companyId, context } = req.body as {
@@ -1083,12 +1147,6 @@ async function startServer() {
     res.json({ companies: [db.state.company] });
   });
 
-  /* =====================================================================
-     Clientes y Receptores — persistencia local temporal.
-     El servidor asigna companyId y un id único, valida los datos y
-     rechaza editar clientes de otra empresa. Se migrará a Laravel detrás
-     de la capa de servicios del panel.
-     ===================================================================== */
   const RFC_GENERICOS = new Set(['XAXX010101000', 'XEXX010101000']);
 
   const normalizeRfc = (value: unknown): string | undefined => {
@@ -1196,9 +1254,6 @@ async function startServer() {
     res.json({ duplicates });
   });
 
-  /* =====================================================================
-     SAT — Mi Guía Fiscal / ADN Fiscal
-     ===================================================================== */
   const companyId = db.state.company.id;
   const userId = db.state.user.id;
 
@@ -1211,15 +1266,12 @@ async function startServer() {
       documents: (sat.documents || []).filter((d) => d.companyId === companyId),
       knowledgeArticles: sat.knowledgeArticles || [],
       notifications: (sat.notifications || []).filter((n) => {
-        // las notificaciones de SAT son globales por empresa; aquí se filtran por empresa si traen companyId
         return true;
       }),
     });
   });
 
   app.get('/sat/adn/questions', (_req, res) => {
-    // Devuelve las preguntas con su showWhen evaluado contra el estado vacío (inicial)
-    // El cliente las irá solicitando una a una según las respuestas acumuladas.
     res.json(ADN_QUESTIONS.map((q) => ({ ...q })));
   });
 
@@ -1262,7 +1314,6 @@ async function startServer() {
         return res.status(400).json({ error: 'La evaluación ya fue completada.' });
       }
 
-      // Evitar duplicados: actualizar si ya existe la respuesta
       const existing = assessment.answers.findIndex((a) => a.questionId === questionId);
       const answerRecord: AdnAnswerRecord = {
         questionId,
@@ -1275,7 +1326,6 @@ async function startServer() {
         assessment.answers.push(answerRecord);
       }
 
-      // Construir mapa de respuestas para el motor adaptativo
       const answersMap: Record<string, unknown> = {};
       for (const a of assessment.answers) {
         answersMap[a.questionId] = a.value;
@@ -1284,7 +1334,6 @@ async function startServer() {
       const nextId = getNextQuestionId(questionId, answersMap);
 
       if (!nextId) {
-        // Cuestionario terminado: calcular resultado
         const engine = new FiscalRulesEngine(answersMap);
         const result = engine.buildResult(assessmentId, companyId);
         assessment.status = 'completado';
@@ -1334,7 +1383,6 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Upload document to Document Center
   app.post('/api/documents', (req, res) => {
     try {
       const { nombreArchivo, mimeType, base64Data, categoria, descripcion } = req.body as {
@@ -1412,7 +1460,6 @@ async function startServer() {
     }
   });
 
-  // Re-upload or update document (e.g. fixing "Requiere corrección")
   app.patch('/api/documents/:id', (req, res) => {
     try {
       const doc = db.state.documents.find((d) => d.id === req.params.id && d.companyId === db.state.company.id);
@@ -1444,7 +1491,6 @@ async function startServer() {
     }
   });
 
-  // Protected document download scoped to active company
   app.get('/api/documents/:id/download', (req, res) => {
     const doc = db.state.documents.find((d) => d.id === req.params.id && d.companyId === db.state.company.id);
     if (!doc) {
@@ -1461,7 +1507,6 @@ async function startServer() {
       }
     }
 
-    // Fallback: serve clean structured XML or printable receipt text for pre-seeded items
     if (doc.tipoArchivo === 'XML') {
       const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<cfdi:Comprobante Version="4.0" Fecha="${doc.fechaSubida}" Folio="${doc.id}" SubTotal="82500.00" Total="95700.00" Moneda="MXN">\n  <cfdi:Emisor Rfc="${db.state.company.rfc}" Nombre="${db.state.company.razonSocial}" RegimenFiscal="601"/>\n  <cfdi:Conceptos><cfdi:Concepto Descripcion="${doc.descripcion}" Importe="82500.00"/></cfdi:Conceptos>\n</cfdi:Comprobante>`;
       res.setHeader('Content-Disposition', `attachment; filename="${doc.nombreArchivo}"`);
@@ -1475,7 +1520,6 @@ async function startServer() {
     return res.send(summaryContent);
   });
 
-  // Download CFDI XML safely
   app.get('/api/invoices/:id/xml', (req, res) => {
     const inv = db.state.invoices.find((i) => i.id === req.params.id && i.companyId === db.state.company.id);
     if (!inv) {
@@ -1504,7 +1548,6 @@ async function startServer() {
     res.send(xml);
   });
 
-  // Register an existing CFDI XML uploaded by the business owner
   app.post('/api/invoices/import-xml', (req, res) => {
     try {
       const { nombreArchivo, xmlContent, direction } = req.body as {
@@ -1574,7 +1617,6 @@ async function startServer() {
     }
   });
 
-  // Register purchase
   app.post('/api/purchases', (req, res) => {
     try {
       const { proveedor, rfcProveedor, concepto, categoria, fecha, metodoPago, total, archivoNombre, mimeType, base64Data } =
@@ -1667,7 +1709,6 @@ async function startServer() {
     }
   });
 
-  // Register receipt
   app.post('/api/receipts', (req, res) => {
     try {
       const {
@@ -1772,7 +1813,6 @@ async function startServer() {
     }
   });
 
-  // Link receipt to an operation (factura/compra/gasto/venta) without duplicating totals
   app.patch('/api/receipts/:id', (req, res) => {
     const receipt = db.state.receipts.find(
       (r) => r.id === req.params.id && r.companyId === db.state.company.id
@@ -1795,7 +1835,6 @@ async function startServer() {
     res.json(receipt);
   });
 
-  // Check duplicate expenses (también detecta duplicado cruzado Gastos↔Compras)
   app.post('/api/expenses/check-duplicates', (req, res) => {
     const { proveedor, rfcEmisor, folioTicket, fecha, monto, uuid, fileHash, excludeExpenseId } =
       req.body as {
@@ -1858,7 +1897,6 @@ async function startServer() {
       }
     }
 
-    // Duplicado cruzado Gastos↔Compras: mismo proveedor/RFC + monto + fecha ±1 día.
     for (const pur of db.state.purchases.filter((p) => p.companyId === db.state.company.id)) {
       if (
         typeof monto === 'number' &&
@@ -1880,8 +1918,7 @@ async function startServer() {
     res.json({ duplicates: matches });
   });
 
-  // Register expense (supports full OCR payload, breakdown, and notes)
-  app.post('/api/expenses', (req, res) => {
+  app.post('/api/gastos', (req, res) => {
     try {
       const body = req.body as Partial<ExpenseRecord> & {
         archivoNombre?: string;
@@ -2068,7 +2105,6 @@ async function startServer() {
     res.json(exp);
   });
 
-  // Send message to accountant conversation
   app.post('/api/messages', (req, res) => {
     try {
       const { conversationId, text, attachmentName, mimeType, base64Data } = req.body as {
@@ -2165,7 +2201,6 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Respond to accountant request
   app.post('/api/requests/:id/respond', (req, res) => {
     try {
       const requestItem = db.state.requests.find(
@@ -2235,7 +2270,6 @@ async function startServer() {
     }
   });
 
-  // Update profile & fiscal data
   app.patch('/api/profile', (req, res) => {
     const { user, company } = req.body as {
       user?: Partial<PortalStateResponse['user']>;
@@ -2269,7 +2303,6 @@ async function startServer() {
     res.json({ user: db.state.user, company: db.state.company });
   });
 
-  // Link accounting firm via invitation code or QR payload
   app.post('/api/firm/link', (req, res) => {
     const { code } = req.body as { code: string };
     const normalized = (code || '').trim().toUpperCase();
@@ -2306,7 +2339,6 @@ async function startServer() {
     res.json(db.state.firm);
   });
 
-  // Settings & preferences
   app.patch('/api/settings', (req, res) => {
     const prefs = req.body as Partial<PortalStateResponse['preferences']>;
     db.state.preferences = { ...db.state.preferences, ...prefs };
@@ -2345,10 +2377,6 @@ async function startServer() {
     saveDatabase(db);
     res.json(db.state.notifications);
   });
-
-  // =========================================================================
-  // GLOBAL SEARCH, FILTERING, PERIOD CLOSING & ARCHIVE ROUTES
-  // =========================================================================
 
   app.post('/api/search', (req, res) => {
     const { query, companyId, includeArchived } = (req.body || {}) as {
@@ -2576,11 +2604,6 @@ async function startServer() {
     res.json(db.state.viewPreferences);
   });
 
-  // ---------------------------------------------------------------------------
-  // Evidencias (Cloudinary). Capa de servicios aislada: NO toca la lógica fiscal
-  // ni el esquema financiero. Solo agrega/limpia el campo `evidence` del registro.
-  // Modo local fijo (sin Laravel). Subida firmada server-side en base64 JSON.
-  // ---------------------------------------------------------------------------
   type EvidenceCollectionKey = 'purchases' | 'receipts' | 'expenses';
 
   const evidenceCollectionForRecordId = (recordId: string): EvidenceCollectionKey | null => {
@@ -2596,9 +2619,6 @@ async function startServer() {
     return db.state.expenses;
   };
 
-  // Ownership: el publicId solo se resuelve si un registro de la empresa del
-  // usuario autenticado lo referencia. Registros existentes sin `evidence` no
-  // coinciden y se tratan como sin evidencia.
   const findRecordByEvidencePublicId = (publicId: string) => {
     const cid = db.state.company.id;
     for (const record of [
@@ -2618,7 +2638,6 @@ async function startServer() {
     return res.status(502).json({ error: err instanceof Error ? err.message : fallback });
   };
 
-  // Sube una evidencia firmada y guarda SOLO metadatos (sin URL) en el registro.
   app.post('/api/evidencias/upload', async (req, res) => {
     try {
       const { originalName, mimeType, base64Data, companyId, recordId, kind } = req.body as {
@@ -2669,14 +2688,12 @@ async function startServer() {
 
       record.evidence = metadata;
       saveDatabase(db);
-      // Respuesta SIN URL: el frontend la pide al momento de ver.
       res.status(201).json(metadata);
     } catch (err) {
       respondEvidenceError(res, err, 'No se pudo subir la evidencia.');
     }
   });
 
-  // Devuelve una URL firmada de vida corta. Verifica ownership contra el estado local.
   app.get('/api/evidencias/:publicId/view-url', (req, res) => {
     try {
       const publicId = req.params.publicId;
@@ -2698,7 +2715,6 @@ async function startServer() {
     }
   });
 
-  // Borra la evidencia (solo con ownership válido) y limpia el campo del registro.
   app.delete('/api/evidencias/:publicId', async (req, res) => {
     try {
       const publicId = req.params.publicId;
@@ -2718,7 +2734,6 @@ async function startServer() {
     }
   });
 
-  // Vite / Static middleware
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -2733,9 +2748,16 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`FacturacionLoop Portal corriendo en http://0.0.0.0:${PORT}`);
-  });
+  if (process.env.VERCEL) {
+    return app;
+  } else {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`FacturacionLoop Portal corriendo en http://0.0.0.0:${PORT}`);
+    });
+  }
 }
 
-startServer();
+const appPromise = startServer();
+if (process.env.VERCEL) {
+  module.exports = appPromise;
+}

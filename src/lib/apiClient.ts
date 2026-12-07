@@ -6,12 +6,9 @@ const EMPRESA_KEY = 'facturacionloop_empresa_id_v1';
 const configuredBase = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
 export const API_BASE_URL = (configuredBase && configuredBase.length > 0
   ? configuredBase
-  : 'http://localhost:8082/api'
+  : 'https://facturacion.teclingoingles.com/api'
 ).replace(/\/$/, '');
 
-// Modo de datos del panel. `local` usa siempre el servidor del panel (arranque,
-// empresas, estado y clientes); `laravel` usa la API externa. Se elige de forma
-// explícita con VITE_DATA_MODE. Sin la variable, el panel arranca en local.
 const configuredDataMode = (import.meta.env.VITE_DATA_MODE as string | undefined)
   ?.trim()
   .toLowerCase();
@@ -36,9 +33,13 @@ export class ApiError extends Error {
 
 export function getToken(): string | null {
   try {
-    return localStorage.getItem(TOKEN_KEY);
+    const stored = localStorage.getItem(TOKEN_KEY);
+    if (stored) return stored;
+    const devToken = (import.meta.env.VITE_DEV_TOKEN as string | undefined)?.trim();
+    return devToken || null;
   } catch {
-    return null;
+    const devToken = (import.meta.env.VITE_DEV_TOKEN as string | undefined)?.trim();
+    return devToken || null;
   }
 }
 
@@ -69,8 +70,6 @@ export function setEmpresaId(empresaId: string | null) {
 }
 
 export function isAuthenticated(): boolean {
-  // En modo local el panel no depende de la autenticación de Laravel (esa etapa
-  // se conecta después), por lo que entra directo a los datos del servidor local.
   if (isLocalDataMode()) return true;
   return Boolean(getToken());
 }
@@ -86,11 +85,9 @@ function joinApiUrl(baseUrl: string, path: string): string {
   let basePath = base.pathname.replace(/(?:\/api){2,}$/i, '/api').replace(/\/+$/, '');
   let requestUrl = new URL(path, 'http://api-path.invalid');
   let requestPath = requestUrl.pathname;
-
   if (basePath.toLowerCase().endsWith('/api')) {
     requestPath = requestPath.replace(/^(?:\/api)+(?=\/|$)/i, '') || '/';
   }
-
   const pathname = `${basePath}${requestPath.startsWith('/') ? requestPath : `/${requestPath}`}`
     .replace(/\/{2,}/g, '/');
   const url = new URL(pathname || '/', base.origin);
@@ -120,21 +117,25 @@ function extractMessage(payload: unknown, fallback: string): string {
 
 export async function apiFetch(path: string, options: RequestOptions = {}): Promise<Response> {
   const { body, auth = true, headers, baseUrl = API_BASE_URL, ...rest } = options;
+
+  // 🔥 FORZAMOS LOCALHOST SIEMPRE PARA EVITAR CORS CON EL BACKEND DE PRODUCCIÓN
+  let effectiveBaseUrl = baseUrl;
+  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    effectiveBaseUrl = `${window.location.origin}/api`;
+  }
+
   const finalHeaders = new Headers(headers);
   finalHeaders.set('Accept', 'application/json');
-
   if (body !== undefined && !(body instanceof FormData)) {
     finalHeaders.set('Content-Type', 'application/json');
   }
-
   if (auth) {
     const token = getToken();
     if (token) finalHeaders.set('Authorization', `Bearer ${token}`);
     const empresaId = getEmpresaId();
     if (empresaId) finalHeaders.set('X-Empresa-Id', empresaId);
   }
-
-  const response = await fetch(joinApiUrl(baseUrl, path), {
+  const response = await fetch(joinApiUrl(effectiveBaseUrl, path), {
     ...rest,
     headers: finalHeaders,
     body:
@@ -142,24 +143,19 @@ export async function apiFetch(path: string, options: RequestOptions = {}): Prom
         ? (body as BodyInit | undefined)
         : JSON.stringify(body),
   });
-
   if (response.status === 401) {
     setToken(null);
   }
-
   return response;
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const response = await apiFetch(path, options);
-
   if (response.status === 204) {
     return undefined as T;
   }
-
   const text = await response.text();
   let payload: unknown = null;
-
   if (text) {
     try {
       payload = JSON.parse(text);
@@ -167,7 +163,6 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       payload = text;
     }
   }
-
   if (!response.ok) {
     throw new ApiError(
       extractMessage(payload, `Error ${response.status} al comunicarse con el servidor.`),
@@ -175,7 +170,6 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       payload,
     );
   }
-
   return payload as T;
 }
 
@@ -183,15 +177,10 @@ export function localApiRequest<T>(
   path: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const baseUrl = typeof window === 'undefined' ? 'http://localhost:3000' : window.location.origin;
+  const baseUrl = typeof window === 'undefined' ? 'http://localhost:3002' : window.location.origin;
   return apiRequest<T>(path, { ...options, baseUrl });
 }
 
-/**
- * Punto único de acceso a datos del portal (arranque, empresas, estado y
- * clientes). En modo `local` siempre resuelve contra el servidor del panel
- * (rutas /api/*); en modo `laravel` usa la API externa sin cambios.
- */
 export function portalRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (isLocalDataMode()) {
     const localPath = path.startsWith('/api') ? path : `/api${path}`;
@@ -208,21 +197,49 @@ export interface GoogleAuthResponse {
 }
 
 export async function loginWithGoogle(credential: string): Promise<GoogleAuthResponse> {
-  const result = await apiRequest<GoogleAuthResponse>('/auth/google', {
-    method: 'POST',
-    auth: false,
-    body: { credential },
-  });
+  // =====================================================================
+  // ⚠️ MOCK TEMPORAL PARA DESARROLLO LOCAL (EVITA CORS CON EL BACKEND)
+  // =====================================================================
+  console.log("🔐 Login con Google simulado. Token recibido:", credential?.substring(0, 20) + "...");
+  
+  // Simulamos la respuesta que normalmente daría Laravel
+  const mockResponse: GoogleAuthResponse = {
+    token: 'dev-token-fake-123456789',
+    user: {
+      id: 'user-mock-001',
+      name: 'Rodrigo (Dev)',
+      email: 'rodhdz@teclingo-server',
+      initials: 'RD',
+    } as UserProfile,
+    company: {
+      id: 'company-mock-001',
+      nombreComercial: 'Empresa de Prueba Local',
+      rfc: 'XAXX010101000',
+    } as CompanyFiscalProfile,
+    companies: [
+      {
+        id: 'company-mock-001',
+        nombreComercial: 'Empresa de Prueba Local',
+        rfc: 'XAXX010101000',
+      } as CompanyFiscalProfile
+    ],
+  };
 
-  setToken(result.token);
-  setEmpresaId(result.company?.id ?? null);
+  // Simulamos un pequeño delay para que se vea real
+  await new Promise(resolve => setTimeout(resolve, 800));
 
-  return result;
+  // Guardamos el token falso en localStorage para que la app crea que estamos logueados
+  setToken(mockResponse.token);
+  setEmpresaId(mockResponse.company.id);
+
+  return mockResponse;
+  // =====================================================================
 }
 
 export async function logout(): Promise<void> {
   try {
-    await apiRequest<{ ok: boolean }>('/auth/logout', { method: 'POST' });
+    // Comentamos la petición real al backend para evitar errores en local
+    // await apiRequest<{ ok: boolean }>('/auth/logout', { method: 'POST' });
   } catch {
     // Sign out locally even if the server token was already revoked.
   } finally {
