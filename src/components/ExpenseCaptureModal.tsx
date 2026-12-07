@@ -79,6 +79,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   onCreated,
   onInspectExistingExpense,
 }) => {
+  const [reviewStep, setReviewStep] = useState<1 | 2>(1);
   const [step, setStep] = useState<'intake' | 'analyzing' | 'form'>('intake');
   const [stageIndex, setStageIndex] = useState(0);
   const [stageLabel, setStageLabel] = useState<string>(EXPENSE_OCR_STAGES[0]);
@@ -136,6 +137,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   useEffect(() => {
     if (open) {
       setStep('intake');
+      setReviewStep(1); // Reiniciar a Fase 1 al abrir
       setStageIndex(0);
       setStageLabel(EXPENSE_OCR_STAGES[0]);
       setFile(null);
@@ -411,8 +413,6 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
         base64Data: base64Data || undefined,
       });
 
-      // El registro ya quedó creado. La evidencia se sube después y NUNCA
-      // bloquea el guardado: si falla, se avisa y el usuario decide cerrar.
       let saved = created;
       if (file && base64Data && !isXml) {
         try {
@@ -638,9 +638,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
               </div>
             )}
 
-            </div>
-)}
-<div className="flex items-center justify-between pt-2 border-t border-[#D9E8E2] dark:border-[#1E4440]">
+            <div className="flex items-center justify-between pt-2 border-t border-[#D9E8E2] dark:border-[#1E4440]">
               <button
                 type="button"
                 onClick={handleStartManual}
@@ -919,7 +917,8 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                   </div>
                 )}
 
-                {/* SECTION 1: DATOS PRINCIPALES */}
+                {/* SECTION 1: DATOS PRINCIPALES (FASE 1) */}
+                {reviewStep === 1 && (
                 <div className="p-4 rounded-2xl bg-white dark:bg-[#071A19]/60 border border-[#D9E8E2] dark:border-[#244B47] space-y-3.5">
                   <h3 className="font-display text-sm font-bold">Datos principales del gasto</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -996,10 +995,13 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                     })}
                   </div>
                 </div>
+                )}
 
+                {/* FASE 2: DETALLES */}
+                {reviewStep === 2 && (
+                <>
                 {/* SECTION 2: IDENTIFICACIÓN Y OPERACIÓN */}
-                {currentStep === 2 && (
-<div className="rounded-2xl bg-white dark:bg-[#071A19]/60 border border-[#D9E8E2] dark:border-[#244B47] overflow-hidden">
+                <div className="rounded-2xl bg-white dark:bg-[#071A19]/60 border border-[#D9E8E2] dark:border-[#244B47] overflow-hidden">
                   <button
                     type="button"
                     onClick={() => toggleSection('identificacion')}
@@ -1296,6 +1298,8 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                     />
                   </div>
                 </div>
+                </>
+                )}
 
                 {/* Duplicate Alert Prompt */}
                 {showDuplicatePrompt && duplicates.length > 0 && (
@@ -1380,30 +1384,30 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                   El comprobante original y los datos extraídos quedarán disponibles para tu despacho contable.
                 </span>
               </div>
-              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-8 pt-4 border-t border-gray-200 dark:border-gray-700">
-  <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
-    Cancelar
-  </button>
-  {currentStep === 1 ? (
-    <>
-      <button type="button" onClick={() => setCurrentStep(2)} className="px-4 py-2 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800">
-        + Añadir Detalles Fiscales
-      </button>
-      <button type="submit" className="px-6 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:ring-4 focus:ring-teal-300">
-        Guardar Gasto ✓
-      </button>
-    </>
-  ) : (
-    <>
-      <button type="button" onClick={() => setCurrentStep(1)} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
-        ← Volver a Datos Básicos
-      </button>
-      <button type="submit" className="px-6 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:ring-4 focus:ring-teal-300">
-        Guardar Gasto ✓
-      </button>
-    </>
-  )}
-</div>
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-8 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-t-0 border-gray-200 dark:border-gray-700">
+                <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                  Cancelar
+                </button>
+                {reviewStep === 1 ? (
+                  <>
+                    <button type="button" onClick={() => setReviewStep(2)} className="px-4 py-2 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800">
+                      + Añadir Detalles Fiscales
+                    </button>
+                    <button type="submit" className="px-6 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:ring-4 focus:ring-teal-300">
+                      Guardar Gasto ✓
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => setReviewStep(1)} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                      ← Volver a Datos Básicos
+                    </button>
+                    <button type="submit" className="px-6 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:ring-4 focus:ring-teal-300">
+                      Guardar Gasto ✓
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </form>
         )}
