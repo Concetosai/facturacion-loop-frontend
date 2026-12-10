@@ -13,7 +13,13 @@ const configuredDataMode = (import.meta.env.VITE_DATA_MODE as string | undefined
   ?.trim()
   .toLowerCase();
 export const DATA_MODE: 'local' | 'laravel' =
-  configuredDataMode === 'laravel' ? 'laravel' : 'local';
+  configuredDataMode === 'local'
+    ? 'local'
+    : configuredDataMode === 'laravel'
+      ? 'laravel'
+      : import.meta.env.PROD
+        ? 'laravel'
+        : 'local';
 
 export function isLocalDataMode(): boolean {
   return DATA_MODE === 'local';
@@ -197,49 +203,21 @@ export interface GoogleAuthResponse {
 }
 
 export async function loginWithGoogle(credential: string): Promise<GoogleAuthResponse> {
-  // =====================================================================
-  // ⚠️ MOCK TEMPORAL PARA DESARROLLO LOCAL (EVITA CORS CON EL BACKEND)
-  // =====================================================================
-  console.log("🔐 Login con Google simulado. Token recibido:", credential?.substring(0, 20) + "...");
-  
-  // Simulamos la respuesta que normalmente daría Laravel
-  const mockResponse: GoogleAuthResponse = {
-    token: 'dev-token-fake-123456789',
-    user: {
-      id: 'user-mock-001',
-      name: 'Rodrigo (Dev)',
-      email: 'rodhdz@teclingo-server',
-      initials: 'RD',
-    } as UserProfile,
-    company: {
-      id: 'company-mock-001',
-      nombreComercial: 'Empresa de Prueba Local',
-      rfc: 'XAXX010101000',
-    } as CompanyFiscalProfile,
-    companies: [
-      {
-        id: 'company-mock-001',
-        nombreComercial: 'Empresa de Prueba Local',
-        rfc: 'XAXX010101000',
-      } as CompanyFiscalProfile
-    ],
-  };
+  const result = await apiRequest<GoogleAuthResponse>('/auth/google', {
+    method: 'POST',
+    auth: false,
+    body: { credential },
+  });
 
-  // Simulamos un pequeño delay para que se vea real
-  await new Promise(resolve => setTimeout(resolve, 800));
+  setToken(result.token);
+  setEmpresaId(result.company?.id ?? null);
 
-  // Guardamos el token falso en localStorage para que la app crea que estamos logueados
-  setToken(mockResponse.token);
-  setEmpresaId(mockResponse.company.id);
-
-  return mockResponse;
-  // =====================================================================
+  return result;
 }
 
 export async function logout(): Promise<void> {
   try {
-    // Comentamos la petición real al backend para evitar errores en local
-    // await apiRequest<{ ok: boolean }>('/auth/logout', { method: 'POST' });
+    await apiRequest<{ ok: boolean }>('/auth/logout', { method: 'POST' });
   } catch {
     // Sign out locally even if the server token was already revoked.
   } finally {
