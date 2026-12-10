@@ -181,7 +181,7 @@ export const FirmLinkModal: React.FC<FirmLinkModalProps> = ({
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="Ej. FL-DESP-4829"
+                placeholder="Ej. FL-ABCD-4829"
                 className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-white dark:bg-[#071A19] border border-[#D9E8E2] dark:border-[#244B47] font-mono-tabular text-sm focus:outline-none focus:ring-2 focus:ring-[#00D9C0]"
               />
               <button
@@ -193,18 +193,9 @@ export const FirmLinkModal: React.FC<FirmLinkModalProps> = ({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#172322]/70 dark:text-[#D9E8E2]/70">
-              <span>Códigos disponibles:</span>
-              {['FL-DESP-4829', 'FL-NORT-9012', 'FL-BAJIO-3310'].map((sample) => (
-                <button
-                  key={sample}
-                  type="button"
-                  onClick={() => setCode(sample)}
-                  className="font-mono-tabular underline hover:text-[#00D9C0]"
-                >
-                  {sample}
-                </button>
-              ))}
+            <div className="flex items-start gap-2 text-xs text-[#172322]/70 dark:text-[#D9E8E2]/70">
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#0E7A5F] dark:text-[#55D6B0]" />
+              <span>El código te lo comparte tu despacho contable. Solicítalo si aún no lo tienes.</span>
             </div>
 
             {error && (

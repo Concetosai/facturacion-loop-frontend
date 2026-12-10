@@ -212,6 +212,46 @@ export async function loginWithGoogle(credential: string): Promise<GoogleAuthRes
   return result;
 }
 
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  phone?: string;
+  companyName: string;
+  rfc?: string;
+  code?: string;
+}
+
+export async function registerWithPassword(payload: RegisterPayload): Promise<GoogleAuthResponse> {
+  const result = await apiRequest<GoogleAuthResponse>('/auth/register', {
+    method: 'POST',
+    auth: false,
+    body: payload,
+  });
+
+  setToken(result.token);
+  setEmpresaId(result.company?.id ?? null);
+
+  return result;
+}
+
+export async function loginWithPassword(
+  email: string,
+  password: string,
+): Promise<GoogleAuthResponse> {
+  const result = await apiRequest<GoogleAuthResponse>('/auth/login', {
+    method: 'POST',
+    auth: false,
+    body: { email, password },
+  });
+
+  setToken(result.token);
+  setEmpresaId(result.company?.id ?? null);
+
+  return result;
+}
+
 export async function logout(): Promise<void> {
   try {
     await apiRequest<{ ok: boolean }>('/auth/logout', { method: 'POST' });

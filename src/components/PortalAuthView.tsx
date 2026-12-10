@@ -3,7 +3,7 @@ import { CheckCircle2, QrCode, ShieldCheck, AlertCircle, Loader2 } from 'lucide-
 import { BrandLogo } from './BrandLogo';
 import { InvitationQrVisual } from './FirmLinkModal';
 import { portalApi } from '../lib/api';
-import { loginWithGoogle } from '../lib/apiClient';
+import { loginWithGoogle, loginWithPassword, registerWithPassword } from '../lib/apiClient';
 
 interface PortalAuthViewProps {
   defaultEmail: string;
@@ -130,7 +130,12 @@ export const PortalAuthView: React.FC<PortalAuthViewProps> = ({
   const [regEmail, setRegEmail] = useState(defaultEmail);
   const [regCompany, setRegCompany] = useState('');
   const [regRfc, setRegRfc] = useState('');
-  const [regCode, setRegCode] = useState('FL-DESP-4829');
+  const [regCode, setRegCode] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regPasswordConfirm, setRegPasswordConfirm] = useState('');
+  const [loginEmail, setLoginEmail] = useState(defaultEmail);
+  const [loginPassword, setLoginPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -165,6 +170,59 @@ export const PortalAuthView: React.FC<PortalAuthViewProps> = ({
     [onAuthenticated, regCode, regCompany, regEmail, regName, regRfc, tab]
   );
 
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!loginEmail.trim() || !loginPassword) {
+      setError('Ingresa tu correo y contraseña.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await loginWithPassword(loginEmail.trim(), loginPassword);
+      await onAuthenticated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePasswordRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!regName.trim() || !regEmail.trim() || !regCompany.trim()) {
+      setError('Completa tu nombre, correo y empresa.');
+      return;
+    }
+    if (regPassword.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    if (regPassword !== regPasswordConfirm) {
+      setError('Las contraseñas no coinciden.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await registerWithPassword({
+        name: regName.trim(),
+        email: regEmail.trim(),
+        password: regPassword,
+        password_confirmation: regPasswordConfirm,
+        phone: regPhone.trim() || undefined,
+        companyName: regCompany.trim(),
+        rfc: regRfc.trim() || undefined,
+        code: regCode.trim() || undefined,
+      });
+      await onAuthenticated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo crear la cuenta.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#071A19] text-[#F2F7F5] flex flex-col justify-center items-center p-4 sm:p-8">
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-[#1E4440] bg-[#102B29] shadow-2xl">
@@ -184,7 +242,7 @@ export const PortalAuthView: React.FC<PortalAuthViewProps> = ({
 
           <div className="space-y-4">
             <div className="p-4 rounded-2xl bg-[#102B29] border border-[#1E4440] flex items-center gap-4">
-              <InvitationQrVisual code={regCode || 'FL-DESP-4829'} />
+              <InvitationQrVisual code={regCode || 'FL-INVITACION'} />
               <div className="space-y-1 text-xs">
                 <p className="font-semibold text-[#55D6B0] flex items-center gap-1.5">
                   <QrCode className="w-3.5 h-3.5" />
@@ -228,7 +286,7 @@ export const PortalAuthView: React.FC<PortalAuthViewProps> = ({
                 tab === 'register' ? 'bg-[#00D9C0] text-[#071A19]' : 'text-[#D9E8E2]/75'
               }`}
             >
-              Registrarme con código
+              Crear cuenta
             </button>
           </div>
 
@@ -237,10 +295,45 @@ export const PortalAuthView: React.FC<PortalAuthViewProps> = ({
               <div>
                 <h2 className="font-display text-lg font-bold">Acceder al Portal del Empresario</h2>
                 <p className="text-xs text-[#D9E8E2]/70 mt-0.5">
-                  Ingresa con tu cuenta de Google empresarial vinculada.
+                  Ingresa con tu cuenta de Google o con tu correo y contraseña.
                 </p>
               </div>
               <GoogleSignInButton onCredential={handleCredential} disabled={busy} />
+
+              <div className="flex items-center gap-3 text-[11px] text-[#D9E8E2]/45">
+                <span className="h-px flex-1 bg-[#244B47]" />
+                <span>o ingresa con tu correo</span>
+                <span className="h-px flex-1 bg-[#244B47]" />
+              </div>
+
+              <form onSubmit={handlePasswordLogin} className="space-y-3">
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="correo@tuempresa.mx"
+                  className="w-full min-h-[42px] px-3 rounded-xl bg-[#071A19] border border-[#244B47] text-sm"
+                />
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Contraseña"
+                  className="w-full min-h-[42px] px-3 rounded-xl bg-[#071A19] border border-[#244B47] text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full min-h-[44px] rounded-xl bg-[#00D9C0] text-[#071A19] font-semibold text-sm hover:bg-[#55D6B0] disabled:opacity-60"
+                >
+                  {busy ? 'Entrando…' : 'Entrar con correo'}
+                </button>
+              </form>
+
               {busy && (
                 <p className="text-xs text-[#55D6B0] flex items-center gap-2">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -260,9 +353,9 @@ export const PortalAuthView: React.FC<PortalAuthViewProps> = ({
           ) : (
             <div className="space-y-3.5">
               <div>
-                <h2 className="font-display text-lg font-bold">Registro por invitación del despacho</h2>
+                <h2 className="font-display text-lg font-bold">Crear cuenta de empresario</h2>
                 <p className="text-xs text-[#D9E8E2]/70 mt-0.5">
-                  Autentícate con Google y vincula tu empresa usando el código o QR de tu contador.
+                  Regístrate con Google o con tu correo y vincula tu despacho con el código de invitación.
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -308,50 +401,89 @@ export const PortalAuthView: React.FC<PortalAuthViewProps> = ({
                     className="w-full min-h-[42px] px-3 rounded-xl bg-[#071A19] border border-[#244B47] text-sm font-mono-tabular"
                   />
                 </div>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Código de invitación del despacho *</label>
-                <input
-                  type="text"
-                  required
-                  value={regCode}
-                  onChange={(e) => setRegCode(e.target.value.toUpperCase())}
-                  className="w-full min-h-[42px] px-3 rounded-xl bg-[#071A19] border border-[#55D6B0]/60 text-sm font-mono-tabular"
-                />
-                <div className="flex flex-wrap gap-2 mt-1.5 text-[11px] text-[#D9E8E2]/70">
-                  <span>Códigos válidos:</span>
-                  {['FL-DESP-4829', 'FL-NORT-9012', 'FL-BAJIO-3310'].map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setRegCode(c)}
-                      className="font-mono-tabular underline hover:text-[#00D9C0]"
-                    >
-                      {c}
-                    </button>
-                  ))}
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Teléfono</label>
+                  <input
+                    type="tel"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    placeholder="Ej. 5512345678"
+                    className="w-full min-h-[42px] px-3 rounded-xl bg-[#071A19] border border-[#244B47] text-sm"
+                  />
                 </div>
               </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Código de invitación del despacho</label>
+                <input
+                  type="text"
+                  value={regCode}
+                  onChange={(e) => setRegCode(e.target.value.toUpperCase())}
+                  placeholder="Ej. FL-ABCD-4829"
+                  className="w-full min-h-[42px] px-3 rounded-xl bg-[#071A19] border border-[#55D6B0]/60 text-sm font-mono-tabular"
+                />
+                <p className="mt-1.5 text-[11px] text-[#D9E8E2]/70">
+                  Requerido para el registro con Google. Opcional si creas tu cuenta con correo.
+                </p>
+              </div>
 
+              <div className="space-y-2">
+                <GoogleSignInButton onCredential={handleCredential} disabled={busy} />
+              </div>
+
+              <div className="flex items-center gap-3 text-[11px] text-[#D9E8E2]/45">
+                <span className="h-px flex-1 bg-[#244B47]" />
+                <span>o crea tu cuenta con correo</span>
+                <span className="h-px flex-1 bg-[#244B47]" />
+              </div>
+
+              <form onSubmit={handlePasswordRegister} className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    placeholder="Contraseña (mín. 8)"
+                    className="w-full min-h-[42px] px-3 rounded-xl bg-[#071A19] border border-[#244B47] text-sm"
+                  />
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={regPasswordConfirm}
+                    onChange={(e) => setRegPasswordConfirm(e.target.value)}
+                    placeholder="Confirmar contraseña"
+                    className="w-full min-h-[42px] px-3 rounded-xl bg-[#071A19] border border-[#244B47] text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="w-full min-h-[44px] rounded-xl bg-[#00D9C0] text-[#071A19] font-semibold text-sm hover:bg-[#55D6B0] disabled:opacity-60"
+                >
+                  {busy ? 'Creando cuenta…' : 'Crear cuenta con correo'}
+                </button>
+              </form>
+
+              {busy && (
+                <p className="text-xs text-[#55D6B0] flex items-center gap-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  Procesando tu registro…
+                </p>
+              )}
               {error && (
                 <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[#DC2626]/15 border border-[#DC2626]/35 text-xs text-[#F87171]">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
               )}
-
-              <div className="space-y-2">
-                <GoogleSignInButton onCredential={handleCredential} disabled={busy} />
-                {busy && (
-                  <p className="text-xs text-[#55D6B0] flex items-center gap-2">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    Vinculando tu empresa…
-                  </p>
-                )}
-              </div>
               <p className="text-[11px] text-[#D9E8E2]/55 flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#55D6B0]" />
-                Continuar con Google crea tu acceso y vincula el despacho con el código indicado.
+                Con Google usamos la misma cuenta de Google para validar tu registro. Con correo guardamos tu
+                contraseña cifrada.
               </p>
             </div>
           )}
