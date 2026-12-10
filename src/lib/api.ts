@@ -216,7 +216,7 @@ export const portalApi = {
 
   getEvidenceViewUrl: async (publicId: string, expiresIn?: number): Promise<string> => {
     const query = expiresIn ? `?expiresIn=${encodeURIComponent(String(expiresIn))}` : '';
-    const result = await localApiRequest<{ url: string }>(
+    const result = await portalRequest<{ url: string }>(
       `/evidencias/${encodeURIComponent(publicId)}/view-url${query}`
     );
     return result.url;
