@@ -1,4 +1,5 @@
 import { createEmptyExpenseDraft } from '../services/expenseOcrProvider';
+import { apiRequest } from './apiClient';
 
 export async function analyzeReceiptWithOllama(base64Image: string): Promise<{
   draft: any;
@@ -11,18 +12,12 @@ export async function analyzeReceiptWithOllama(base64Image: string): Promise<{
   extraction: any;
 }> {
   try {
-    const response = await fetch('/api/ocr', {
+    const data = await apiRequest<{ text: string; parsed: any }>('/ocr', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: base64Image })
+      auth: false,
+      body: { image: base64Image },
     });
 
-    if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.error || 'Error del servidor de OCR');
-    }
-
-    const data = await response.json();
     const parsed = data.parsed;
 
     const draft = {
