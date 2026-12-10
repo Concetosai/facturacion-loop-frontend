@@ -12,14 +12,11 @@ export const API_BASE_URL = (configuredBase && configuredBase.length > 0
 const configuredDataMode = (import.meta.env.VITE_DATA_MODE as string | undefined)
   ?.trim()
   .toLowerCase();
-export const DATA_MODE: 'local' | 'laravel' =
-  configuredDataMode === 'local'
-    ? 'local'
-    : configuredDataMode === 'laravel'
-      ? 'laravel'
-      : import.meta.env.PROD
-        ? 'laravel'
-        : 'local';
+export const DATA_MODE: 'local' | 'laravel' = import.meta.env.PROD
+  ? 'laravel'
+  : configuredDataMode === 'laravel'
+    ? 'laravel'
+    : 'local';
 
 export function isLocalDataMode(): boolean {
   return DATA_MODE === 'local';
