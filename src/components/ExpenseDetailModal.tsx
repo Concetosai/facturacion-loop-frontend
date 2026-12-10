@@ -144,6 +144,13 @@ export const ExpenseDetailModal: React.FC<ExpenseDetailModalProps> = ({
       }
     }
 
+    if (!rawThumb && expense?.documentoId) {
+      const nombre = (expense.archivoNombre || '').toLowerCase();
+      if (!nombre.endsWith('.xml')) {
+        rawThumb = `/documents/${encodeURIComponent(expense.documentoId)}/download`;
+      }
+    }
+
     setThumbError(null);
     setThumbBlobUrl((prev) => {
       if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
@@ -1289,11 +1296,19 @@ export const ExpenseDetailModal: React.FC<ExpenseDetailModalProps> = ({
                               Cargando miniatura del comprobante...
                             </div>
                           ) : thumbBlobUrl ? (
-                            <img
-                              src={thumbBlobUrl}
-                              alt={expense.archivoNombre || 'Comprobante'}
-                              className="max-w-full max-h-[360px] rounded-lg border border-[#D9E8E2]/30 object-contain"
-                            />
+                            isPdfFile ? (
+                              <iframe
+                                title={expense.archivoNombre || 'Comprobante PDF'}
+                                src={thumbBlobUrl}
+                                className="w-full h-[340px] rounded-xl bg-white"
+                              />
+                            ) : (
+                              <img
+                                src={thumbBlobUrl}
+                                alt={expense.archivoNombre || 'Comprobante'}
+                                className="max-w-full max-h-[360px] rounded-lg border border-[#D9E8E2]/30 object-contain"
+                              />
+                            )
                           ) : thumbError ? (
                             <div className="text-center text-xs text-[#F87171] max-w-xs space-y-1">
                               <p>No se pudo mostrar la miniatura ({thumbError}).</p>
