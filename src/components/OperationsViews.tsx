@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   ShoppingCart,
   Sparkles,
+  Trash2,
   Upload,
   Wallet,
 } from 'lucide-react';
@@ -1527,6 +1528,9 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
 
   const [captureModalOpen, setCaptureModalOpen] = useState(false);
   const [selectedExpenseId, setSelectedExpenseId] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deletingExpense, setDeletingExpense] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     if (focusedRecordId) {
@@ -1568,6 +1572,34 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
   );
 
   const totalPeriodo = useMemo(() => filtered.reduce((acc, e) => acc + e.monto, 0), [filtered]);
+
+  const expenseToDelete = useMemo(
+    () => expenses.find((e) => e.id === pendingDeleteId) || null,
+    [expenses, pendingDeleteId]
+  );
+
+  const requestDeleteExpense = (expenseId: string) => {
+    setDeleteError(null);
+    setPendingDeleteId(expenseId);
+  };
+
+  const confirmDeleteExpense = async () => {
+    if (!pendingDeleteId) return;
+    setDeletingExpense(true);
+    setDeleteError(null);
+    try {
+      await portalApi.deleteExpense(pendingDeleteId);
+      if (selectedExpenseId === pendingDeleteId) setSelectedExpenseId(null);
+      setPendingDeleteId(null);
+      if (onRefresh) await onRefresh();
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : 'No se pudo eliminar el gasto. Intenta de nuevo.'
+      );
+    } finally {
+      setDeletingExpense(false);
+    }
+  };
 
   const categoryBreakdown = useMemo(() => {
     const map = new Map<string, number>();
@@ -1818,6 +1850,14 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
                   <Download className="w-3.5 h-3.5" />
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => requestDeleteExpense(exp.id)}
+                className="p-1.5 rounded-lg border border-[#E7C4C4] dark:border-[#4B2626] text-[#B23A3A] dark:text-[#E58C8C] hover:border-[#D8443C] hover:text-[#D8443C]"
+                title="Eliminar gasto"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
           renderMobileCard={(exp) => (
@@ -1949,6 +1989,14 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
                         <Download className="w-3.5 h-3.5" />
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => requestDeleteExpense(exp.id)}
+                      className="p-2 rounded-lg border border-[#E7C4C4] dark:border-[#4B2626] text-[#B23A3A] dark:text-[#E58C8C] hover:border-[#D8443C] hover:text-[#D8443C]"
+                      title="Eliminar gasto"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               );
@@ -1993,6 +2041,82 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
           if (onRefresh) await onRefresh();
         }}
       />
+
+      {pendingDeleteId && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => {
+            if (!deletingExpense) {
+              setPendingDeleteId(null);
+              setDeleteError(null);
+            }
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#102B29] border border-[#D9E8E2] dark:border-[#1E4440] shadow-xl p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-xl bg-[#FBE9E9] dark:bg-[#3A1F1F] text-[#B23A3A] dark:text-[#E58C8C] shrink-0">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-display text-lg font-bold text-[#071A19] dark:text-[#F2F7F5]">
+                  Eliminar gasto
+                </h3>
+                <p className="text-sm text-[#172322]/75 dark:text-[#D9E8E2]/75 mt-1">
+                  ¿Seguro que quieres eliminar
+                  {expenseToDelete?.concepto ? (
+                    <strong> «{expenseToDelete.concepto}»</strong>
+                  ) : (
+                    ' este gasto'
+                  )}
+                  ? Esta acción no se puede deshacer.
+                </p>
+              </div>
+            </div>
+
+            {deleteError && (
+              <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FBE9E9] dark:bg-[#3A1F1F] text-xs text-[#B23A3A] dark:text-[#E58C8C]">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingDeleteId(null);
+                  setDeleteError(null);
+                }}
+                disabled={deletingExpense}
+                className="min-h-[40px] px-4 rounded-xl border border-[#D9E8E2] dark:border-[#244B47] text-sm font-semibold disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteExpense}
+                disabled={deletingExpense}
+                className="min-h-[40px] px-4 rounded-xl bg-[#D8443C] text-white text-sm font-semibold hover:bg-[#B23A3A] disabled:opacity-50 inline-flex items-center gap-2"
+              >
+                {deletingExpense ? (
+                  <>
+                    <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+                    Eliminando…
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    Eliminar
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

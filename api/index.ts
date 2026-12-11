@@ -2036,6 +2036,29 @@ async function startServer() {
     res.json(exp);
   });
 
+  app.delete('/api/gastos/:id', async (req, res) => {
+    const index = db.state.expenses.findIndex(
+      (e) => e.id === req.params.id && e.companyId === db.state.company.id
+    );
+    if (index === -1) return res.status(404).json({ error: 'Gasto no encontrado.' });
+
+    const [removed] = db.state.expenses.splice(index, 1);
+
+    if (removed?.evidence?.publicId) {
+      try {
+        await deleteEvidence({
+          publicId: removed.evidence.publicId,
+          resourceType: removed.evidence.resourceType,
+        });
+      } catch (err) {
+        console.error('No se pudo eliminar la evidencia del gasto:', err);
+      }
+    }
+
+    saveDatabase(db);
+    res.status(204).end();
+  });
+
   app.post('/api/expenses/:id/notes', (req, res) => {
     const exp = db.state.expenses.find(
       (e) => e.id === req.params.id && e.companyId === db.state.company.id

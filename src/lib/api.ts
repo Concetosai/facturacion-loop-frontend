@@ -764,6 +764,12 @@ export const portalApi = {
       body: payload,
     }),
 
+  deleteExpense: async (expenseId: string): Promise<void> => {
+    await apiRequest(`/gastos/${encodeURIComponent(expenseId)}`, {
+      method: 'DELETE',
+    });
+  },
+
   linkExpenseRecord: async (
     expenseId: string,
     payload: {
