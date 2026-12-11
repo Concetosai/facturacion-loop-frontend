@@ -833,6 +833,12 @@ export const portalApi = {
     });
   },
 
+  deleteClient: async (clientId: string): Promise<void> => {
+    await portalRequest(`/clientes/${encodeURIComponent(clientId)}`, {
+      method: 'DELETE',
+    });
+  },
+
   checkClientRfcDuplicate: async (
     rfc: string,
     excludeId?: string

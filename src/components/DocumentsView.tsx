@@ -484,7 +484,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                         ·
                       </span>
                       <span className="font-mono-tabular text-[#172322]/75 dark:text-[#D9E8E2]/75">
-                        {doc.extraction.fields.filter((f) => f.value !== null).length} campos extraídos
+                        {(doc.extraction.fields || []).filter((f) => f.value !== null).length} campos extraídos
                       </span>
                       {(doc.extraction.assistant?.duplicates.length || 0) > 0 && (
                         <>

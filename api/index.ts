@@ -1236,6 +1236,21 @@ async function startServer() {
     res.json(updated);
   });
 
+  app.delete('/api/clientes/:id', (req, res) => {
+    const { id } = req.params;
+    const clients = db.state.clients || [];
+    const existing = clients.find((c) => c.id === id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Cliente no encontrado.' });
+    }
+    if (existing.companyId !== db.state.company.id) {
+      return res.status(403).json({ error: 'No puedes eliminar clientes de otra empresa.' });
+    }
+    db.state.clients = clients.filter((c) => c.id !== id);
+    saveDatabase(db);
+    res.json({ ok: true });
+  });
+
   app.get('/api/clientes/check-duplicates', (req, res) => {
     const rfc = normalizeRfc(req.query.rfc);
     const excludeId = String(req.query.excludeId ?? '');

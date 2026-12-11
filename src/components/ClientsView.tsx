@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -19,6 +19,7 @@ import {
   Receipt,
   ShieldCheck,
   ShoppingBag,
+  Trash2,
   User,
   UserCheck,
   UserPlus,
@@ -187,6 +188,7 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
   const [saleSubtotal, setSaleSubtotal] = useState('');
   const [saleEstadoPago, setSaleEstadoPago] = useState<'Pagada' | 'Pendiente de pago'>('Pendiente de pago');
   const [savingSale, setSavingSale] = useState(false);
+  const [deletingClientId, setDeletingClientId] = useState<string | null>(null);
 
   useEffect(() => {
     if (focusedRecordId) {
@@ -246,6 +248,17 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
     () => clients.filter((c) => c.esReceptorFiscal).length,
     [clients]
   );
+
+  const didInitCatalogView = useRef(false);
+  useEffect(() => {
+    if (didInitCatalogView.current) return;
+    if (commercialCount > 0 || receptorCount > 0) {
+      if (commercialCount === 0 && receptorCount > 0) {
+        setCatalogView('receptores');
+      }
+      didInitCatalogView.current = true;
+    }
+  }, [commercialCount, receptorCount]);
 
   const viewClients = useMemo(
     () =>
@@ -518,6 +531,33 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
     });
   };
 
+  const handleDeleteClient = async (client: ClientRecord) => {
+    if (
+      !window.confirm(
+        `¿Eliminar a ${client.nombreRazonSocial}? Esta acción lo quitará del catálogo de clientes y receptores fiscales.`
+      )
+    ) {
+      return;
+    }
+    try {
+      setDeletingClientId(client.id);
+      await portalApi.deleteClient(client.id);
+      if (selectedClient?.id === client.id) setSelectedClient(null);
+      await onRefresh();
+      setFeedback({
+        type: 'ok',
+        msg: `${client.nombreRazonSocial} fue eliminado del catálogo.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        msg: err instanceof Error ? err.message : 'No fue posible eliminar el cliente.',
+      });
+    } finally {
+      setDeletingClientId(null);
+    }
+  };
+
   const handleCreateSale = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedClient || !saleConcepto.trim() || Number(saleSubtotal) <= 0) return;
@@ -767,7 +807,13 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
           columns={clientColumns}
           defaultSortKey="nombre"
           defaultSortDir="asc"
-          emptyMessage="No hay clientes o receptores que coincidan con tu filtro."
+          emptyMessage={
+            catalogView === 'clientes' && receptorCount > 0
+              ? `No hay clientes comerciales. Tienes ${receptorCount} receptor(es) fiscal(es) en la pestaña «Receptores fiscales».`
+              : catalogView === 'receptores' && commercialCount > 0
+                ? `No hay receptores fiscales. Tienes ${commercialCount} cliente(s) comercial(es) en la pestaña «Clientes».`
+                : 'No hay clientes o receptores que coincidan con tu filtro.'
+          }
           onRowClick={(c) => {
             setSelectedClient(c);
             setDossierTab('resumen');
@@ -802,6 +848,15 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9E8E2] dark:border-[#244B47] text-xs font-medium hover:border-[#00D9C0]"
               >
                 <span>Ficha</span>
+              </button>
+              <button
+                type="button"
+                disabled={deletingClientId === c.id}
+                onClick={() => handleDeleteClient(c)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9E8E2] dark:border-[#244B47] text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:border-[#DC2626] disabled:opacity-50"
+                title="Eliminar cliente o receptor fiscal"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
@@ -840,6 +895,14 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
                   >
                     Ver ficha
                   </button>
+                  <button
+                    type="button"
+                    disabled={deletingClientId === c.id}
+                    onClick={() => handleDeleteClient(c)}
+                    className="min-h-[40px] px-3 rounded-lg border border-[#DC2626]/40 text-[#B91C1C] dark:text-[#F87171] text-xs font-medium disabled:opacity-50"
+                  >
+                    Eliminar
+                  </button>
                 </div>
               </div>
             </div>
@@ -851,11 +914,33 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
             <div className="p-10 text-center space-y-2.5">
               <UserCheck className="w-8 h-8 text-[#55D6B0] mx-auto" />
               <p className="font-display font-semibold">
-                No hay clientes o receptores que coincidan con tu filtro
+                {catalogView === 'clientes' && receptorCount > 0
+                  ? `Tienes ${receptorCount} receptor(es) fiscal(es) registrado(s)`
+                  : catalogView === 'receptores' && commercialCount > 0
+                    ? `Tienes ${commercialCount} cliente(s) comercial(es) registrado(s)`
+                    : 'No hay clientes o receptores que coincidan con tu filtro'}
               </p>
-              <p className="text-xs text-[#172322]/65 dark:text-[#D9E8E2]/65">
-                Registra un nuevo cliente comercial, captura un receptor fiscal o importa un archivo CSV.
-              </p>
+              {catalogView === 'clientes' && receptorCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setCatalogView('receptores')}
+                  className="text-xs font-semibold text-[#0E7A5F] dark:text-[#00D9C0] underline"
+                >
+                  Ver receptores fiscales
+                </button>
+              ) : catalogView === 'receptores' && commercialCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setCatalogView('clientes')}
+                  className="text-xs font-semibold text-[#0E7A5F] dark:text-[#00D9C0] underline"
+                >
+                  Ver clientes comerciales
+                </button>
+              ) : (
+                <p className="text-xs text-[#172322]/65 dark:text-[#D9E8E2]/65">
+                  Registra un nuevo cliente comercial, captura un receptor fiscal o importa un archivo CSV.
+                </p>
+              )}
             </div>
           ) : (
             filteredClients.map((c) => (
@@ -924,6 +1009,15 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9E8E2] dark:border-[#244B47] text-xs font-medium hover:border-[#00D9C0]"
                   >
                     <span>Ficha</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingClientId === c.id}
+                    onClick={() => handleDeleteClient(c)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D9E8E2] dark:border-[#244B47] text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:border-[#DC2626] disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Eliminar</span>
                   </button>
                 </div>
               </div>
@@ -1376,6 +1470,15 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
               >
                 <Power className="w-3.5 h-3.5" />
                 <span>{selectedClient.activo ? 'Desactivar' : 'Reactivar'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={deletingClientId === selectedClient.id}
+                onClick={() => handleDeleteClient(selectedClient)}
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#D9E8E2] dark:border-[#244B47] bg-white dark:bg-[#102B29] text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:border-[#DC2626] disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Eliminar</span>
               </button>
             </div>
 
