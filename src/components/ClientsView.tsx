@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -138,6 +138,10 @@ function clientToForm(c: ClientRecord): ClientFormState {
   };
 }
 
+function deriveClientStatus(c: ClientRecord): ClientRecord['estadoRegistro'] {
+  return validateClientFiscalData(c).estadoRegistro;
+}
+
 export const ClientsView: React.FC<ClientsViewProps> = ({
   clients,
   invoices,
@@ -167,7 +171,6 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err' | 'warn'; msg: string } | null>(
     null
   );
-  const [catalogView, setCatalogView] = useState<'clientes' | 'receptores'>('clientes');
   const [rfcDuplicate, setRfcDuplicate] = useState<
     Array<{ id: string; nombreRazonSocial: string }>
   >([]);
@@ -222,67 +225,53 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
     };
   }, [formState?.rfc, formState?.id, formState?.esReceptorFiscal]);
 
+  const displayClients = useMemo(
+    () => clients.map((c) => ({ ...c, estadoRegistro: deriveClientStatus(c) })),
+    [clients]
+  );
+
   const summary = useMemo(() => {
-    const total = clients.length;
-    const completos = clients.filter(
+    const total = displayClients.length;
+    const completos = displayClients.filter(
       (c) => c.estadoRegistro === 'Receptor fiscal completo'
     ).length;
-    const pendientes = clients.filter(
+    const pendientes = displayClients.filter(
       (c) =>
         c.estadoRegistro === 'Receptor fiscal incompleto' ||
         c.estadoRegistro === 'Contacto comercial'
     ).length;
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const recientes = clients.filter(
+    const recientes = displayClients.filter(
       (c) => new Date(c.fechaRegistro).getTime() >= thirtyDaysAgo.getTime()
     ).length;
     return { total, completos, pendientes, recientes };
-  }, [clients]);
+  }, [displayClients]);
 
   const commercialCount = useMemo(
-    () => clients.filter((c) => !c.esReceptorFiscal).length,
-    [clients]
+    () => displayClients.filter((c) => !c.esReceptorFiscal).length,
+    [displayClients]
   );
   const receptorCount = useMemo(
-    () => clients.filter((c) => c.esReceptorFiscal).length,
-    [clients]
-  );
-
-  const didInitCatalogView = useRef(false);
-  useEffect(() => {
-    if (didInitCatalogView.current) return;
-    if (commercialCount > 0 || receptorCount > 0) {
-      if (commercialCount === 0 && receptorCount > 0) {
-        setCatalogView('receptores');
-      }
-      didInitCatalogView.current = true;
-    }
-  }, [commercialCount, receptorCount]);
-
-  const viewClients = useMemo(
-    () =>
-      clients.filter((c) =>
-        catalogView === 'receptores' ? c.esReceptorFiscal : !c.esReceptorFiscal
-      ),
-    [clients, catalogView]
+    () => displayClients.filter((c) => c.esReceptorFiscal).length,
+    [displayClients]
   );
 
   const filteredClients = useMemo(
-    () => filterClients(viewClients, activeFilter),
-    [viewClients, activeFilter]
+    () => filterClients(displayClients, activeFilter),
+    [displayClients, activeFilter]
   );
 
   const clientUsos = useMemo(
-    () => Array.from(new Set(clients.map((c) => c.usoCfdiHabitual || '').filter(Boolean))),
-    [clients]
+    () => Array.from(new Set(displayClients.map((c) => c.usoCfdiHabitual || '').filter(Boolean))),
+    [displayClients]
   );
   const clientLocations = useMemo(
     () =>
       Array.from(
-        new Set(clients.map((c) => c.ciudad || c.estado || '').filter(Boolean))
+        new Set(displayClients.map((c) => c.ciudad || c.estado || '').filter(Boolean))
       ),
-    [clients]
+    [displayClients]
   );
 
   const clientColumns = useMemo<TableColumn<ClientRecord>[]>(
@@ -491,6 +480,7 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
         usoCfdiHabitual: formState.usoCfdiHabitual || undefined,
         correoFacturacion: formState.correoFacturacion.trim() || undefined,
         informacionAdicional: formState.informacionAdicional.trim() || undefined,
+        estadoRegistro: liveValidation?.estadoRegistro,
         activo: formState.activo,
       };
       let baseMsg: string;
@@ -558,6 +548,11 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
     }
   };
 
+  const handleConvertToReceptor = (client: ClientRecord) => {
+    setFormState({ ...clientToForm(client), esReceptorFiscal: true });
+    setFormError('');
+  };
+
   const handleCreateSale = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedClient || !saleConcepto.trim() || Number(saleSubtotal) <= 0) return;
@@ -616,14 +611,13 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
             Clientes y Receptores Fiscales
           </h1>
           <p className="text-sm text-[#172322]/70 dark:text-[#D9E8E2]/70 mt-0.5">
-            Administra tus contactos comerciales, valida datos fiscales CFDI 4.0 y factura con un clic.
+            Un solo directorio: un cliente se vuelve receptor fiscal al completar sus datos CFDI 4.0.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => {
-              setCatalogView('clientes');
               setFormState(createEmptyForm(false));
             }}
             className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D9E8E2] dark:border-[#244B47] bg-white dark:bg-[#102B29] text-xs font-semibold hover:border-[#00D9C0] transition-colors"
@@ -634,7 +628,6 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
           <button
             type="button"
             onClick={() => {
-              setCatalogView('receptores');
               setFormState(createEmptyForm(true));
             }}
             className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00D9C0] text-[#071A19] text-xs font-semibold hover:bg-[#55D6B0] transition-colors"
@@ -661,38 +654,19 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
         </div>
       </div>
 
-      {/* Dos vistas: Clientes (comercial) y Receptores fiscales */}
-      <div
-        className="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#102B29] border border-[#D9E8E2] dark:border-[#1E4440]"
-        role="tablist"
-        aria-label="Vistas del catálogo"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={catalogView === 'clientes'}
-          onClick={() => setCatalogView('clientes')}
-          className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors ${
-            catalogView === 'clientes'
-              ? 'bg-[#00D9C0] text-[#071A19]'
-              : 'text-[#172322]/70 dark:text-[#D9E8E2]/70 hover:text-[#0E7A5F] dark:hover:text-[#00D9C0]'
-          }`}
-        >
-          Clientes ({commercialCount})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={catalogView === 'receptores'}
-          onClick={() => setCatalogView('receptores')}
-          className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors ${
-            catalogView === 'receptores'
-              ? 'bg-[#00D9C0] text-[#071A19]'
-              : 'text-[#172322]/70 dark:text-[#D9E8E2]/70 hover:text-[#0E7A5F] dark:hover:text-[#00D9C0]'
-          }`}
-        >
+      {/* Un solo directorio: el estado fiscal se deriva de los datos capturados */}
+      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#172322]/65 dark:text-[#D9E8E2]/65">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#102B29] border border-[#D9E8E2] dark:border-[#1E4440]">
+          <UserCheck className="w-3.5 h-3.5 text-[#C6A66B]" />
+          Contactos comerciales ({commercialCount})
+        </span>
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#102B29] border border-[#D9E8E2] dark:border-[#1E4440]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#0E7A5F] dark:text-[#55D6B0]" />
           Receptores fiscales ({receptorCount})
-        </button>
+        </span>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-[#102B29] border border-[#D9E8E2] dark:border-[#1E4440]">
+          {summary.completos} completos · {receptorCount - summary.completos} por completar
+        </span>
       </div>
 
       {/* Summary KPI Cards */}
@@ -807,13 +781,7 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
           columns={clientColumns}
           defaultSortKey="nombre"
           defaultSortDir="asc"
-          emptyMessage={
-            catalogView === 'clientes' && receptorCount > 0
-              ? `No hay clientes comerciales. Tienes ${receptorCount} receptor(es) fiscal(es) en la pestaña «Receptores fiscales».`
-              : catalogView === 'receptores' && commercialCount > 0
-                ? `No hay receptores fiscales. Tienes ${commercialCount} cliente(s) comercial(es) en la pestaña «Clientes».`
-                : 'No hay clientes o receptores que coincidan con tu filtro.'
-          }
+          emptyMessage="No hay clientes o receptores que coincidan con tu filtro."
           onRowClick={(c) => {
             setSelectedClient(c);
             setDossierTab('resumen');
@@ -895,6 +863,15 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
                   >
                     Ver ficha
                   </button>
+                  {!c.esReceptorFiscal && (
+                    <button
+                      type="button"
+                      onClick={() => handleConvertToReceptor(c)}
+                      className="min-h-[40px] px-3 rounded-lg border border-[#00D9C0]/40 text-[#0E7A5F] dark:text-[#55D6B0] text-xs font-semibold"
+                    >
+                      Convertir a receptor
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={deletingClientId === c.id}
@@ -914,33 +891,11 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
             <div className="p-10 text-center space-y-2.5">
               <UserCheck className="w-8 h-8 text-[#55D6B0] mx-auto" />
               <p className="font-display font-semibold">
-                {catalogView === 'clientes' && receptorCount > 0
-                  ? `Tienes ${receptorCount} receptor(es) fiscal(es) registrado(s)`
-                  : catalogView === 'receptores' && commercialCount > 0
-                    ? `Tienes ${commercialCount} cliente(s) comercial(es) registrado(s)`
-                    : 'No hay clientes o receptores que coincidan con tu filtro'}
+                No hay clientes o receptores que coincidan con tu filtro
               </p>
-              {catalogView === 'clientes' && receptorCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setCatalogView('receptores')}
-                  className="text-xs font-semibold text-[#0E7A5F] dark:text-[#00D9C0] underline"
-                >
-                  Ver receptores fiscales
-                </button>
-              ) : catalogView === 'receptores' && commercialCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setCatalogView('clientes')}
-                  className="text-xs font-semibold text-[#0E7A5F] dark:text-[#00D9C0] underline"
-                >
-                  Ver clientes comerciales
-                </button>
-              ) : (
-                <p className="text-xs text-[#172322]/65 dark:text-[#D9E8E2]/65">
-                  Registra un nuevo cliente comercial, captura un receptor fiscal o importa un archivo CSV.
-                </p>
-              )}
+              <p className="text-xs text-[#172322]/65 dark:text-[#D9E8E2]/65">
+                Registra un nuevo cliente, captura un receptor fiscal o importa un archivo CSV.
+              </p>
             </div>
           ) : (
             filteredClients.map((c) => (
@@ -1000,6 +955,17 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Editar</span>
                   </button>
+                  {!c.esReceptorFiscal && (
+                    <button
+                      type="button"
+                      onClick={() => handleConvertToReceptor(c)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#00D9C0]/40 text-[#0E7A5F] dark:text-[#55D6B0] text-xs font-semibold hover:bg-[#00D9C0]/15"
+                      title="Completar datos fiscales y convertirlo en receptor CFDI 4.0"
+                    >
+                      <UserCheck className="w-3.5 h-3.5" />
+                      <span>Convertir a receptor</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -1427,6 +1393,16 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Editar información</span>
               </button>
+              {!selectedClient.esReceptorFiscal && (
+                <button
+                  type="button"
+                  onClick={() => handleConvertToReceptor(selectedClient)}
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#00D9C0]/40 text-[#0E7A5F] dark:text-[#55D6B0] text-xs font-semibold hover:bg-[#00D9C0]/15"
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>Convertir en receptor fiscal</span>
+                </button>
+              )}
               <button
                 type="button"
                 disabled={!selectedClient.activo}
