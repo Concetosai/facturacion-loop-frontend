@@ -9,6 +9,7 @@ import type {
   FieldConfidence,
 } from '../types/portal';
 import { portalApi } from '../lib/api';
+import { logOcrDebug, parseAmountValue, parseReceiptText } from '../lib/receiptParser';
 import { DocumentClassifier } from './intelligence/DocumentClassifier';
 
 export const EXPENSE_OCR_STAGES = [
@@ -128,10 +129,23 @@ function normalizePaymentForm(raw: string | null): string {
   return exact || raw;
 }
 
+function normalizeFieldKey(value: string): string {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
 function getField(fields: ExtractedField[], keys: string[]): ExtractedField | undefined {
   for (const key of keys) {
+    const target = normalizeFieldKey(key);
     const found = fields.find(
-      (f) => f.key.toLowerCase() === key.toLowerCase() && f.value !== null && f.value !== ''
+      (f) =>
+        normalizeFieldKey(f.key) === target &&
+        f.value !== null &&
+        f.value !== undefined &&
+        String(f.value).trim() !== ''
     );
     if (found) return found;
   }
@@ -170,8 +184,21 @@ export function mapExtractionToExpenseSuggestion(
     ) ||
     'Otros';
 
-  const proveedor = getVal(fields, ['establecimiento', 'emisor_nombre', 'proveedor', 'beneficiario', 'quien_recibe']);
-  const razonSocialEmisor = getVal(fields, ['emisor_nombre', 'establecimiento', 'proveedor']);
+  const proveedor = getVal(fields, [
+    'establecimiento',
+    'emisor_nombre',
+    'proveedor',
+    'beneficiario',
+    'quien_recibe',
+    'nombre_comercial',
+    'razon_social',
+  ]);
+  const razonSocialEmisor = getVal(fields, [
+    'emisor_nombre',
+    'razon_social',
+    'establecimiento',
+    'proveedor',
+  ]);
   const mainConceptFromItems =
     conceptos.length > 0
       ? conceptos
@@ -180,11 +207,11 @@ export function mapExtractionToExpenseSuggestion(
           .join(', ')
       : '';
   const concepto =
-    getVal(fields, ['concepto']) ||
+    getVal(fields, ['concepto', 'descripcion_concepto', 'detalle']) ||
     mainConceptFromItems ||
     (proveedor ? `Gasto en ${proveedor}` : '');
 
-  const rawDate = getVal(fields, ['fecha_emision', 'fecha', 'fecha_pago']);
+  const rawDate = getVal(fields, ['fecha_emision', 'fechaEmision', 'fecha', 'fecha_pago']);
   const rawHora = getVal(fields, ['hora']) || extractTimeOnly(rawDate);
 
   const ivaVal = getVal(fields, ['iva_trasladado', 'impuestos']);
@@ -206,15 +233,14 @@ export function mapExtractionToExpenseSuggestion(
       getVal(fields, ['descripcion_detallada']) ||
       conceptos.map((c) => c.descripcion).join(' · '),
     tipoOperacion: getVal(fields, ['tipo_operacion']),
-    folioTicket: getVal(fields, ['numero_ticket', 'folio', 'numero_servicio', 'contrato']),
+    folioTicket: getVal(fields, ['numero_ticket', 'ticket', 'folio', 'numero_servicio', 'contrato']),
     numeroOperacion: getVal(fields, ['numero_operacion']),
     numeroAutorizacion: getVal(fields, ['numero_autorizacion']),
     referenciaPago: getVal(fields, ['referencia', 'clave_rastreo']),
     cajaTerminal: getVal(fields, ['caja_terminal']),
     proveedor,
-    razonSocialEmisor:
-      razonSocialEmisor && razonSocialEmisor !== proveedor ? razonSocialEmisor : razonSocialEmisor,
-    rfcEmisor: getVal(fields, ['emisor_rfc', 'rfc']).toUpperCase(),
+    razonSocialEmisor: razonSocialEmisor || proveedor,
+    rfcEmisor: getVal(fields, ['emisor_rfc', 'rfcEmisor', 'rfc_emisor', 'rfc']).toUpperCase(),
     sucursal: getVal(fields, ['sucursal']),
     domicilio: getVal(fields, ['domicilio']),
     calle: getVal(fields, ['calle']),
@@ -228,8 +254,10 @@ export function mapExtractionToExpenseSuggestion(
     hora: rawHora,
     fechaPago: parseIsoDateOnly(getVal(fields, ['fecha_pago'])),
     fechaVencimiento: parseIsoDateOnly(getVal(fields, ['fecha_limite_pago'])),
-    moneda: getVal(fields, ['moneda']) || (getVal(fields, ['total', 'importe', 'monto']) ? 'MXN' : ''),
-    formaPago: normalizePaymentForm(getVal(fields, ['forma_pago'])) || 'Tarjeta corporativa',
+    moneda:
+      getVal(fields, ['moneda']) ||
+      (getVal(fields, ['total', 'montoTotal', 'monto_total', 'importe', 'monto']) ? 'MXN' : ''),
+    formaPago: normalizePaymentForm(getVal(fields, ['forma_pago'])),
     metodoPago: getVal(fields, ['metodo_pago']),
     bancoInstitucion: getVal(fields, ['banco', 'institucion']),
     ultimos4Tarjeta: getVal(fields, ['ultimos_4_tarjeta', 'cuenta_origen']),
@@ -241,7 +269,7 @@ export function mapExtractionToExpenseSuggestion(
     impuestosIdentificados: totalImpuestosSum > 0 ? totalImpuestosSum.toFixed(2) : '',
     descuento: getVal(fields, ['descuento']),
     propina: getVal(fields, ['propina']),
-    monto: getVal(fields, ['total', 'importe', 'monto']),
+    monto: getVal(fields, ['total', 'montoTotal', 'monto_total', 'importe', 'monto']),
     montoPagado: getVal(fields, ['monto_pagado']),
     cambio: getVal(fields, ['cambio']),
     esCfdi: extraction.fiscalIntelligence.esCfdi,
@@ -261,20 +289,84 @@ export function mapExtractionToExpenseSuggestion(
     conceptosDetalle: conceptos,
   };
 
+  // Respaldo determinista: si el extractor estructurado dejó campos vacíos,
+  // se reinterpreta el texto OCR crudo para completar lo que sí es legible.
+  const ocrText = String(extraction.textoOcrCompleto || '').trim();
+  if (ocrText) {
+    const robust = parseReceiptText(ocrText);
+    logOcrDebug('extraction.textoOcrCompleto (pipeline)', ocrText);
+    logOcrDebug('parsed robusto (pipeline)', robust);
+
+    const fill = (current: string, fallback: string): string =>
+      current && current.trim() ? current : fallback || '';
+
+    draft.proveedor = fill(draft.proveedor, robust.establecimiento);
+    draft.razonSocialEmisor = fill(
+      draft.razonSocialEmisor,
+      robust.razonSocial || robust.establecimiento
+    );
+    draft.rfcEmisor = fill(draft.rfcEmisor, robust.rfc).toUpperCase();
+    draft.monto = fill(draft.monto, robust.monto);
+    draft.fecha = fill(draft.fecha, robust.fecha);
+    draft.hora = fill(draft.hora, robust.hora);
+    draft.folioTicket = fill(draft.folioTicket, robust.folio);
+    draft.concepto = fill(draft.concepto, robust.concepto);
+    draft.descripcionDetallada = fill(draft.descripcionDetallada, robust.descripcionDetallada);
+    draft.subtotal = fill(draft.subtotal, robust.subtotal);
+    draft.iva = fill(draft.iva, robust.iva);
+    draft.ieps = fill(draft.ieps, robust.ieps);
+    draft.descuento = fill(draft.descuento, robust.descuento);
+    draft.propina = fill(draft.propina, robust.propina);
+    draft.cambio = fill(draft.cambio, robust.cambio);
+    draft.montoPagado = fill(draft.montoPagado, robust.montoPagado);
+    draft.moneda = fill(draft.moneda, robust.moneda);
+    draft.formaPago = fill(draft.formaPago, robust.formaPago);
+
+    if (robust.concepto && (!draft.concepto || /^Gasto en /i.test(draft.concepto))) {
+      draft.concepto = robust.concepto;
+    }
+
+    const impuestoSum = [draft.iva, draft.ieps, draft.otrosImpuestos]
+      .map((value) => parseAmountValue(value) ?? 0)
+      .reduce((total, value) => total + value, 0);
+    if (impuestoSum > 0) {
+      draft.impuestosIdentificados = impuestoSum.toFixed(2);
+    }
+
+    if (
+      (!draft.categoria || draft.categoria === 'Otros') &&
+      robust.categoria &&
+      robust.categoria !== 'Otros'
+    ) {
+      draft.categoria = robust.categoria;
+      draft.categoriaSugeridaOcr = robust.categoria;
+    }
+    if (draft.conceptosDetalle.length === 0 && robust.conceptos.length > 0) {
+      draft.conceptosDetalle = robust.conceptos;
+    }
+  }
+
   // Map field keys from OCR fields to form field keys for confidence & crop preview
   const keyAliases: Record<keyof ExpenseAutoFillDraft | string, string[]> = {
     tipoComprobante: ['tipo_comprobante'],
     concepto: ['concepto'],
     descripcionDetallada: ['descripcion_detallada'],
     tipoOperacion: ['tipo_operacion'],
-    folioTicket: ['numero_ticket', 'folio', 'numero_servicio', 'contrato'],
+    folioTicket: ['numero_ticket', 'ticket', 'folio', 'numero_servicio', 'contrato'],
     numeroOperacion: ['numero_operacion'],
     numeroAutorizacion: ['numero_autorizacion'],
     referenciaPago: ['referencia', 'clave_rastreo'],
     cajaTerminal: ['caja_terminal'],
-    proveedor: ['establecimiento', 'emisor_nombre', 'proveedor', 'beneficiario'],
-    razonSocialEmisor: ['emisor_nombre', 'establecimiento'],
-    rfcEmisor: ['emisor_rfc', 'rfc'],
+    proveedor: [
+      'establecimiento',
+      'emisor_nombre',
+      'proveedor',
+      'beneficiario',
+      'nombre_comercial',
+      'razon_social',
+    ],
+    razonSocialEmisor: ['emisor_nombre', 'razon_social', 'establecimiento', 'proveedor'],
+    rfcEmisor: ['emisor_rfc', 'rfcEmisor', 'rfc_emisor', 'rfc'],
     sucursal: ['sucursal'],
     domicilio: ['domicilio'],
     calle: ['calle'],
@@ -284,7 +376,7 @@ export function mapExtractionToExpenseSuggestion(
     estado: ['estado'],
     codigoPostal: ['cp_fiscal'],
     telefonoEmisor: ['telefono'],
-    fecha: ['fecha_emision', 'fecha', 'fecha_pago'],
+    fecha: ['fecha_emision', 'fechaEmision', 'fecha', 'fecha_pago'],
     hora: ['hora'],
     fechaPago: ['fecha_pago'],
     fechaVencimiento: ['fecha_limite_pago'],
@@ -299,7 +391,7 @@ export function mapExtractionToExpenseSuggestion(
     otrosImpuestos: ['otros_impuestos'],
     descuento: ['descuento'],
     propina: ['propina'],
-    monto: ['total', 'importe', 'monto'],
+    monto: ['total', 'montoTotal', 'monto_total', 'importe', 'monto'],
     montoPagado: ['monto_pagado'],
     cambio: ['cambio'],
     uuid: ['uuid'],
@@ -389,6 +481,12 @@ class PortalExpenseOcrProvider implements ExpenseOcrProvider {
       );
       clearInterval(stageTimer);
       emit(6);
+      logOcrDebug('extraction (backend)', {
+        engine: extraction.engine,
+        recognizedType: extraction.recognizedType,
+        textoOcrCompleto: extraction.textoOcrCompleto,
+        fields: extraction.fields,
+      });
       const result = mapExtractionToExpenseSuggestion(extraction);
       emit(7);
       return result;

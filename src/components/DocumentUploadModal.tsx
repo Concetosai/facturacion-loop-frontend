@@ -851,6 +851,8 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
                               ? 'Parser CFDI 4.0'
                               : activeItem.extraction.engine === 'pdf-text-ocr'
                               ? 'Extractor PDF + OCR'
+                              : activeItem.extraction.engine === 'tesseract-ocr'
+                              ? 'OCR Tesseract'
                               : 'OCR Multimodal'}
                           </p>
                           <p className="font-display text-lg font-bold text-[#0E7A5F] dark:text-[#55D6B0]">

@@ -10,6 +10,7 @@ import { createServer as createViteServer } from 'vite';
 import { DocumentIntelligenceService } from '../src/services/documentIntelligence.ts';
 import { DocumentProcessingQueue } from '../src/services/intelligence/DocumentProcessingQueue.ts';
 import { DocumentTypeDetector } from '../src/services/intelligence/DocumentTypeDetector.ts';
+import { parseReceiptText } from '../src/lib/receiptParser.ts';
 import type { PortalContextSnapshot } from '../src/services/intelligence/DocumentAssistant.ts';
 import { executeGlobalSearch } from '../src/services/globalSearchService.ts';
 import {
@@ -949,41 +950,28 @@ async function startServer() {
         });
       });
       
+      const parsedReceipt = parseReceiptText(text);
       const parsed: any = {
-        concepto: '',
-        montoTotal: 0,
-        fecha: '',
-        rfc: 'NO DISPONIBLE',
-        categoria: 'Otros'
+        concepto: parsedReceipt.concepto,
+        montoTotal: parsedReceipt.monto ? Number(parsedReceipt.monto) : 0,
+        fecha: parsedReceipt.fecha,
+        rfc: parsedReceipt.rfc || '',
+        categoria: parsedReceipt.categoria,
+        establecimiento: parsedReceipt.establecimiento,
+        razonSocial: parsedReceipt.razonSocial,
+        folio: parsedReceipt.folio,
+        hora: parsedReceipt.hora,
+        subtotal: parsedReceipt.subtotal ? Number(parsedReceipt.subtotal) : undefined,
+        iva: parsedReceipt.iva ? Number(parsedReceipt.iva) : undefined,
+        moneda: parsedReceipt.moneda,
+        formaPago: parsedReceipt.formaPago,
       };
-      
-      const totalMatch = text.match(/(?:TOTAL|PAGADO|IMPORTE)[:\s]*\$?\s*([\d,]+\.?\d*)/i);
-      if (totalMatch) parsed.montoTotal = parseFloat(totalMatch[1].replace(',', ''));
-      
-      const dateMatch = text.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{2,4})/);
-      if (dateMatch) {
-        const [, d, m, y] = dateMatch;
-        const year = y.length === 2 ? '20' + y : y;
-        parsed.fecha = year + '-' + m + '-' + d;
-      }
-      
-      const rfcMatch = text.match(/([A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3})/);
-      if (rfcMatch) parsed.rfc = rfcMatch[1];
-      
-      const lines = text.split('\n').filter((l: string) => l.trim().length > 3);
-      for (const line of lines) {
-        if (!/^\d+[\.,]?\d*$/.test(line.trim()) && !line.includes('TOTAL')) {
-          parsed.concepto = line.trim();
-          break;
-        }
-      }
-      
-      const lower = text.toLowerCase();
-      if (lower.includes('gasolina') || lower.includes('pemex')) parsed.categoria = 'Transporte y gasolina';
-      else if (lower.includes('restaurante') || lower.includes('cafe')) parsed.categoria = 'Viáticos y alimentos';
-      else if (lower.includes('papeleria') || lower.includes('office')) parsed.categoria = 'Papelería y oficina';
-      
-      res.json({ text, parsed });
+
+      // Texto crudo en consola del servidor para diagnóstico real del OCR.
+      console.log('[OCR /ocr] rawText:', text);
+      console.log('[OCR /ocr] parsed:', parsed);
+
+      res.json({ text, rawText: text, parsed });
     } catch (error: any) {
       console.error('OCR Error:', error);
       res.status(500).json({ error: error.message });

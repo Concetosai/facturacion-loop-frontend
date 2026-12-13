@@ -259,7 +259,7 @@ export interface CanonicalStructuredOutput {
 }
 
 export interface DocumentExtractionResult {
-  engine: 'cfdi-xml-parser' | 'pdf-text-ocr' | 'gemini-multimodal-ocr';
+  engine: 'cfdi-xml-parser' | 'pdf-text-ocr' | 'gemini-multimodal-ocr' | 'tesseract-ocr';
   recognizedType: RecognizedDocumentType;
   suggestedPortalCategory: DocumentCategory;
   categoryMismatch: boolean;

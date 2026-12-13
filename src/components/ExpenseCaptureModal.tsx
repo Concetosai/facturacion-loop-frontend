@@ -43,9 +43,11 @@ import {
   defaultExpenseOcrProvider,
   EXPENSE_OCR_STAGES,
   type ExpenseAutoFillDraft,
+  type ExpenseOcrAnalysisResult,
 } from '../services/expenseOcrProvider';
 import { ConfidenceIndicator } from './StatusText';
 import { analyzeReceiptWithOllama } from '../lib/ollamaOcr';
+import { logOcrDebug, normalizeDateToIso } from '../lib/receiptParser';
 
 export const PRIMARY_EXPENSE_CATEGORIES: ExpenseCategory['name'][] = [
   'Transporte y gasolina',
@@ -240,12 +242,60 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
           ? 'application/pdf'
           : 'image/jpeg');
 
-      let result;
-      if (pickedFile.type.startsWith('image/')) {
-        // Usar Ollama para imágenes
-        result = await analyzeReceiptWithOllama(b64);
+      let result: ExpenseOcrAnalysisResult;
+      const pickedIsImage =
+        pickedFile.type.startsWith('image/') ||
+        /\.(jpe?g|png|webp|bmp|gif|tiff?)$/i.test(pickedFile.name);
+      if (pickedIsImage) {
+        // Para imágenes usamos primero el pipeline documental estructurado
+        // (Gemini multimodal en el servidor propio). Si no está disponible,
+        // caemos al endpoint Tesseract + parser robusto local.
+        const hasUsefulDraft = (analysis: ExpenseOcrAnalysisResult | undefined) => {
+          const draft = analysis?.draft;
+          if (!draft) return false;
+          return Boolean(
+            draft.monto ||
+              draft.fecha ||
+              draft.rfcEmisor ||
+              draft.concepto ||
+              draft.proveedor ||
+              analysis?.extraction?.textoOcrCompleto?.trim()
+          );
+        };
+
+        let structured: ExpenseOcrAnalysisResult | undefined;
+        try {
+          structured = await defaultExpenseOcrProvider.analyzeReceipt(
+            {
+              nombreArchivo: pickedFile.name,
+              mimeType,
+              base64Data: b64,
+            },
+            (idx, label) => {
+              setStageIndex(idx);
+              setStageLabel(label);
+            }
+          );
+        } catch (primaryErr) {
+          console.warn(
+            '[OCR] El pipeline estructurado falló; usando respaldo Tesseract (/ocr).',
+            primaryErr
+          );
+          structured = undefined;
+        }
+
+        if (hasUsefulDraft(structured)) {
+          result = structured as ExpenseOcrAnalysisResult;
+        } else {
+          console.warn(
+            '[OCR] El pipeline estructurado no devolvió datos útiles; usando respaldo Tesseract (/ocr).'
+          );
+          setStageIndex(5);
+          setStageLabel('Reintentando con OCR local...');
+          result = await analyzeReceiptWithOllama(b64);
+        }
       } else {
-        // Usar el proveedor original para XML/PDF
+        // XML/PDF usan el proveedor documental (parser CFDI o texto embebido).
         result = await defaultExpenseOcrProvider.analyzeReceipt(
           {
             nombreArchivo: pickedFile.name,
@@ -260,28 +310,19 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
         );
       }
 
-      // Normalizar fechas del OCR: dd/mm/yyyy -> yyyy-mm-dd, y "N/A" -> hoy
-      const normalizeDate = (v: unknown): string | undefined => {
-        if (typeof v !== 'string' || !v.trim() || v.trim().toUpperCase() === 'N/A') return undefined;
-        const s = v.trim();
-        // Ya está en formato ISO
-        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-        // Formato dd/mm/yyyy o mm/dd/yyyy
-        const m = s.match(/^(\d{1,2})[\/](\d{1,2})[\/](\d{4})$/);
-        if (m) {
-          const [, a, b, y] = m;
-          // Asumir dd/mm/yyyy (formato mexicano)
-          const dd = a.padStart(2, '0');
-          const mm = b.padStart(2, '0');
-          return `${y}-${mm}-${dd}`;
-        }
-        return s;
-      };
+      logOcrDebug('resultado final de OCR', {
+        file: pickedFile.name,
+        rawText: result.extraction?.textoOcrCompleto,
+        draft: result.draft,
+        fields: result.extraction?.fields,
+      });
+
+      // Normalizar fechas del OCR a YYYY-MM-DD sin desplazar el día por zona horaria.
       const normalizedDraft = {
         ...result.draft,
-        fecha: normalizeDate(result.draft.fecha) || new Date().toISOString().slice(0, 10),
-        fechaPago: normalizeDate(result.draft.fechaPago),
-        fechaVencimiento: normalizeDate(result.draft.fechaVencimiento),
+        fecha: normalizeDateToIso(result.draft.fecha),
+        fechaPago: normalizeDateToIso(result.draft.fechaPago),
+        fechaVencimiento: normalizeDateToIso(result.draft.fechaVencimiento),
       };
       setDraft(normalizedDraft);
       setFieldConfidences(result.fieldConfidences);
