@@ -138,6 +138,11 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
     adicionales: false,
   });
 
+  // Paneles colapsables en móvil (en escritorio lg: siempre visibles)
+  const [mobileReceiptOpen, setMobileReceiptOpen] = useState(false);
+  const [mobileAnalysisOpen, setMobileAnalysisOpen] = useState(false);
+  const [mobileFooterInfoOpen, setMobileFooterInfoOpen] = useState(false);
+
   // Save & duplicate states
   const [duplicates, setDuplicates] = useState<ExpenseDuplicateMatch[]>([]);
   const [showDuplicatePrompt, setShowDuplicatePrompt] = useState(false);
@@ -147,6 +152,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const formScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (showSatWarning) {
@@ -181,6 +187,9 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
       setZoom(1);
       setRotation(0);
       setActiveFieldKey(null);
+      setMobileReceiptOpen(false);
+      setMobileAnalysisOpen(false);
+      setMobileFooterInfoOpen(false);
       setDuplicates([]);
       setShowDuplicatePrompt(false);
       setError(null);
@@ -363,7 +372,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
     if (!satDisclaimerAccepted) {
       setError('Para guardar el gasto, primero debes marcar la casilla de confirmación del SAT (recuadro amarillo).');
       // Hacer scroll hacia arriba para que el usuario vea el recuadro rojo
-      document.querySelector('.overflow-y-auto')?.scrollTo({ top: 0, behavior: 'smooth' });
+      formScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     const totalNum = Number(draft.monto);
@@ -839,10 +848,42 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
             }}
             className="flex-1 min-h-0 flex flex-col"
           >
-            <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+            <div
+              ref={formScrollRef}
+              className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12"
+            >
               {/* LEFT: Original Comprobante Viewer */}
               {file && (
-                <div className="lg:col-span-5 bg-[#071A19] text-[#F2F7F5] border-b lg:border-b-0 lg:border-r border-[#1E4440] flex flex-col min-h-[260px]">
+                <div className="lg:col-span-5 bg-[#071A19] text-[#F2F7F5] border-b lg:border-b-0 lg:border-r border-[#1E4440] flex flex-col">
+                  {/* Toggle de comprobante (solo móvil; en lg: siempre expandido) */}
+                  <button
+                    type="button"
+                    onClick={() => setMobileReceiptOpen((v) => !v)}
+                    className="lg:hidden w-full flex items-center justify-between gap-2 px-4 py-3 text-xs font-semibold text-[#D9E8E2] border-b border-[#1E4440]"
+                    aria-expanded={mobileReceiptOpen}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      {isXml ? (
+                        <FileCode2 className="w-4 h-4 text-[#00D9C0] shrink-0" />
+                      ) : (
+                        <FileText className="w-4 h-4 text-[#00D9C0] shrink-0" />
+                      )}
+                      <span className="truncate">
+                        {mobileReceiptOpen ? 'Ocultar comprobante' : 'Ver comprobante original'}
+                      </span>
+                    </span>
+                    {mobileReceiptOpen ? (
+                      <ChevronUp className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 shrink-0" />
+                    )}
+                  </button>
+
+                  <div
+                    className={`${
+                      mobileReceiptOpen ? 'flex' : 'hidden'
+                    } lg:flex flex-1 flex-col min-h-[260px]`}
+                  >
                   <div className="px-4 py-2.5 border-b border-[#1E4440] flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-1.5 min-w-0">
                       {isXml ? (
@@ -936,6 +977,7 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                       Cambiar archivo
                     </button>
                   </div>
+                  </div>
                 </div>
               )}
 
@@ -943,33 +985,97 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
               <div
                 className={`${
                   file ? 'lg:col-span-7' : 'lg:col-span-12'
-                } p-5 sm:p-6 space-y-5 overflow-y-auto`}
+                } min-w-0 p-5 sm:p-6 pb-10 sm:pb-12 space-y-5 lg:overflow-y-auto`}
               >
-                {/* Completion or Fallback Banner */}
-                {ocrBanner && (
-                  <div
-                    className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                      ocrBanner.type === 'success'
-                        ? 'bg-[#55D6B0]/15 border-[#55D6B0]/45 text-[#0E7A5F] dark:text-[#55D6B0]'
-                        : 'bg-[#C6A66B]/14 border-[#C6A66B]/40 text-[#8F6F36] dark:text-[#C6A66B]'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2">
-                      {ocrBanner.type === 'success' ? (
-                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                {/* Banners de análisis OCR y contexto fiscal (colapsables en móvil) */}
+                {(ocrBanner || arithmeticChecks.length > 0 || warnings.length > 0) && (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setMobileAnalysisOpen((v) => !v)}
+                      className="lg:hidden w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-[#071A19]/60 border border-[#D9E8E2] dark:border-[#244B47] text-xs font-semibold"
+                      aria-expanded={mobileAnalysisOpen}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        {ocrBanner?.type === 'success' ? (
+                          <CheckCircle2 className="w-4 h-4 text-[#0E7A5F] dark:text-[#55D6B0]" />
+                        ) : (
+                          <Info className="w-4 h-4 text-[#8F6F36] dark:text-[#C6A66B]" />
+                        )}
+                        <span>Resumen del análisis OCR</span>
+                        {(warnings.length > 0 || arithmeticChecks.some((c) => !c.passed)) && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" aria-hidden="true" />
+                        )}
+                      </span>
+                      {mobileAnalysisOpen ? (
+                        <ChevronUp className="w-4 h-4" />
                       ) : (
-                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <ChevronDown className="w-4 h-4" />
                       )}
-                      <div>
-                        <p className="font-semibold">{ocrBanner.text}</p>
-                        <p className="opacity-85 mt-0.5">
-                          Los campos no detectados permanecen vacíos para evitar suposiciones. Un ticket no sustituye un CFDI timbrado ante el SAT.
-                        </p>
-                      </div>
+                    </button>
+
+                    <div className={`${mobileAnalysisOpen ? 'block' : 'hidden'} lg:block space-y-3`}>
+                      {ocrBanner && (
+                        <div
+                          className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                            ocrBanner.type === 'success'
+                              ? 'bg-[#55D6B0]/15 border-[#55D6B0]/45 text-[#0E7A5F] dark:text-[#55D6B0]'
+                              : 'bg-[#C6A66B]/14 border-[#C6A66B]/40 text-[#8F6F36] dark:text-[#C6A66B]'
+                          }`}
+                        >
+                          <div className="flex items-start gap-2">
+                            {ocrBanner.type === 'success' ? (
+                              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                            ) : (
+                              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                            )}
+                            <div>
+                              <p className="font-semibold">{ocrBanner.text}</p>
+                              <p className="opacity-85 mt-0.5">
+                                Los campos no detectados permanecen vacíos para evitar suposiciones. Un ticket no sustituye un CFDI timbrado ante el SAT.
+                              </p>
+                            </div>
+                          </div>
+                          {overallConfidence && overallConfidence !== 'no_identificado' && (
+                            <ConfidenceIndicator confidence={overallConfidence} score={overallScore} />
+                          )}
+                        </div>
+                      )}
+
+                      {arithmeticChecks.length > 0 && (
+                        <div className="space-y-1.5">
+                          {arithmeticChecks.map((chk) => (
+                            <div
+                              key={chk.id}
+                              className={`p-2.5 rounded-xl border text-xs flex items-start gap-2 ${
+                                chk.passed
+                                  ? 'bg-[#55D6B0]/10 border-[#55D6B0]/30 text-[#0E7A5F] dark:text-[#55D6B0]'
+                                  : 'bg-[#DC2626]/10 border-[#DC2626]/30 text-[#B91C1C] dark:text-[#F87171]'
+                              }`}
+                            >
+                              {chk.passed ? (
+                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              ) : (
+                                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              )}
+                              <span>{chk.message}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {warnings.length > 0 && (
+                        <div className="p-3 rounded-xl bg-white dark:bg-[#071A19]/50 border border-[#D9E8E2] dark:border-[#244B47] text-[11px] text-[#172322]/75 dark:text-[#D9E8E2]/75 space-y-1">
+                          <p className="font-semibold flex items-center gap-1.5 text-[#8F6F36] dark:text-[#C6A66B]">
+                            <Info className="w-3.5 h-3.5" />
+                            <span>Contexto fiscal</span>
+                          </p>
+                          {warnings.map((w, i) => (
+                            <p key={i}>• {w}</p>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    {overallConfidence && overallConfidence !== 'no_identificado' && (
-                      <ConfidenceIndicator confidence={overallConfidence} score={overallScore} />
-                    )}
                   </div>
                 )}
 
@@ -1041,41 +1147,6 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
                         <span>Archivo</span>
                       </button>
                     </div>
-                  </div>
-                )}
-
-                {/* Arithmetic & Fiscal Checks */}
-                {arithmeticChecks.length > 0 && (
-                  <div className="space-y-1.5">
-                    {arithmeticChecks.map((chk) => (
-                      <div
-                        key={chk.id}
-                        className={`p-2.5 rounded-xl border text-xs flex items-start gap-2 ${
-                          chk.passed
-                            ? 'bg-[#55D6B0]/10 border-[#55D6B0]/30 text-[#0E7A5F] dark:text-[#55D6B0]'
-                            : 'bg-[#DC2626]/10 border-[#DC2626]/30 text-[#B91C1C] dark:text-[#F87171]'
-                        }`}
-                      >
-                        {chk.passed ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                        ) : (
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                        )}
-                        <span>{chk.message}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {warnings.length > 0 && (
-                  <div className="p-3 rounded-xl bg-white dark:bg-[#071A19]/50 border border-[#D9E8E2] dark:border-[#244B47] text-[11px] text-[#172322]/75 dark:text-[#D9E8E2]/75 space-y-1">
-                    <p className="font-semibold flex items-center gap-1.5 text-[#8F6F36] dark:text-[#C6A66B]">
-                      <Info className="w-3.5 h-3.5" />
-                      <span>Contexto fiscal</span>
-                    </p>
-                    {warnings.map((w, i) => (
-                      <p key={i}>• {w}</p>
-                    ))}
                   </div>
                 )}
 
@@ -1540,31 +1611,47 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-[#D9E8E2] dark:border-[#1E4440] bg-white dark:bg-[#102B29] flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <div className="text-xs text-[#172322]/70 dark:text-[#D9E8E2]/70">
-                <span>
+            <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-[#D9E8E2] dark:border-[#1E4440] bg-white dark:bg-[#102B29] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shrink-0">
+              {/* Aviso del despacho contable: colapsable en móvil */}
+              <div className="text-xs text-[#172322]/70 dark:text-[#D9E8E2]/70 lg:max-w-md">
+                <button
+                  type="button"
+                  onClick={() => setMobileFooterInfoOpen((v) => !v)}
+                  className="lg:hidden flex items-center gap-1.5 font-semibold text-[#172322]/75 dark:text-[#D9E8E2]/75"
+                  aria-expanded={mobileFooterInfoOpen}
+                >
+                  <Info className="w-3.5 h-3.5 shrink-0" />
+                  <span>Información para tu despacho contable</span>
+                  {mobileFooterInfoOpen ? (
+                    <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                </button>
+                <p className={`${mobileFooterInfoOpen ? 'block mt-1.5' : 'hidden'} lg:block lg:mt-0`}>
                   El comprobante original y los datos extraídos quedarán disponibles para tu despacho contable.
-                </span>
+                </p>
               </div>
-              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-8 sm:mt-0 pt-4 sm:pt-0 border-t sm:border-t-0 border-gray-200 dark:border-gray-700">
-                <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+
+              <div className="grid grid-cols-2 sm:flex sm:flex-row sm:justify-end gap-2 sm:gap-3 w-full lg:w-auto">
+                <button type="button" onClick={onClose} className="order-3 sm:order-none px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
                   Cancelar
                 </button>
                 {reviewStep === 1 ? (
                   <>
-                    <button type="button" onClick={() => setReviewStep(2)} className="px-4 py-2 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800">
+                    <button type="button" onClick={() => setReviewStep(2)} className="order-2 sm:order-none px-4 py-2.5 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800">
                       + Añadir Detalles Fiscales
                     </button>
-                    <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`px-6 py-2 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
+                    <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`order-1 col-span-2 px-6 py-2.5 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
                       Guardar Gasto ✓
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="button" onClick={() => setReviewStep(1)} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <button type="button" onClick={() => setReviewStep(1)} className="order-2 sm:order-none px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
                       ← Volver a Datos Básicos
                     </button>
-                    <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`px-6 py-2 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
+                    <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`order-1 col-span-2 px-6 py-2.5 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
                       Guardar Gasto ✓
                     </button>
                   </>
