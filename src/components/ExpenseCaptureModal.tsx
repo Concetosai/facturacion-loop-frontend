@@ -281,15 +281,38 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
             '[OCR] El pipeline estructurado falló; usando respaldo Tesseract (/ocr).',
             primaryErr
           );
+          // Log diagnóstico detallado cuando el pipeline falla
+          logOcrDebug('pipeline estructurado falló', {
+            error: primaryErr instanceof Error ? primaryErr.message : String(primaryErr),
+            hasBase64: !!b64,
+            fileName: pickedFile.name,
+          });
           structured = undefined;
         }
 
         if (hasUsefulDraft(structured)) {
           result = structured as ExpenseOcrAnalysisResult;
+logOcrDebug('pipeline estructurado éxito', {
+            engine: result.extraction?.engine,
+            recognizedType: result.extraction?.recognizedType,
+            textoOcrCompleto: result.extraction?.textoOcrCompleto,
+            draftKeys: Object.keys(result.draft as unknown as Record<string, unknown>).filter(
+              (k: string) => result.draft[k as keyof ExpenseAutoFillDraft] && String(result.draft[k as keyof ExpenseAutoFillDraft]).trim().length > 0
+            ),
+          });
         } else {
           console.warn(
             '[OCR] El pipeline estructurado no devolvió datos útiles; usando respaldo Tesseract (/ocr).'
           );
+          // Log diagnóstico: qué campos faltan en el draft estructurado
+          logOcrDebug('pipeline sin datos útiles', {
+            hasStructured: !!structured,
+            reason: structured
+              ? Object.entries(structured?.draft).filter(
+                  ([k, v]) => !v || String(v).trim() === ''
+                ).length
+              : 'no structured result',
+          });
           setStageIndex(5);
           setStageLabel('Reintentando con OCR local...');
           result = await analyzeReceiptWithOllama(b64);

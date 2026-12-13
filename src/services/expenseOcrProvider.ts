@@ -240,7 +240,7 @@ export function mapExtractionToExpenseSuggestion(
     cajaTerminal: getVal(fields, ['caja_terminal']),
     proveedor,
     razonSocialEmisor: razonSocialEmisor || proveedor,
-    rfcEmisor: getVal(fields, ['emisor_rfc', 'rfcEmisor', 'rfc_emisor', 'rfc']).toUpperCase(),
+    rfcEmisor: (getVal(fields, ['emisor_rfc', 'rfcEmisor', 'rfc_emisor', 'rfc']) || '').toUpperCase(),
     sucursal: getVal(fields, ['sucursal']),
     domicilio: getVal(fields, ['domicilio']),
     calle: getVal(fields, ['calle']),
@@ -273,11 +273,11 @@ export function mapExtractionToExpenseSuggestion(
     montoPagado: getVal(fields, ['monto_pagado']),
     cambio: getVal(fields, ['cambio']),
     esCfdi: extraction.fiscalIntelligence.esCfdi,
-    uuid: getVal(fields, ['uuid']).toUpperCase(),
+    uuid: (getVal(fields, ['uuid']) || '').toUpperCase(),
     serie: getVal(fields, ['serie']),
     folioFiscal: getVal(fields, ['folio']),
     emisorRegimen: getVal(fields, ['emisor_regimen']),
-    receptorRfc: getVal(fields, ['receptor_rfc']).toUpperCase(),
+    receptorRfc: (getVal(fields, ['receptor_rfc']) || '').toUpperCase(),
     receptorNombre: getVal(fields, ['receptor_nombre']),
     usoCfdi: getVal(fields, ['uso_cfdi']),
     empleadoCajero: getVal(fields, ['empleado_cajero']),
@@ -291,6 +291,8 @@ export function mapExtractionToExpenseSuggestion(
 
   // Respaldo determinista: si el extractor estructurado dejó campos vacíos,
   // se reinterpreta el texto OCR crudo para completar lo que sí es legible.
+  // Si no hay texto OCR crudo, no inventamos datos: los campos se mantienen con
+  // lo extraído por el estructurado o quedan vacíos, y registramos diagnóstico.
   const ocrText = String(extraction.textoOcrCompleto || '').trim();
   if (ocrText) {
     const robust = parseReceiptText(ocrText);
@@ -344,6 +346,16 @@ export function mapExtractionToExpenseSuggestion(
     if (draft.conceptosDetalle.length === 0 && robust.conceptos.length > 0) {
       draft.conceptosDetalle = robust.conceptos;
     }
+  } else {
+    // Cuando el OCR no devuelve texto legible, registramos diagnóstico para el equipo.
+    // No inventamos datos: los campos permanecen con lo extraído o vacío.
+    logOcrDebug('sin texto OCR crudo para parser robusto', {
+      extractionEngine: extraction.engine,
+      recognizedType: extraction.recognizedType,
+      hasFields: !!extraction.fields?.length,
+      fieldKeys: extraction.fields?.map((f) => f.key),
+      textoOcrCompleto: extraction.textoOcrCompleto,
+    });
   }
 
   // Map field keys from OCR fields to form field keys for confidence & crop preview
