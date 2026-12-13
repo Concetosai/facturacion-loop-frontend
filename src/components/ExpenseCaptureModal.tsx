@@ -141,7 +141,8 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
   // Paneles colapsables en móvil (en escritorio lg: siempre visibles)
   const [mobileReceiptOpen, setMobileReceiptOpen] = useState(false);
   const [mobileAnalysisOpen, setMobileAnalysisOpen] = useState(false);
-  const [mobileFooterInfoOpen, setMobileFooterInfoOpen] = useState(false);
+  const [mobileFooterOpen, setMobileFooterOpen] = useState(false);
+  const [mobileFooterInfoOpen, setMobileFooterInfoOpen] = useState(true);
 
   // Save & duplicate states
   const [duplicates, setDuplicates] = useState<ExpenseDuplicateMatch[]>([]);
@@ -189,7 +190,8 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
       setActiveFieldKey(null);
       setMobileReceiptOpen(false);
       setMobileAnalysisOpen(false);
-      setMobileFooterInfoOpen(false);
+      setMobileFooterOpen(false);
+      setMobileFooterInfoOpen(true);
       setDuplicates([]);
       setShowDuplicatePrompt(false);
       setError(null);
@@ -1611,51 +1613,77 @@ export const ExpenseCaptureModal: React.FC<ExpenseCaptureModalProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-[#D9E8E2] dark:border-[#1E4440] bg-white dark:bg-[#102B29] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 shrink-0">
-              {/* Aviso del despacho contable: colapsable en móvil */}
-              <div className="text-xs text-[#172322]/70 dark:text-[#D9E8E2]/70 lg:max-w-md">
-                <button
-                  type="button"
-                  onClick={() => setMobileFooterInfoOpen((v) => !v)}
-                  className="lg:hidden flex items-center gap-1.5 font-semibold text-[#172322]/75 dark:text-[#D9E8E2]/75"
-                  aria-expanded={mobileFooterInfoOpen}
-                >
-                  <Info className="w-3.5 h-3.5 shrink-0" />
-                  <span>Información para tu despacho contable</span>
-                  {mobileFooterInfoOpen ? (
-                    <ChevronUp className="w-3.5 h-3.5 shrink-0" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-                  )}
-                </button>
-                <p className={`${mobileFooterInfoOpen ? 'block mt-1.5' : 'hidden'} lg:block lg:mt-0`}>
-                  El comprobante original y los datos extraídos quedarán disponibles para tu despacho contable.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 sm:flex sm:flex-row sm:justify-end gap-2 sm:gap-3 w-full lg:w-auto">
-                <button type="button" onClick={onClose} className="order-3 sm:order-none px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
-                  Cancelar
-                </button>
-                {reviewStep === 1 ? (
-                  <>
-                    <button type="button" onClick={() => setReviewStep(2)} className="order-2 sm:order-none px-4 py-2.5 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800">
-                      + Añadir Detalles Fiscales
-                    </button>
-                    <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`order-1 col-span-2 px-6 py-2.5 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
-                      Guardar Gasto ✓
-                    </button>
-                  </>
+            <div className="border-t border-[#D9E8E2] dark:border-[#1E4440] bg-white dark:bg-[#102B29] shrink-0">
+              {/* Barra disparadora del footer completo (solo móvil) */}
+              <button
+                type="button"
+                onClick={() => setMobileFooterOpen((v) => !v)}
+                className="lg:hidden w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-[#071A19] dark:text-[#F2F7F5]"
+                aria-expanded={mobileFooterOpen}
+              >
+                <span className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-lg bg-[#00D9C0]/15 text-[#0E7A5F] dark:text-[#55D6B0] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </span>
+                  <span>{mobileFooterOpen ? 'Ocultar acciones' : 'Acciones y guardado'}</span>
+                </span>
+                {mobileFooterOpen ? (
+                  <ChevronDown className="w-4 h-4 shrink-0" />
                 ) : (
-                  <>
-                    <button type="button" onClick={() => setReviewStep(1)} className="order-2 sm:order-none px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
-                      ← Volver a Datos Básicos
-                    </button>
-                    <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`order-1 col-span-2 px-6 py-2.5 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
-                      Guardar Gasto ✓
-                    </button>
-                  </>
+                  <ChevronUp className="w-4 h-4 shrink-0" />
                 )}
+              </button>
+
+              <div
+                className={`${
+                  mobileFooterOpen ? 'flex' : 'hidden'
+                } lg:flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4`}
+              >
+                {/* Aviso del despacho contable: colapsable en móvil */}
+                <div className="text-xs text-[#172322]/70 dark:text-[#D9E8E2]/70 lg:max-w-md">
+                  <button
+                    type="button"
+                    onClick={() => setMobileFooterInfoOpen((v) => !v)}
+                    className="lg:hidden flex items-center gap-1.5 font-semibold text-[#172322]/75 dark:text-[#D9E8E2]/75"
+                    aria-expanded={mobileFooterInfoOpen}
+                  >
+                    <Info className="w-3.5 h-3.5 shrink-0" />
+                    <span>Información para tu despacho contable</span>
+                    {mobileFooterInfoOpen ? (
+                      <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                  </button>
+                  <p className={`${mobileFooterInfoOpen ? 'block mt-1.5' : 'hidden'} lg:block lg:mt-0`}>
+                    El comprobante original y los datos extraídos quedarán disponibles para tu despacho contable.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:flex sm:flex-row sm:justify-end gap-2 sm:gap-3 w-full lg:w-auto">
+                  <button type="button" onClick={onClose} className="order-3 sm:order-none px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    Cancelar
+                  </button>
+                  {reviewStep === 1 ? (
+                    <>
+                      <button type="button" onClick={() => setReviewStep(2)} className="order-2 sm:order-none px-4 py-2.5 text-sm font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800">
+                        + Añadir Detalles Fiscales
+                      </button>
+                      <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`order-1 col-span-2 px-6 py-2.5 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
+                        Guardar Gasto ✓
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" onClick={() => setReviewStep(1)} className="order-2 sm:order-none px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                        ← Volver a Datos Básicos
+                      </button>
+                      <button type="submit" disabled={!satDisclaimerAccepted || saving} className={`order-1 col-span-2 px-6 py-2.5 text-sm font-bold rounded-lg transition-all ${!satDisclaimerAccepted || saving ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed opacity-70' : 'bg-[#00D9C0] text-[#071A19] hover:bg-[#00E5CC] shadow-[0_0_15px_rgba(0,217,192,0.4)]'}`}>
+                        Guardar Gasto ✓
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </form>
